@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">SuperLighting</string>
+    <string name="preview">PREVIEW</string>
+    <string name="color_presets">Màu viền</string>
+    <string name="preset_neon">Neon</string>
+    <string name="preset_fire">Fire</string>
+    <string name="preset_ocean">Ocean</string>
+    <string name="preset_rainbow">Rainbow</string>
+    <string name="border_width">Độ rộng viền</string>
+    <string name="animation_speed">Tốc độ animation</string>
+    <string name="btn_start_edge">Bật Edge Lighting</string>
+    <string name="btn_stop_edge">Tắt Edge Lighting</string>
+    <string name="notification_edge_title">Edge Lighting</string>
+    <string name="notification_edge_text">Đèn viền LED đang hoạt động</string>
+</resources>
