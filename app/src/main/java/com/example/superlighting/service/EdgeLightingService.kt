@@ -27,6 +27,7 @@ import com.example.superlighting.R
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingView
+import com.example.superlighting.ui.notification.NotificationActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -41,25 +42,22 @@ class EdgeLightingService : LifecycleService() {
     private var edgeLightingView: EdgeLightingView? = null
     private var windowManager: WindowManager? = null
     private var currentConfig: EdgeLightingConfig? = null
-    private lateinit var notificationStandbyController: NotificationStandbyController
 
     private var isTempShowByCaller = false
+    private var isTempShowByNotification = false
     private var isScreenLocked = false
     private var isScreenInteractive = true
-    private var currentPresentation: OverlayPresentation? = null
+    private var isOverlayShowingOnLockScreen = false
 
     private val notificationHandler = Handler(Looper.getMainLooper())
     private val notificationHideRunnable = Runnable {
-        notificationStandbyController.hideNotification()
+        isTempShowByNotification = false
         updateViewVisibility()
     }
 
     private val screenStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             refreshScreenState()
-            if (intent.action == Intent.ACTION_USER_PRESENT) {
-                notificationStandbyController.onUserPresent()
-            }
             updateViewVisibility()
         }
     }
@@ -79,7 +77,6 @@ class EdgeLightingService : LifecycleService() {
         super.onCreate()
         Timber.d("EdgeLightingService onCreate")
 
-        notificationStandbyController = NotificationStandbyController(this)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         createNotificationChannel()
 
@@ -112,25 +109,15 @@ class EdgeLightingService : LifecycleService() {
         when (intent?.action) {
             ACTION_SHOW_TEMPORARY -> {
                 isTempShowByCaller = true
-                notificationStandbyController.onCallBecameActive()
                 updateViewVisibility()
             }
+
             ACTION_HIDE_TEMPORARY -> {
                 isTempShowByCaller = false
                 updateViewVisibility()
             }
-            ACTION_SHOW_NOTIFICATION -> {
-                notificationStandbyController.onNotificationTriggered(
-                    isScreenInteractive = isScreenInteractive,
-                    isCallActive = isTempShowByCaller
-                )
-                updateViewVisibility()
-                notificationHandler.removeCallbacks(notificationHideRunnable)
-                notificationHandler.postDelayed(
-                    notificationHideRunnable,
-                    NOTIFICATION_DISPLAY_DURATION_MS
-                )
-            }
+
+            ACTION_SHOW_NOTIFICATION -> handleNotificationTrigger()
         }
 
         return START_STICKY
@@ -140,9 +127,27 @@ class EdgeLightingService : LifecycleService() {
         Timber.d("EdgeLightingService onDestroy")
         notificationHandler.removeCallbacks(notificationHideRunnable)
         unregisterReceiver(screenStateReceiver)
-        notificationStandbyController.release()
         removeOverlayView()
         super.onDestroy()
+    }
+
+    private fun handleNotificationTrigger() {
+        if (currentConfig?.isNotificationEnabled == false) return
+
+        if (shouldLaunchNotificationActivity()) {
+            isTempShowByNotification = false
+            NotificationActivity.start(this)
+            return
+        }
+
+        isTempShowByNotification = true
+        updateViewVisibility()
+        notificationHandler.removeCallbacks(notificationHideRunnable)
+        notificationHandler.postDelayed(notificationHideRunnable, NOTIFICATION_DISPLAY_DURATION_MS)
+    }
+
+    private fun shouldLaunchNotificationActivity(): Boolean {
+        return isScreenLocked && !isTempShowByCaller
     }
 
     private fun observeConfigChanges() {
@@ -154,6 +159,7 @@ class EdgeLightingService : LifecycleService() {
                         "caller=${config.isCallerIdEnabled}, notification=${config.isNotificationEnabled}, " +
                         "lock=${config.isLockScreenEnabled}"
                 )
+
                 edgeLightingView?.updateConfig(config)
                 updateViewVisibility()
             }
@@ -162,51 +168,46 @@ class EdgeLightingService : LifecycleService() {
 
     private fun updateViewVisibility() {
         val config = currentConfig ?: return
-        val isNotificationVisible =
-            config.isNotificationEnabled && notificationStandbyController.isNotificationVisible()
+        val shouldShowOnLockScreen = shouldShowOnLockScreen(config)
         val shouldShow = config.isAllAppsEnabled ||
             (config.isCallerIdEnabled && isTempShowByCaller) ||
-            isNotificationVisible ||
+            (config.isNotificationEnabled && isTempShowByNotification) ||
             (config.isLockScreenEnabled && isScreenLocked)
 
-        if (!shouldShow) {
-            removeOverlayView()
-            if (!config.isAllAppsEnabled &&
-                !config.isCallerIdEnabled &&
-                !config.isNotificationEnabled &&
-                !config.isLockScreenEnabled
-            ) {
-                stopSelf()
+        if (shouldShow) {
+            if (edgeLightingView == null) {
+                addOverlayView(shouldShowOnLockScreen)
+            } else {
+                edgeLightingView?.updateConfig(config)
+                updateOverlayWindowMode(shouldShowOnLockScreen)
             }
             return
         }
 
-        val presentation = resolvePresentation(config)
-        if (edgeLightingView == null) {
-            addOverlayView(presentation)
-            return
+        removeOverlayView()
+
+        if (!config.isAllAppsEnabled &&
+            !config.isCallerIdEnabled &&
+            !config.isNotificationEnabled &&
+            !config.isLockScreenEnabled
+        ) {
+            stopSelf()
         }
-
-        edgeLightingView?.updateConfig(config)
-        applyPresentation(presentation)
-        updateOverlayWindowMode(presentation)
     }
 
-    private fun resolvePresentation(config: EdgeLightingConfig): OverlayPresentation {
-        val baseShowOnLockScreen =
-            (config.isLockScreenEnabled && isScreenLocked) ||
-                (config.isCallerIdEnabled && isTempShowByCaller && isScreenLocked)
-        return notificationStandbyController.resolvePresentation(baseShowOnLockScreen)
+    private fun shouldShowOnLockScreen(config: EdgeLightingConfig): Boolean {
+        val isIncomingCallOnLockedScreen =
+            config.isCallerIdEnabled && isTempShowByCaller && isScreenLocked
+        return (config.isLockScreenEnabled && isScreenLocked) || isIncomingCallOnLockedScreen
     }
 
-    private fun addOverlayView(presentation: OverlayPresentation) {
+    private fun addOverlayView(showOnLockScreen: Boolean) {
         edgeLightingView = EdgeLightingView(this)
         currentConfig?.let { edgeLightingView?.updateConfig(it) }
-        applyPresentation(presentation)
 
         try {
-            windowManager?.addView(edgeLightingView, createOverlayLayoutParams(presentation))
-            currentPresentation = presentation
+            windowManager?.addView(edgeLightingView, createOverlayLayoutParams(showOnLockScreen))
+            isOverlayShowingOnLockScreen = showOnLockScreen
 
             @Suppress("DEPRECATION")
             run {
@@ -221,46 +222,29 @@ class EdgeLightingService : LifecycleService() {
 
             edgeLightingView?.let(ViewCompat::requestApplyInsets)
             edgeLightingView?.startAnimation()
-            Timber.d("Overlay view added successfully: $presentation")
+            Timber.d("Overlay view added successfully, lockScreen=$showOnLockScreen")
         } catch (e: Exception) {
             Timber.e(e, "Failed to add overlay view")
         }
     }
 
-    private fun applyPresentation(presentation: OverlayPresentation) {
-        val view = edgeLightingView ?: return
-        view.setBackgroundColor(presentation.backgroundColor)
-        view.isClickable = presentation.isTouchable
-        if (presentation.isTouchable) {
-            view.setOnClickListener {
-                notificationHandler.removeCallbacks(notificationHideRunnable)
-                notificationStandbyController.hideNotification()
-                updateViewVisibility()
-            }
-        } else {
-            view.setOnClickListener(null)
-        }
-    }
-
-    private fun updateOverlayWindowMode(presentation: OverlayPresentation) {
-        if (edgeLightingView == null || currentPresentation == presentation) return
+    private fun updateOverlayWindowMode(showOnLockScreen: Boolean) {
+        if (edgeLightingView == null || isOverlayShowingOnLockScreen == showOnLockScreen) return
 
         try {
             windowManager?.updateViewLayout(
                 edgeLightingView,
-                createOverlayLayoutParams(presentation)
+                createOverlayLayoutParams(showOnLockScreen)
             )
+            isOverlayShowingOnLockScreen = showOnLockScreen
             edgeLightingView?.let(ViewCompat::requestApplyInsets)
-            currentPresentation = presentation
-            Timber.d("Overlay presentation updated: $presentation")
+            Timber.d("Overlay view params updated, lockScreen=$showOnLockScreen")
         } catch (e: Exception) {
             Timber.e(e, "Failed to update overlay view params")
         }
     }
 
-    private fun createOverlayLayoutParams(
-        presentation: OverlayPresentation
-    ): WindowManager.LayoutParams {
+    private fun createOverlayLayoutParams(showOnLockScreen: Boolean): WindowManager.LayoutParams {
         val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
@@ -269,18 +253,13 @@ class EdgeLightingService : LifecycleService() {
         }
 
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
-        if (!presentation.isTouchable) {
-            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        }
-        if (presentation.showOnLockScreen) {
+        if (showOnLockScreen) {
             flags = flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
-        }
-        if (presentation.keepScreenOn) {
-            flags = flags or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         }
 
         return WindowManager.LayoutParams(
@@ -325,7 +304,7 @@ class EdgeLightingService : LifecycleService() {
                 Timber.e(e, "Failed to remove overlay view")
             }
             edgeLightingView = null
-            currentPresentation = null
+            isOverlayShowingOnLockScreen = false
         }
     }
 
