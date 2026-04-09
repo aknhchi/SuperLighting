@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import com.example.superlighting.engine.EdgeLightingConfig
 
 /**
  * Helper object quản lý start/stop EdgeLightingService + kiểm tra overlay permission.
@@ -36,6 +35,10 @@ object ServiceController {
             )
             activity.startActivity(intent)
         }
+    }
+
+    fun requestUsageAccess(activity: Activity) {
+        activity.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
     }
 
     /**

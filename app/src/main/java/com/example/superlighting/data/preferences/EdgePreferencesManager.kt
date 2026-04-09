@@ -37,7 +37,7 @@ class EdgePreferencesManager @Inject constructor(
         private val KEY_IS_ALL_APPS_ENABLED = booleanPreferencesKey("is_all_apps_enabled")
         private val KEY_IS_CALLER_ID_ENABLED = booleanPreferencesKey("is_caller_id_enabled")
         private val KEY_IS_NOTIFICATION_ENABLED = booleanPreferencesKey("is_notification_enabled")
-        private val KEY_IS_LOCK_SCREEN_ENABLED = booleanPreferencesKey("is_lock_screen_enabled")
+        private val KEY_IS_HOME_SCREEN_ENABLED = booleanPreferencesKey("is_home_screen_enabled")
     }
 
     /**
@@ -57,7 +57,7 @@ class EdgePreferencesManager @Inject constructor(
             isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
             isCallerIdEnabled = prefs[KEY_IS_CALLER_ID_ENABLED] ?: false,
             isNotificationEnabled = prefs[KEY_IS_NOTIFICATION_ENABLED] ?: false,
-            isLockScreenEnabled = prefs[KEY_IS_LOCK_SCREEN_ENABLED] ?: false
+            isHomeScreenEnabled = prefs[KEY_IS_HOME_SCREEN_ENABLED] ?: false
         )
     }
 
@@ -97,6 +97,7 @@ class EdgePreferencesManager @Inject constructor(
             if (enabled) {
                 // Tắt CallerID nếu AllApps bật (mutual exclusive theo plan)
                 prefs[KEY_IS_CALLER_ID_ENABLED] = false
+                prefs[KEY_IS_HOME_SCREEN_ENABLED] = false
             }
         }
     }
@@ -117,9 +118,12 @@ class EdgePreferencesManager @Inject constructor(
         }
     }
 
-    suspend fun setLockScreenEnabled(enabled: Boolean) {
+    suspend fun setHomeScreenEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
-            prefs[KEY_IS_LOCK_SCREEN_ENABLED] = enabled
+            prefs[KEY_IS_HOME_SCREEN_ENABLED] = enabled
+            if (enabled) {
+                prefs[KEY_IS_ALL_APPS_ENABLED] = false
+            }
         }
     }
 }

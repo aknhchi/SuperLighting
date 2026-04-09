@@ -12,4 +12,10 @@
     <string name="btn_stop_edge">Tắt Edge Lighting</string>
     <string name="notification_edge_title">Edge Lighting</string>
     <string name="notification_edge_text">Đèn viền LED đang hoạt động</string>
+    <string name="no_active_notifications">No active notifications</string>
+
+    <plurals name="notification_count">
+        <item quantity="one">%d notification</item>
+        <item quantity="other">%d notifications</item>
+    </plurals>
 </resources>

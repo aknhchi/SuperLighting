@@ -67,7 +67,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { edgeConfigRepository.setNotificationEnabled(enabled) }
     }
 
-    fun setLockScreenEnabled(enabled: Boolean) {
-        viewModelScope.launch { edgeConfigRepository.setLockScreenEnabled(enabled) }
+    fun setHomeScreenEnabled(enabled: Boolean) {
+        viewModelScope.launch { edgeConfigRepository.setHomeScreenEnabled(enabled) }
     }
 }

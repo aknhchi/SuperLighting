@@ -18,6 +18,7 @@ import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentHomeBinding
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.service.ServiceController
+import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.setOnSingleClickListener
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -187,13 +188,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             }
         }
 
-        binding.switchLockScreen.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.switchHomeScreen.setOnCheckedChangeListener { buttonView, isChecked ->
             if (buttonView.isPressed) {
                 if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
                     buttonView.isChecked = false
                     ServiceController.requestOverlayPermission(requireActivity())
+                } else if (isChecked && !HomeScreenDetector.hasUsageAccess(requireContext())) {
+                    buttonView.isChecked = false
+                    ServiceController.requestUsageAccess(requireActivity())
+                    Toast.makeText(
+                        requireContext(),
+                        "Vui lòng cấp quyền Truy cập sử dụng để chỉ hiển thị ở màn Home",
+                        Toast.LENGTH_LONG
+                    ).show()
                 } else {
-                    viewModel.setLockScreenEnabled(isChecked)
+                    viewModel.setHomeScreenEnabled(isChecked)
                     if (isChecked) {
                         startServiceIfAnyEnabled()
                     }
@@ -243,7 +252,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         binding.switchAllApps.isChecked = config.isAllAppsEnabled
         binding.switchCallerId.isChecked = config.isCallerIdEnabled
         binding.switchNotification.isChecked = config.isNotificationEnabled
-        binding.switchLockScreen.isChecked = config.isLockScreenEnabled
+        binding.switchHomeScreen.isChecked = config.isHomeScreenEnabled
 
         val presetViews = listOf(
             binding.presetNeon,

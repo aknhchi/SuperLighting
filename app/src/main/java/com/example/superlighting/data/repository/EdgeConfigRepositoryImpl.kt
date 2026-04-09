@@ -55,7 +55,7 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         preferencesManager.setNotificationEnabled(enabled)
     }
 
-    override suspend fun setLockScreenEnabled(enabled: Boolean) {
-        preferencesManager.setLockScreenEnabled(enabled)
+    override suspend fun setHomeScreenEnabled(enabled: Boolean) {
+        preferencesManager.setHomeScreenEnabled(enabled)
     }
 }

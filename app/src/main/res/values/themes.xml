@@ -16,4 +16,5 @@
         <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+
 </resources>

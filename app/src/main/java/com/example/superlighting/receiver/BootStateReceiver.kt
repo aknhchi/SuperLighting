@@ -33,7 +33,7 @@ class BootStateReceiver : BroadcastReceiver() {
         scope.launch {
             try {
                 val config = edgeConfigRepository.getEdgeConfig().first()
-                if (config.isAllAppsEnabled || config.isLockScreenEnabled) {
+                if (config.isAllAppsEnabled || config.isHomeScreenEnabled) {
                     ServiceController.startEdgeLighting(context.applicationContext)
                 }
             } catch (e: Exception) {

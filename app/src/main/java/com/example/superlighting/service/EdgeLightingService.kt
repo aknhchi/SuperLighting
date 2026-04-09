@@ -28,6 +28,7 @@ import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingView
 import com.example.superlighting.ui.notification.NotificationActivity
+import com.example.superlighting.util.HomeScreenDetector
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -47,12 +48,32 @@ class EdgeLightingService : LifecycleService() {
     private var isTempShowByNotification = false
     private var isScreenLocked = false
     private var isScreenInteractive = true
+    private var isHomeScreenForeground = false
     private var isOverlayShowingOnLockScreen = false
 
     private val notificationHandler = Handler(Looper.getMainLooper())
+    private val homeScreenHandler = Handler(Looper.getMainLooper())
     private val notificationHideRunnable = Runnable {
         isTempShowByNotification = false
         updateViewVisibility()
+    }
+    private val homeScreenCheckRunnable = object : Runnable {
+        override fun run() {
+            val shouldTrack =
+                currentConfig?.isHomeScreenEnabled == true && isScreenInteractive && !isScreenLocked
+            if (!shouldTrack) {
+                isHomeScreenForeground = false
+                return
+            }
+
+            val homeVisible = HomeScreenDetector.isHomeScreenForeground(this@EdgeLightingService)
+            if (isHomeScreenForeground != homeVisible) {
+                isHomeScreenForeground = homeVisible
+                updateViewVisibility()
+            }
+
+            homeScreenHandler.postDelayed(this, HOME_SCREEN_POLL_INTERVAL_MS)
+        }
     }
 
     private val screenStateReceiver = object : BroadcastReceiver() {
@@ -67,6 +88,7 @@ class EdgeLightingService : LifecycleService() {
         private const val CHANNEL_ID = "edge_lighting_channel"
         private const val CHANNEL_NAME = "Edge Lighting"
         private const val NOTIFICATION_DISPLAY_DURATION_MS = 10_000L
+        private const val HOME_SCREEN_POLL_INTERVAL_MS = 750L
 
         const val ACTION_SHOW_TEMPORARY = "ACTION_SHOW_TEMPORARY_CALL"
         const val ACTION_HIDE_TEMPORARY = "ACTION_HIDE_TEMPORARY_CALL"
@@ -126,6 +148,7 @@ class EdgeLightingService : LifecycleService() {
     override fun onDestroy() {
         Timber.d("EdgeLightingService onDestroy")
         notificationHandler.removeCallbacks(notificationHideRunnable)
+        homeScreenHandler.removeCallbacks(homeScreenCheckRunnable)
         unregisterReceiver(screenStateReceiver)
         removeOverlayView()
         super.onDestroy()
@@ -157,10 +180,11 @@ class EdgeLightingService : LifecycleService() {
                 Timber.d(
                     "Config updated. allApp=${config.isAllAppsEnabled}, " +
                         "caller=${config.isCallerIdEnabled}, notification=${config.isNotificationEnabled}, " +
-                        "lock=${config.isLockScreenEnabled}"
+                        "home=${config.isHomeScreenEnabled}"
                 )
 
                 edgeLightingView?.updateConfig(config)
+                updateHomeScreenTracking()
                 updateViewVisibility()
             }
         }
@@ -170,9 +194,9 @@ class EdgeLightingService : LifecycleService() {
         val config = currentConfig ?: return
         val shouldShowOnLockScreen = shouldShowOnLockScreen(config)
         val shouldShow = config.isAllAppsEnabled ||
+            (config.isHomeScreenEnabled && isHomeScreenForeground) ||
             (config.isCallerIdEnabled && isTempShowByCaller) ||
-            (config.isNotificationEnabled && isTempShowByNotification) ||
-            (config.isLockScreenEnabled && isScreenLocked)
+            (config.isNotificationEnabled && isTempShowByNotification)
 
         if (shouldShow) {
             if (edgeLightingView == null) {
@@ -187,9 +211,9 @@ class EdgeLightingService : LifecycleService() {
         removeOverlayView()
 
         if (!config.isAllAppsEnabled &&
+            !config.isHomeScreenEnabled &&
             !config.isCallerIdEnabled &&
-            !config.isNotificationEnabled &&
-            !config.isLockScreenEnabled
+            !config.isNotificationEnabled
         ) {
             stopSelf()
         }
@@ -198,7 +222,7 @@ class EdgeLightingService : LifecycleService() {
     private fun shouldShowOnLockScreen(config: EdgeLightingConfig): Boolean {
         val isIncomingCallOnLockedScreen =
             config.isCallerIdEnabled && isTempShowByCaller && isScreenLocked
-        return (config.isLockScreenEnabled && isScreenLocked) || isIncomingCallOnLockedScreen
+        return isIncomingCallOnLockedScreen
     }
 
     private fun addOverlayView(showOnLockScreen: Boolean) {
@@ -293,6 +317,21 @@ class EdgeLightingService : LifecycleService() {
         } ?: false
 
         isScreenLocked = !isScreenInteractive || isKeyguardLocked
+        updateHomeScreenTracking()
+    }
+
+    private fun updateHomeScreenTracking() {
+        val shouldTrack =
+            currentConfig?.isHomeScreenEnabled == true && isScreenInteractive && !isScreenLocked
+
+        homeScreenHandler.removeCallbacks(homeScreenCheckRunnable)
+
+        if (!shouldTrack) {
+            isHomeScreenForeground = false
+            return
+        }
+
+        homeScreenHandler.post(homeScreenCheckRunnable)
     }
 
     private fun removeOverlayView() {

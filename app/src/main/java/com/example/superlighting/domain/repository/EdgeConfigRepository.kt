@@ -32,5 +32,5 @@ interface EdgeConfigRepository {
     suspend fun setAllAppsEnabled(enabled: Boolean)
     suspend fun setCallerIdEnabled(enabled: Boolean)
     suspend fun setNotificationEnabled(enabled: Boolean)
-    suspend fun setLockScreenEnabled(enabled: Boolean)
+    suspend fun setHomeScreenEnabled(enabled: Boolean)
 }

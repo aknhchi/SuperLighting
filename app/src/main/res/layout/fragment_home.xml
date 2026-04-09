@@ -11,21 +11,19 @@
         android:layout_height="wrap_content"
         android:padding="@dimen/_16sdp">
 
-        <!-- Title -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:gravity="center"
             android:text="@string/app_name"
             android:textColor="@color/white"
             android:textSize="@dimen/_20ssp"
             android:textStyle="bold"
-            android:gravity="center"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Preview Edge Lighting -->
         <FrameLayout
             android:id="@+id/previewContainer"
             android:layout_width="0dp"
@@ -50,7 +48,6 @@
                 android:textSize="@dimen/_14ssp" />
         </FrameLayout>
 
-        <!-- Label: Color Presets -->
         <TextView
             android:id="@+id/tvColorLabel"
             android:layout_width="0dp"
@@ -64,7 +61,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/previewContainer" />
 
-        <!-- 4 Color Preset Buttons -->
         <LinearLayout
             android:id="@+id/colorPresetsContainer"
             android:layout_width="0dp"
@@ -105,7 +101,6 @@
                 android:contentDescription="@string/preset_rainbow" />
         </LinearLayout>
 
-        <!-- Label: Border Width -->
         <TextView
             android:id="@+id/tvWidthLabel"
             android:layout_width="0dp"
@@ -139,7 +134,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvWidthLabel" />
 
-        <!-- Label: Animation Speed -->
         <TextView
             android:id="@+id/tvSpeedLabel"
             android:layout_width="0dp"
@@ -173,7 +167,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvSpeedLabel" />
 
-        <!-- Settings Container -->
         <LinearLayout
             android:id="@+id/settingsContainer"
             android:layout_width="0dp"
@@ -191,42 +184,42 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_12sdp"
                 android:text="Chế độ hiển thị"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_14ssp"
-                android:textStyle="bold"
-                android:layout_marginBottom="@dimen/_12sdp"/>
+                android:textStyle="bold" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchAllApps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_8sdp"
                 android:text="Hiển thị trên mọi ứng dụng (All Apps)"
-                android:textColor="@color/white"
-                android:layout_marginBottom="@dimen/_8sdp"/>
+                android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchCallerId"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_8sdp"
                 android:text="Chỉ hiển thị khi có Cuộc gọi đến"
-                android:textColor="@color/white"
-                android:layout_marginBottom="@dimen/_8sdp"/>
+                android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchNotification"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_8sdp"
                 android:text="Hiển thị khi nhận Thông báo mới"
-                android:textColor="@color/white"
-                android:layout_marginBottom="@dimen/_8sdp"/>
+                android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchLockScreen"
+                android:id="@+id/switchHomeScreen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Luôn hiển thị trên Màn hình khoá"
-                android:textColor="@color/white"/>
+                android:text="Chỉ hiển thị ở Màn hình Home hệ thống"
+                android:textColor="@color/white" />
 
         </LinearLayout>
 
