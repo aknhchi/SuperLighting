@@ -6,17 +6,15 @@ import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-/**
- * ViewModel cho HomeFragment — quản lý EdgeLightingConfig state.
- * Sử dụng StateFlow (không LiveData) theo chuẩn android-kotlin-expert.
- * Inject Repository qua constructor — Hilt tự động resolve.
- */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val edgeConfigRepository: EdgeConfigRepository
@@ -25,14 +23,27 @@ class HomeViewModel @Inject constructor(
     private val _configState = MutableStateFlow(EdgeLightingConfig())
     val configState: StateFlow<EdgeLightingConfig> = _configState.asStateFlow()
 
-    /** Danh sách 4 preset màu để hiển thị trên UI */
+    private val _events = MutableSharedFlow<HomeUiEvent>(extraBufferCapacity = 1)
+    val events: SharedFlow<HomeUiEvent> = _events.asSharedFlow()
+
     val colorPresets: List<EdgePreset> = edgeConfigRepository.getColorPresets()
 
+    private var lastServiceState: Boolean? = null
+
     init {
-        // Subscribe reactive config từ DataStore
         viewModelScope.launch {
             edgeConfigRepository.getEdgeConfig().collect { config ->
                 _configState.value = config
+
+                val shouldRunService = config.isAllAppsEnabled ||
+                    config.isCallerIdEnabled ||
+                    config.isNotificationEnabled ||
+                    config.isHomeScreenEnabled
+
+                if (lastServiceState != shouldRunService) {
+                    lastServiceState = shouldRunService
+                    _events.tryEmit(HomeUiEvent.SyncServiceState(shouldRunService))
+                }
             }
         }
     }
@@ -56,18 +67,26 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setAllAppsEnabled(enabled: Boolean) {
-        viewModelScope.launch { edgeConfigRepository.setAllAppsEnabled(enabled) }
+        viewModelScope.launch {
+            edgeConfigRepository.setAllAppsEnabled(enabled)
+        }
     }
 
     fun setCallerIdEnabled(enabled: Boolean) {
-        viewModelScope.launch { edgeConfigRepository.setCallerIdEnabled(enabled) }
+        viewModelScope.launch {
+            edgeConfigRepository.setCallerIdEnabled(enabled)
+        }
     }
 
     fun setNotificationEnabled(enabled: Boolean) {
-        viewModelScope.launch { edgeConfigRepository.setNotificationEnabled(enabled) }
+        viewModelScope.launch {
+            edgeConfigRepository.setNotificationEnabled(enabled)
+        }
     }
 
     fun setHomeScreenEnabled(enabled: Boolean) {
-        viewModelScope.launch { edgeConfigRepository.setHomeScreenEnabled(enabled) }
+        viewModelScope.launch {
+            edgeConfigRepository.setHomeScreenEnabled(enabled)
+        }
     }
 }

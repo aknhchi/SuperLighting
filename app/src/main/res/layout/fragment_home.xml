@@ -167,11 +167,24 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvSpeedLabel" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCustomize"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:text="@string/customize"
+            android:textColor="@color/neutral_900"
+            android:backgroundTint="@color/highlight_green_start"
+            app:cornerRadius="12dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/seekBarSpeed" />
+
         <LinearLayout
             android:id="@+id/settingsContainer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_24sdp"
+            android:layout_marginTop="@dimen/_16sdp"
             android:layout_marginBottom="@dimen/_16sdp"
             android:background="#1A1A2E"
             android:orientation="vertical"
@@ -179,7 +192,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/seekBarSpeed">
+            app:layout_constraintTop_toBottomOf="@id/btnCustomize">
 
             <TextView
                 android:layout_width="wrap_content"

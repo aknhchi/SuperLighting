@@ -2,4 +2,23 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Customize Design Tokens from Figma -->
+    <color name="customize_bg">#FF121212</color>
+    <color name="neutral_200">#FFE8E8E8</color>
+    <color name="neutral_400">#FF787878</color>
+    <color name="neutral_700">#FF262626</color>
+    <color name="neutral_900">#FF0F0F0F</color>
+    <color name="highlight_green_start">#FF76D77F</color>
+    <color name="highlight_green_end">#FFCAE57C</color>
+    <color name="highlight_text">#FFFDFDFD</color>
+    <color name="background_section_card">#FF242424</color>
+    <color name="background_section_stroke">#FF313131</color>
+    <color name="background_tile">#FF1A1A1A</color>
+    <color name="background_more_tile">#FF111111</color>
+    <color name="background_selected_border">#FFD0FF63</color>
+    <color name="background_toggle_track">#FF121212</color>
+    <color name="background_gallery_accent">#FF274A33</color>
+    <color name="background_placeholder">#FF343434</color>
+    <color name="color_959595">#FF959595</color>
 </resources>

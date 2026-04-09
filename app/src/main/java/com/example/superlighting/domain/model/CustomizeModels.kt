@@ -2,16 +2,14 @@ package com.example.superlighting.domain.model
 
 import androidx.annotation.DrawableRes
 
-/**
- * Chế độ chọn màu cho Border Color section.
- */
 enum class ColorMode {
-    ONE_COLOR, TWO_COLOR, THREE_COLOR, FOUR_COLOR, CUSTOM
+    ONE_COLOR,
+    TWO_COLOR,
+    THREE_COLOR,
+    FOUR_COLOR,
+    CUSTOM
 }
 
-/**
- * Loại notch hiển thị.
- */
 enum class NotchType(val key: String) {
     FULL("FULL"),
     NOTCH("NOTCH"),
@@ -24,20 +22,31 @@ enum class NotchType(val key: String) {
     }
 }
 
-/**
- * Item border style trong grid.
- */
 data class BorderStyleItem(
     val id: Int,
     @DrawableRes val iconResId: Int,
     val name: String
 )
 
-/**
- * Item background.
- */
+enum class BackgroundItemType {
+    GALLERY,
+    REMOTE,
+    MORE
+}
+
 data class BackgroundItem(
     val id: Int,
-    @DrawableRes val thumbnailResId: Int,
-    val name: String
-)
+    val name: String,
+    @DrawableRes val thumbnailResId: Int = 0,
+    val thumbnailUrl: String = "",
+    val imageUrl: String = "",
+    val categoryId: Int = -1,
+    val remoteType: Int = 1,
+    val views: Int = 0,
+    val priority: Int = 0,
+    val itemType: BackgroundItemType = BackgroundItemType.REMOTE,
+    val badgeText: String = ""
+) {
+    val displayThumb: String
+        get() = thumbnailUrl.ifBlank { imageUrl }
+}

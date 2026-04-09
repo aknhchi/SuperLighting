@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/itemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/_3sdp"
+    android:layout_marginBottom="@dimen/_6sdp"
+    android:background="@drawable/bg_item_default"
+    android:gravity="center"
+    android:minHeight="@dimen/_58sdp"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/_4sdp"
+    android:paddingVertical="@dimen/_6sdp">
+
+    <TextView
+        android:id="@+id/tvShortCode"
+        android:layout_width="@dimen/_26sdp"
+        android:layout_height="@dimen/_20sdp"
+        android:background="@drawable/bg_animation_code_tag"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:textColor="@color/neutral_200"
+        android:textSize="@dimen/_8ssp" />
+
+    <TextView
+        android:id="@+id/tvLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="sans-serif"
+        android:maxLines="2"
+        android:textAlignment="center"
+        android:textColor="@color/neutral_200"
+        android:textSize="@dimen/_7ssp" />
+
+</LinearLayout>

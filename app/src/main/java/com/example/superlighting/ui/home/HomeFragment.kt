@@ -40,7 +40,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     ) { isGranted ->
         if (isGranted) {
             viewModel.setCallerIdEnabled(true)
-            startServiceIfAnyEnabled()
         } else {
             Toast.makeText(requireContext(), "Cần quyền đọc trạng thái cuộc gọi", Toast.LENGTH_SHORT).show()
             binding.switchCallerId.isChecked = false
@@ -52,14 +51,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         setupSeekBars()
         setupSwitches()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+        binding.btnCustomize.setOnSingleClickListener {
+            safeNav(com.example.superlighting.R.id.action_home_to_customize)
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -67,6 +69,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         collectFlowSafely(viewModel.configState) { config ->
             updatePreview(config)
             updateControls(config)
+        }
+
+        collectFlowSafely(viewModel.events) { event ->
+            when (event) {
+                is HomeUiEvent.SyncServiceState -> syncServiceState(event.shouldRun)
+            }
         }
     }
 
@@ -133,86 +141,87 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     private fun setupSwitches() {
         binding.switchAllApps.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (buttonView.isPressed) {
-                if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                    buttonView.isChecked = false
-                    ServiceController.requestOverlayPermission(requireActivity())
-                } else {
-                    viewModel.setAllAppsEnabled(isChecked)
-                    if (isChecked) {
-                        startServiceIfAnyEnabled()
-                    }
-                }
+            if (!buttonView.isPressed) return@setOnCheckedChangeListener
+
+            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
+                buttonView.isChecked = false
+                ServiceController.requestOverlayPermission(requireActivity())
+                return@setOnCheckedChangeListener
             }
+
+            viewModel.setAllAppsEnabled(isChecked)
         }
 
         binding.switchCallerId.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (buttonView.isPressed) {
-                if (isChecked) {
-                    if (ContextCompat.checkSelfPermission(
-                            requireContext(),
-                            Manifest.permission.READ_PHONE_STATE
-                        ) != PackageManager.PERMISSION_GRANTED
-                    ) {
-                        buttonView.isChecked = false
-                        phoneStatePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
-                    } else {
-                        viewModel.setCallerIdEnabled(true)
-                        startServiceIfAnyEnabled()
-                    }
-                } else {
-                    viewModel.setCallerIdEnabled(false)
-                }
+            if (!buttonView.isPressed) return@setOnCheckedChangeListener
+
+            if (isChecked &&
+                ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.READ_PHONE_STATE
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                buttonView.isChecked = false
+                phoneStatePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
+                return@setOnCheckedChangeListener
             }
+
+            viewModel.setCallerIdEnabled(isChecked)
         }
 
         binding.switchNotification.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (buttonView.isPressed) {
-                if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                    buttonView.isChecked = false
-                    ServiceController.requestOverlayPermission(requireActivity())
-                } else if (isChecked && !isNotificationServiceEnabled()) {
-                    buttonView.isChecked = false
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    Toast.makeText(
-                        requireContext(),
-                        "Vui lòng cấp quyền trợ năng Thông báo",
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    viewModel.setNotificationEnabled(isChecked)
-                    if (isChecked) {
-                        startServiceIfAnyEnabled()
-                    }
-                }
+            if (!buttonView.isPressed) return@setOnCheckedChangeListener
+
+            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
+                buttonView.isChecked = false
+                ServiceController.requestOverlayPermission(requireActivity())
+                return@setOnCheckedChangeListener
             }
+
+            if (isChecked && !isNotificationServiceEnabled()) {
+                buttonView.isChecked = false
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                Toast.makeText(
+                    requireContext(),
+                    "Vui lòng cấp quyền trợ năng Thông báo",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@setOnCheckedChangeListener
+            }
+
+            viewModel.setNotificationEnabled(isChecked)
         }
 
         binding.switchHomeScreen.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (buttonView.isPressed) {
-                if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                    buttonView.isChecked = false
-                    ServiceController.requestOverlayPermission(requireActivity())
-                } else if (isChecked && !HomeScreenDetector.hasUsageAccess(requireContext())) {
-                    buttonView.isChecked = false
-                    ServiceController.requestUsageAccess(requireActivity())
-                    Toast.makeText(
-                        requireContext(),
-                        "Vui lòng cấp quyền Truy cập sử dụng để chỉ hiển thị ở màn Home",
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    viewModel.setHomeScreenEnabled(isChecked)
-                    if (isChecked) {
-                        startServiceIfAnyEnabled()
-                    }
-                }
+            if (!buttonView.isPressed) return@setOnCheckedChangeListener
+
+            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
+                buttonView.isChecked = false
+                ServiceController.requestOverlayPermission(requireActivity())
+                return@setOnCheckedChangeListener
             }
+
+            if (isChecked && !HomeScreenDetector.hasUsageAccess(requireContext())) {
+                buttonView.isChecked = false
+                ServiceController.requestUsageAccess(requireActivity())
+                Toast.makeText(
+                    requireContext(),
+                    "Vui lòng cấp quyền Truy cập sử dụng để chỉ hiển thị ở màn Home",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@setOnCheckedChangeListener
+            }
+
+            viewModel.setHomeScreenEnabled(isChecked)
         }
     }
 
-    private fun startServiceIfAnyEnabled() {
-        ServiceController.startEdgeLighting(requireContext())
+    private fun syncServiceState(shouldRun: Boolean) {
+        if (shouldRun) {
+            ServiceController.startEdgeLighting(requireContext())
+        } else {
+            ServiceController.stopEdgeLighting(requireContext())
+        }
     }
 
     private fun isNotificationServiceEnabled(): Boolean {

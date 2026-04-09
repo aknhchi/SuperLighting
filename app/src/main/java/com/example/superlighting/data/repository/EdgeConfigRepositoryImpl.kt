@@ -1,30 +1,72 @@
 package com.example.superlighting.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map
 import com.example.superlighting.data.local.EdgePresetData
+import com.example.superlighting.data.mapper.toDomain
+import com.example.superlighting.data.mapper.toEntity
 import com.example.superlighting.data.preferences.EdgePreferencesManager
+import com.example.superlighting.data.retrofit.ApiRetrofit
+import com.example.superlighting.data.room.dao.BackgroundDao
+import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.repository.EdgeConfigRepository
+import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Implementation Repository — Data layer.
- * Delegate tới DataStore (EdgePreferencesManager) và Local data (EdgePresetData).
- * PHẢI được bind trong RepositoryModule (@Binds) để Hilt inject vào ViewModel.
- */
 @Singleton
 class EdgeConfigRepositoryImpl @Inject constructor(
-    private val preferencesManager: EdgePreferencesManager
+    private val preferencesManager: EdgePreferencesManager,
+    private val backgroundDao: BackgroundDao,
+    private val apiRetrofit: ApiRetrofit
 ) : EdgeConfigRepository {
 
-    override fun getEdgeConfig(): Flow<EdgeLightingConfig> {
-        return preferencesManager.edgeConfig
+    companion object {
+        private const val REMOTE_TYPE_IMAGE = 1
     }
 
-    override fun getColorPresets(): List<EdgePreset> {
-        return EdgePresetData.getAllPresets()
+    override fun getEdgeConfig(): Flow<EdgeLightingConfig> = preferencesManager.edgeConfig
+
+    override fun getColorPresets(): List<EdgePreset> = EdgePresetData.getAllPresets()
+
+    override fun getBackgrounds(): Flow<List<BackgroundItem>> {
+        return backgroundDao.getAll().map { list -> list.map { it.toDomain() } }
+    }
+
+    override fun getBackgroundsPagingRandom(): Flow<PagingData<BackgroundItem>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 21,
+                initialLoadSize = 21,
+                prefetchDistance = 6,
+                enablePlaceholders = true
+            ),
+            pagingSourceFactory = backgroundDao::getPagingRandom
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun syncBackgrounds() {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val remoteItems = apiRetrofit.getBackgrounds()
+                    .filter { it.type == REMOTE_TYPE_IMAGE }
+                    .map { it.toEntity() }
+                backgroundDao.upsertAll(remoteItems)
+            }.onFailure { throwable ->
+                Timber.w(throwable, "Failed to sync remote backgrounds")
+            }
+        }
     }
 
     override suspend fun saveColorPreset(index: Int) {
@@ -41,6 +83,58 @@ class EdgeConfigRepositoryImpl @Inject constructor(
 
     override suspend fun saveCornerRadius(radius: Float) {
         preferencesManager.saveCornerRadius(radius)
+    }
+
+    override suspend fun saveCornerRadiusBottom(radius: Float) {
+        preferencesManager.saveCornerRadiusBottom(radius)
+    }
+
+    override suspend fun saveAnimDirection(direction: AnimDirection) {
+        preferencesManager.saveAnimDirection(direction)
+    }
+
+    override suspend fun saveNotchEnabled(enabled: Boolean) {
+        preferencesManager.saveNotchEnabled(enabled)
+    }
+
+    override suspend fun saveNotchType(type: String) {
+        preferencesManager.saveNotchType(type)
+    }
+
+    override suspend fun saveNotchWidthTop(value: Float) {
+        preferencesManager.saveNotchWidthTop(value)
+    }
+
+    override suspend fun saveNotchWidthBottom(value: Float) {
+        preferencesManager.saveNotchWidthBottom(value)
+    }
+
+    override suspend fun saveNotchHeight(value: Float) {
+        preferencesManager.saveNotchHeight(value)
+    }
+
+    override suspend fun saveNotchRadiusTop(value: Float) {
+        preferencesManager.saveNotchRadiusTop(value)
+    }
+
+    override suspend fun saveNotchRadiusBottom(value: Float) {
+        preferencesManager.saveNotchRadiusBottom(value)
+    }
+
+    override suspend fun saveBorderStyleCategory(category: String) {
+        preferencesManager.saveBorderStyleCategory(category)
+    }
+
+    override suspend fun saveBorderStyleId(id: Int) {
+        preferencesManager.saveBorderStyleId(id)
+    }
+
+    override suspend fun saveBackgroundId(id: Int) {
+        preferencesManager.saveBackgroundId(id)
+    }
+
+    override suspend fun saveCustomBackground(uri: String) {
+        preferencesManager.saveCustomBackground(uri)
     }
 
     override suspend fun setAllAppsEnabled(enabled: Boolean) {

@@ -1,33 +1,43 @@
 package com.example.superlighting.domain.repository
 
+import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.EdgePreset
+import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
+import androidx.paging.PagingData
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Interface Repository — Domain layer contract.
- * Data layer (EdgeConfigRepositoryImpl) PHẢI implement interface này.
- * Tuyệt đối cấm đặt logic Android SDK trong domain.
- */
 interface EdgeConfigRepository {
 
-    /** Lấy cấu hình Edge Lighting hiện tại (reactive flow từ DataStore) */
     fun getEdgeConfig(): Flow<EdgeLightingConfig>
 
-    /** Lấy danh sách preset màu sắc */
     fun getColorPresets(): List<EdgePreset>
 
-    /** Lưu preset màu được chọn */
+    fun getBackgrounds(): Flow<List<BackgroundItem>>
+    fun getBackgroundsPagingRandom(): Flow<PagingData<BackgroundItem>>
+
+    suspend fun syncBackgrounds()
+
     suspend fun saveColorPreset(index: Int)
-
-    /** Lưu độ rộng viền (dp) */
     suspend fun saveBorderWidth(width: Float)
-
-    /** Lưu tốc độ animation (ms) */
     suspend fun saveAnimationDuration(duration: Long)
-
-    /** Lưu bán kính bo góc (dp) */
     suspend fun saveCornerRadius(radius: Float)
+    suspend fun saveCornerRadiusBottom(radius: Float)
+    suspend fun saveAnimDirection(direction: AnimDirection)
+
+    suspend fun saveNotchEnabled(enabled: Boolean)
+    suspend fun saveNotchType(type: String)
+    suspend fun saveNotchWidthTop(value: Float)
+    suspend fun saveNotchWidthBottom(value: Float)
+    suspend fun saveNotchHeight(value: Float)
+    suspend fun saveNotchRadiusTop(value: Float)
+    suspend fun saveNotchRadiusBottom(value: Float)
+
+    suspend fun saveBorderStyleCategory(category: String)
+    suspend fun saveBorderStyleId(id: Int)
+
+    suspend fun saveBackgroundId(id: Int)
+    suspend fun saveCustomBackground(uri: String)
 
     suspend fun setAllAppsEnabled(enabled: Boolean)
     suspend fun setCallerIdEnabled(enabled: Boolean)

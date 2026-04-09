@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/_10sdp"
+    android:background="@drawable/bg_section_card"
+    android:orientation="vertical"
+    android:padding="@dimen/_8sdp">
+
+    <TextView
+        android:id="@+id/tvColorTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/border_color"
+        android:textColor="@color/neutral_200"
+        android:textSize="@dimen/_12ssp" />
+
+    <!-- Color Mode Radio Group -->
+    <LinearLayout
+        android:id="@+id/layoutColorModes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:orientation="horizontal">
+
+        <RadioGroup
+            android:id="@+id/rgColorMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbOneColor"
+                style="@style/CustomizeRadioButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/one_color" />
+
+            <RadioButton
+                android:id="@+id/rbTwoColor"
+                style="@style/CustomizeRadioButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/two_color" />
+
+            <RadioButton
+                android:id="@+id/rbThreeColor"
+                style="@style/CustomizeRadioButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/three_color" />
+
+            <RadioButton
+                android:id="@+id/rbFourColor"
+                style="@style/CustomizeRadioButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/four_color" />
+
+            <RadioButton
+                android:id="@+id/rbCustomColor"
+                style="@style/CustomizeRadioButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/custom" />
+        </RadioGroup>
+    </LinearLayout>
+
+    <!-- Color Preset Grid -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvColorPresets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:overScrollMode="never" />
+
+</LinearLayout>

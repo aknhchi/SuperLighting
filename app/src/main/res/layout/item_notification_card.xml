@@ -5,18 +5,18 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/_12sdp"
     android:background="@drawable/bg_notification_card"
-    android:minHeight="@dimen/_72sdp"
+    android:minHeight="@dimen/_60sdp"
     android:paddingHorizontal="@dimen/_14sdp"
-    android:paddingVertical="@dimen/_12sdp">
+    android:paddingVertical="@dimen/_10sdp">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivAppIcon"
-        android:layout_width="@dimen/_40sdp"
-        android:layout_height="@dimen/_40sdp"
+        android:layout_width="@dimen/_30sdp"
+        android:layout_height="@dimen/_30sdp"
         android:adjustViewBounds="true"
         android:background="@drawable/bg_notification_icon"
         android:clipToOutline="true"
-        android:padding="@dimen/_6sdp"
+        android:padding="@dimen/_3sdp"
         android:scaleType="centerCrop"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -29,7 +29,7 @@
         android:layout_marginStart="@dimen/_12sdp"
         android:maxLines="1"
         android:textColor="@android:color/white"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_10ssp"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/ivAppIcon"
@@ -43,7 +43,7 @@
         android:layout_marginStart="@dimen/_12sdp"
         android:maxLines="1"
         android:textColor="#C8C8C8"
-        android:textSize="@dimen/_11ssp"
+        android:textSize="@dimen/_10ssp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/ivAppIcon"
         app:layout_constraintTop_toBottomOf="@id/tvAppName" />

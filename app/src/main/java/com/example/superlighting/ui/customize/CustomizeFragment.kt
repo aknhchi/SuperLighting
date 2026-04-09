@@ -1,0 +1,60 @@
+package com.example.superlighting.ui.customize
+
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.superlighting.R
+import com.example.superlighting.base.BaseFragment
+import com.example.superlighting.databinding.FragmentCustomizeBinding
+import com.example.superlighting.ui.customize.adapter.CustomizeSectionAdapter
+import dagger.hilt.android.AndroidEntryPoint
+
+/**
+ * Fragment cho màn Customize — 1 Fragment duy nhất cho toàn bộ màn.
+ * Tuân thủ customize-screen-ui workflow:
+ * - Chỉ collect uiState và gửi action lên ViewModel
+ * - Không chứa business logic
+ * - Một vertical scroll container (RecyclerView)
+ */
+@AndroidEntryPoint
+class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
+    FragmentCustomizeBinding::inflate
+) {
+
+    private val viewModel: CustomizeViewModel by viewModels()
+    private lateinit var sectionAdapter: CustomizeSectionAdapter
+
+    override fun initView() {
+        sectionAdapter = CustomizeSectionAdapter { action ->
+            viewModel.onAction(action)
+        }
+
+        binding.rvSections.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = sectionAdapter
+            setHasFixedSize(false)
+            itemAnimator = null
+        }
+
+        binding.btnBack.setOnClickListener {
+            findNavController().popBackStack()
+        }
+
+        binding.btnPreview.setOnClickListener {
+            // TODO: Open preview overlay
+        }
+    }
+
+    override fun observeData() {
+        collectFlowSafely(viewModel.uiState) { state ->
+            sectionAdapter.updateState(state)
+        }
+
+        collectFlowSafely(viewModel.events) { event ->
+            when (event) {
+                CustomizeUiEvent.OpenGalleryPicker -> safeNav(R.id.action_customize_to_gallery_picker)
+                CustomizeUiEvent.OpenBackgroundLibrary -> safeNav(R.id.action_customize_to_background_library)
+            }
+        }
+    }
+}

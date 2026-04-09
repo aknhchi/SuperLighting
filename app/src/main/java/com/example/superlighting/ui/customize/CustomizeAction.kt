@@ -1,0 +1,33 @@
+package com.example.superlighting.ui.customize
+
+import com.example.superlighting.domain.model.ColorMode
+import com.example.superlighting.domain.model.NotchType
+import com.example.superlighting.engine.AnimDirection
+
+sealed interface CustomizeAction {
+    data class SelectColorMode(val mode: ColorMode) : CustomizeAction
+    data class SelectColorPreset(val index: Int) : CustomizeAction
+
+    data class ChangeAnimSpeed(val value: Float) : CustomizeAction
+    data class ChangeBorderSize(val value: Float) : CustomizeAction
+    data class ChangeRadiusBottom(val value: Float) : CustomizeAction
+    data class ChangeRadiusTop(val value: Float) : CustomizeAction
+
+    data class SelectAnimDirection(val direction: AnimDirection) : CustomizeAction
+
+    data class SelectBorderStyleCategory(val category: String) : CustomizeAction
+    data class SelectBorderStyle(val id: Int) : CustomizeAction
+
+    data class ToggleNotch(val enabled: Boolean) : CustomizeAction
+    data class SelectNotchType(val type: NotchType) : CustomizeAction
+    data class ChangeNotchWidthTop(val value: Float) : CustomizeAction
+    data class ChangeNotchWidthBottom(val value: Float) : CustomizeAction
+    data class ChangeNotchHeight(val value: Float) : CustomizeAction
+    data class ChangeNotchRadiusTop(val value: Float) : CustomizeAction
+    data class ChangeNotchRadiusBottom(val value: Float) : CustomizeAction
+
+    data class SelectBackground(val id: Int) : CustomizeAction
+    data class ToggleBackgroundEnabled(val enabled: Boolean) : CustomizeAction
+    data object OpenGallery : CustomizeAction
+    data object OpenBackgroundLibrary : CustomizeAction
+}

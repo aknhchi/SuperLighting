@@ -29,7 +29,7 @@
             android:gravity="center"
             android:letterSpacing="-0.03"
             android:textColor="@android:color/white"
-            android:textSize="@dimen/_28ssp"
+            android:textSize="@dimen/_48ssp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -43,7 +43,7 @@
             android:format24Hour="EEEE, yyyy MMM dd"
             android:gravity="center"
             android:textColor="#D8D8D8"
-            android:textSize="@dimen/_10ssp"
+            android:textSize="@dimen/_16ssp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/textClock" />

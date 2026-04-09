@@ -26,13 +26,17 @@ data class EdgeLightingConfig(
     val borderStyleCategory: String = "icon",
     val borderStyleId: Int = 0,
     // Background
-    val backgroundId: Int = -1,
+    val backgroundId: Int = BACKGROUND_NONE_ID,
+    val backgroundUri: String = "",
     // Feature toggles
     val isAllAppsEnabled: Boolean = false,
     val isCallerIdEnabled: Boolean = false,
     val isNotificationEnabled: Boolean = false,
     val isHomeScreenEnabled: Boolean = false
 ) {
+    val hasBackground: Boolean
+        get() = backgroundId > 0 || (backgroundId == BACKGROUND_CUSTOM_ID && backgroundUri.isNotBlank())
+
     companion object {
         const val DEFAULT_BORDER_WIDTH = 8f   // dp
         const val DEFAULT_ANIMATION_DURATION = 3000L
@@ -61,6 +65,10 @@ data class EdgeLightingConfig(
         const val NOTCH_TYPE_NOTCH = "NOTCH"
         const val NOTCH_TYPE_HOLE = "HOLE"
         const val NOTCH_TYPE_INFINITY = "INFINITY"
+
+        // Background constants
+        const val BACKGROUND_NONE_ID = -1
+        const val BACKGROUND_CUSTOM_ID = -2
 
         val DEFAULT_COLORS = listOf(
             Color.parseColor("#FF0080"),  // Hồng neon

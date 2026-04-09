@@ -4,8 +4,8 @@ import android.graphics.Color
 import com.example.superlighting.domain.model.EdgePreset
 
 /**
- * Hardcoded preset data — 4 bộ màu gradient để test MVP.
- * Sau này có thể mở rộng lên 48 preset và lấy từ server/Room DB.
+ * Hardcoded preset data — 12 bộ màu gradient theo Figma design.
+ * Sau này có thể mở rộng và lấy từ server/Room DB.
  */
 object EdgePresetData {
 
@@ -14,40 +14,115 @@ object EdgePresetData {
             id = 0,
             name = "Neon",
             colors = listOf(
-                Color.parseColor("#FF0080"),  // Hồng neon
-                Color.parseColor("#8000FF"),  // Tím
-                Color.parseColor("#0080FF"),  // Xanh dương
-                Color.parseColor("#00FF80")   // Xanh lá neon
+                Color.parseColor("#FF0000"),
+                Color.parseColor("#FF0099"),
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#00FFB3")
             )
         ),
         EdgePreset(
             id = 1,
-            name = "Fire",
+            name = "Purple Mix",
             colors = listOf(
-                Color.parseColor("#FF0000"),  // Đỏ
-                Color.parseColor("#FF6600"),  // Cam
-                Color.parseColor("#FFCC00"),  // Vàng
-                Color.parseColor("#FF3300")   // Đỏ cam
+                Color.parseColor("#CCFF00"),
+                Color.parseColor("#3300FF"),
+                Color.parseColor("#FF00E6")
             )
         ),
         EdgePreset(
             id = 2,
-            name = "Ocean",
+            name = "Duo",
             colors = listOf(
-                Color.parseColor("#0033FF"),  // Xanh đậm
-                Color.parseColor("#00CCFF"),  // Xanh nhạt
-                Color.parseColor("#00FFCC"),  // Cyan
-                Color.parseColor("#0066FF")   // Xanh biển
+                Color.parseColor("#FF0099"),
+                Color.parseColor("#00FFB3")
             )
         ),
         EdgePreset(
             id = 3,
+            name = "Orange",
+            colors = listOf(
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#FFD700")
+            )
+        ),
+        EdgePreset(
+            id = 4,
+            name = "Fire",
+            colors = listOf(
+                Color.parseColor("#FF0000"),
+                Color.parseColor("#FF0099"),
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#00FFB3")
+            )
+        ),
+        EdgePreset(
+            id = 5,
+            name = "Cool",
+            colors = listOf(
+                Color.parseColor("#FF0000"),
+                Color.parseColor("#FF0099"),
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#00FFB3")
+            )
+        ),
+        EdgePreset(
+            id = 6,
+            name = "Candy",
+            colors = listOf(
+                Color.parseColor("#FF0000"),
+                Color.parseColor("#FF0099"),
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#00FFB3")
+            )
+        ),
+        EdgePreset(
+            id = 7,
+            name = "Ocean",
+            colors = listOf(
+                Color.parseColor("#0033FF"),
+                Color.parseColor("#00CCFF"),
+                Color.parseColor("#00FFCC"),
+                Color.parseColor("#0066FF")
+            )
+        ),
+        EdgePreset(
+            id = 8,
             name = "Rainbow",
             colors = listOf(
-                Color.parseColor("#FF0000"),  // Đỏ
-                Color.parseColor("#00FF00"),  // Xanh lá
-                Color.parseColor("#0000FF"),  // Xanh dương
-                Color.parseColor("#FFFF00")   // Vàng
+                Color.parseColor("#FF0000"),
+                Color.parseColor("#00FF00"),
+                Color.parseColor("#0000FF"),
+                Color.parseColor("#FFFF00")
+            )
+        ),
+        EdgePreset(
+            id = 9,
+            name = "Sunset",
+            colors = listOf(
+                Color.parseColor("#FF6B00"),
+                Color.parseColor("#FF0066"),
+                Color.parseColor("#FF9900"),
+                Color.parseColor("#FFD700")
+            )
+        ),
+        EdgePreset(
+            id = 10,
+            name = "Galaxy",
+            colors = listOf(
+                Color.parseColor("#6600FF"),
+                Color.parseColor("#FF0066"),
+                Color.parseColor("#0066FF"),
+                Color.parseColor("#9933FF")
+            )
+        ),
+        EdgePreset(
+            id = 11,
+            name = "Aurora",
+            colors = listOf(
+                Color.parseColor("#00FF66"),
+                Color.parseColor("#0066FF"),
+                Color.parseColor("#FF00FF"),
+                Color.parseColor("#00FFFF")
             )
         )
     )

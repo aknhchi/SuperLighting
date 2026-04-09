@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Point
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
@@ -199,10 +200,12 @@ class EdgeLightingService : LifecycleService() {
             (config.isNotificationEnabled && isTempShowByNotification)
 
         if (shouldShow) {
-            if (edgeLightingView == null) {
+            val overlayView = edgeLightingView
+            if (overlayView == null || !overlayView.isAttachedToWindow) {
+                removeOverlayView()
                 addOverlayView(shouldShowOnLockScreen)
             } else {
-                edgeLightingView?.updateConfig(config)
+                overlayView.updateConfig(config)
                 updateOverlayWindowMode(shouldShowOnLockScreen)
             }
             return
@@ -226,16 +229,18 @@ class EdgeLightingService : LifecycleService() {
     }
 
     private fun addOverlayView(showOnLockScreen: Boolean) {
-        edgeLightingView = EdgeLightingView(this)
-        currentConfig?.let { edgeLightingView?.updateConfig(it) }
+        val overlayView = EdgeLightingView(this).also { createdView ->
+            currentConfig?.let(createdView::updateConfig)
+        }
 
         try {
-            windowManager?.addView(edgeLightingView, createOverlayLayoutParams(showOnLockScreen))
+            windowManager?.addView(overlayView, createOverlayLayoutParams(showOnLockScreen))
+            edgeLightingView = overlayView
             isOverlayShowingOnLockScreen = showOnLockScreen
 
             @Suppress("DEPRECATION")
             run {
-                edgeLightingView?.systemUiVisibility =
+                overlayView.systemUiVisibility =
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                         View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                         View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
@@ -244,10 +249,11 @@ class EdgeLightingService : LifecycleService() {
                         View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             }
 
-            edgeLightingView?.let(ViewCompat::requestApplyInsets)
-            edgeLightingView?.startAnimation()
+            ViewCompat.requestApplyInsets(overlayView)
+            overlayView.startAnimation()
             Timber.d("Overlay view added successfully, lockScreen=$showOnLockScreen")
         } catch (e: Exception) {
+            edgeLightingView = null
             Timber.e(e, "Failed to add overlay view")
         }
     }
@@ -275,32 +281,57 @@ class EdgeLightingService : LifecycleService() {
             @Suppress("DEPRECATION")
             WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY
         }
+        val overlaySize = resolveOverlayDisplaySize()
 
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        @Suppress("DEPRECATION")
+        run {
+            flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_OVERSCAN
+        }
 
         if (showOnLockScreen) {
             flags = flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         }
 
         return WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            overlaySize.first,
+            overlaySize.second,
             overlayType,
             flags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
+            gravity = Gravity.CENTER
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                setFitInsetsTypes(0)
+                setFitInsetsSides(0)
+                setFitInsetsIgnoringVisibility(true)
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
+        }
+    }
+
+    private fun resolveOverlayDisplaySize(): Pair<Int, Int> {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager?.maximumWindowMetrics?.bounds
+            (bounds?.width() ?: WindowManager.LayoutParams.MATCH_PARENT) to
+                (bounds?.height() ?: WindowManager.LayoutParams.MATCH_PARENT)
+        } else {
+            @Suppress("DEPRECATION")
+            val display = windowManager?.defaultDisplay
+            val point = Point()
+            @Suppress("DEPRECATION")
+            display?.getRealSize(point)
+            val width = point.x.takeIf { it > 0 } ?: WindowManager.LayoutParams.MATCH_PARENT
+            val height = point.y.takeIf { it > 0 } ?: WindowManager.LayoutParams.MATCH_PARENT
+            width to height
         }
     }
 

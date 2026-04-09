@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Radio button style for color mode selection -->
+    <style name="CustomizeRadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:textColor">@color/neutral_200</item>
+        <item name="android:textSize">@dimen/_8ssp</item>
+        <item name="android:buttonTint">@color/highlight_green_start</item>
+        <item name="android:paddingStart">4dp</item>
+    </style>
+</resources>

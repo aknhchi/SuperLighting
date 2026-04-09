@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/_10sdp"
+    android:background="@drawable/bg_section_card"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/_8sdp"
+    android:paddingTop="@dimen/_6sdp"
+    android:paddingBottom="@dimen/_10sdp">
+
+    <!-- Enable Notch header + toggle -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/enable_notch"
+            android:textColor="@color/neutral_200"
+            android:textSize="@dimen/_12ssp" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchNotch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- Notch type cards -->
+    <LinearLayout
+        android:id="@+id/layoutNotchTypes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:orientation="horizontal" />
+
+    <!-- Notch Width Top -->
+    <TextView
+        android:id="@+id/tvNotchWidthTopLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:fontFamily="sans-serif"
+        android:text="@string/notch_width_top"
+        android:textColor="@color/neutral_400"
+        android:textSize="@dimen/_9ssp" />
+
+    <SeekBar
+        android:id="@+id/seekNotchWidthTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <!-- Notch Width Bottom -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="sans-serif"
+        android:text="@string/notch_width_bottom"
+        android:textColor="@color/neutral_400"
+        android:textSize="@dimen/_9ssp" />
+
+    <SeekBar
+        android:id="@+id/seekNotchWidthBottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <!-- Notch Height -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="sans-serif"
+        android:text="@string/notch_height"
+        android:textColor="@color/neutral_400"
+        android:textSize="@dimen/_9ssp" />
+
+    <SeekBar
+        android:id="@+id/seekNotchHeight"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <!-- Notch Radius Top -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="sans-serif"
+        android:text="@string/notch_radius_top"
+        android:textColor="@color/neutral_400"
+        android:textSize="@dimen/_9ssp" />
+
+    <SeekBar
+        android:id="@+id/seekNotchRadiusTop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <!-- Notch Radius Bottom -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="sans-serif"
+        android:text="@string/notch_radius_bottom"
+        android:textColor="@color/neutral_400"
+        android:textSize="@dimen/_9ssp" />
+
+    <SeekBar
+        android:id="@+id/seekNotchRadiusBottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+</LinearLayout>
