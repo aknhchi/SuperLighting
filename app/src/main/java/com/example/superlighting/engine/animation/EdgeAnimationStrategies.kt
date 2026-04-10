@@ -54,6 +54,7 @@ class SlidingLinearStrategy(
     private val directionLength = hypot(directionX.toDouble(), directionY.toDouble()).toFloat()
     private val unitX = directionX / directionLength
     private val unitY = directionY / directionLength
+    private var cachedTravelDistance = 0f
 
     override fun createShader(width: Float, height: Float, colors: IntArray): Shader {
         val resolvedColors = buildCircularColors(colors)
@@ -69,7 +70,9 @@ class SlidingLinearStrategy(
             resolvedColors,
             buildDistributedPositions(resolvedColors.size),
             Shader.TileMode.MIRROR
-        )
+        ).also {
+            cachedTravelDistance = gradientReach
+        }
     }
 
     override fun apply(
@@ -79,8 +82,7 @@ class SlidingLinearStrategy(
         width: Float,
         height: Float
     ) {
-        val travelDistance = hypot(width.toDouble(), height.toDouble()).toFloat()
-        val offset = (progress * 2f - 1f) * travelDistance
+        val offset = (progress * 2f - 1f) * cachedTravelDistance
 
         matrix.reset()
         matrix.postTranslate(unitX * offset, unitY * offset)

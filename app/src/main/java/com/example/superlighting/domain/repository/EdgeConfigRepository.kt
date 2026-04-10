@@ -36,6 +36,15 @@ interface EdgeConfigRepository {
     suspend fun saveBorderStyleCategory(category: String)
     suspend fun saveBorderStyleId(id: Int)
 
+    // Hole / Infinity
+    suspend fun saveHoleShape(shape: String)
+    suspend fun saveHolePosH(value: Float)
+    suspend fun saveHolePosV(value: Float)
+    suspend fun saveHoleRadius(value: Float)
+    suspend fun saveHoleWidth(value: Float)
+    suspend fun saveHoleLength(value: Float)
+    suspend fun saveHoleCorner(value: Float)
+
     suspend fun saveBackgroundId(id: Int)
     suspend fun saveCustomBackground(uri: String)
 

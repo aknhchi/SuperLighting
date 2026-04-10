@@ -6,6 +6,7 @@ import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.BackgroundItemType
 import com.example.superlighting.domain.model.ColorMode
+import com.example.superlighting.domain.model.NotchType
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,7 +51,7 @@ class CustomizeViewModel @Inject constructor(
 
     private fun loadInitialData() {
         val presets = repository.getColorPresets()
-        val borderStyleItems = BorderStyleData.getItemsByCategory("icon")
+        val borderStyleItems = BorderStyleData.getItemsByCategory("animal")
 
         _uiState.update { state ->
             state.copy(
@@ -124,6 +125,11 @@ class CustomizeViewModel @Inject constructor(
             }
             is CustomizeAction.SelectNotchType -> saveAction {
                 repository.saveNotchType(action.type.key)
+                if (action.type != NotchType.FULL) {
+                    repository.saveNotchEnabled(true)
+                } else {
+                    repository.saveNotchEnabled(false)
+                }
             }
             is CustomizeAction.ChangeNotchWidthTop -> debounceSave {
                 repository.saveNotchWidthTop(action.value)
@@ -139,6 +145,28 @@ class CustomizeViewModel @Inject constructor(
             }
             is CustomizeAction.ChangeNotchRadiusBottom -> debounceSave {
                 repository.saveNotchRadiusBottom(action.value)
+            }
+            // Hole / Infinity
+            is CustomizeAction.SelectHoleShape -> saveAction {
+                repository.saveHoleShape(action.shape)
+            }
+            is CustomizeAction.ChangeHolePosH -> debounceSave {
+                repository.saveHolePosH(action.value)
+            }
+            is CustomizeAction.ChangeHolePosV -> debounceSave {
+                repository.saveHolePosV(action.value)
+            }
+            is CustomizeAction.ChangeHoleRadius -> debounceSave {
+                repository.saveHoleRadius(action.value)
+            }
+            is CustomizeAction.ChangeHoleWidth -> debounceSave {
+                repository.saveHoleWidth(action.value)
+            }
+            is CustomizeAction.ChangeHoleLength -> debounceSave {
+                repository.saveHoleLength(action.value)
+            }
+            is CustomizeAction.ChangeHoleCorner -> debounceSave {
+                repository.saveHoleCorner(action.value)
             }
             is CustomizeAction.SelectBackground -> saveAction {
                 repository.saveBackgroundId(action.id)

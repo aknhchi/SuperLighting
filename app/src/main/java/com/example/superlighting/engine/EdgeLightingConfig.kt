@@ -22,9 +22,18 @@ data class EdgeLightingConfig(
     val notchHeight: Float = DEFAULT_NOTCH_HEIGHT,
     val notchRadiusTop: Float = DEFAULT_NOTCH_RADIUS,
     val notchRadiusBottom: Float = DEFAULT_NOTCH_RADIUS,
+    // Hole / Infinity config
+    val holeShape: String = HOLE_SHAPE_CIRCLE,
+    val holePosH: Float = DEFAULT_HOLE_POS,     // 0..1 tỉ lệ ngang
+    val holePosV: Float = 0f,                    // 0..1 tỉ lệ dọc (cho Infinity)
+    val holeRadius: Float = DEFAULT_HOLE_RADIUS,
+    val holeWidth: Float = DEFAULT_HOLE_WIDTH,
+    val holeLength: Float = DEFAULT_HOLE_LENGTH,
+    val holeCorner: Float = DEFAULT_HOLE_CORNER,
     // Border style
-    val borderStyleCategory: String = "icon",
+    val borderStyleCategory: String = "animal",
     val borderStyleId: Int = 0,
+    val borderStyleDrawableResId: Int = 0,
     // Background
     val backgroundId: Int = BACKGROUND_NONE_ID,
     val backgroundUri: String = "",
@@ -65,6 +74,27 @@ data class EdgeLightingConfig(
         const val NOTCH_TYPE_NOTCH = "NOTCH"
         const val NOTCH_TYPE_HOLE = "HOLE"
         const val NOTCH_TYPE_INFINITY = "INFINITY"
+
+        // Hole shape constants
+        const val HOLE_SHAPE_CIRCLE = "CIRCLE"
+        const val HOLE_SHAPE_ROUND = "ROUND"
+
+        // Hole defaults & ranges
+        const val DEFAULT_HOLE_POS = 0.5f
+        const val DEFAULT_HOLE_RADIUS = 12f
+        const val DEFAULT_HOLE_WIDTH = 30f
+        const val DEFAULT_HOLE_LENGTH = 16f
+        const val DEFAULT_HOLE_CORNER = 8f
+        const val MIN_HOLE_POS = 0f
+        const val MAX_HOLE_POS = 1f
+        const val MIN_HOLE_RADIUS = 4f
+        const val MAX_HOLE_RADIUS = 30f
+        const val MIN_HOLE_WIDTH = 10f
+        const val MAX_HOLE_WIDTH = 80f
+        const val MIN_HOLE_LENGTH = 6f
+        const val MAX_HOLE_LENGTH = 40f
+        const val MIN_HOLE_CORNER = 0f
+        const val MAX_HOLE_CORNER = 20f
 
         // Background constants
         const val BACKGROUND_NONE_ID = -1

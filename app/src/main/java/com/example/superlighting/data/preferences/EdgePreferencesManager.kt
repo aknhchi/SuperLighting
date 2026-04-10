@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.superlighting.data.local.EdgePresetData
+import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -53,6 +54,15 @@ class EdgePreferencesManager @Inject constructor(
         // Border style keys
         private val KEY_BORDER_STYLE_CATEGORY = stringPreferencesKey("border_style_category")
         private val KEY_BORDER_STYLE_ID = intPreferencesKey("border_style_id")
+        private val KEY_BORDER_STYLE_DRAWABLE_RES = intPreferencesKey("border_style_drawable_res")
+        // Hole / Infinity keys
+        private val KEY_HOLE_SHAPE = stringPreferencesKey("hole_shape")
+        private val KEY_HOLE_POS_H = floatPreferencesKey("hole_pos_h")
+        private val KEY_HOLE_POS_V = floatPreferencesKey("hole_pos_v")
+        private val KEY_HOLE_RADIUS = floatPreferencesKey("hole_radius")
+        private val KEY_HOLE_WIDTH = floatPreferencesKey("hole_width")
+        private val KEY_HOLE_LENGTH = floatPreferencesKey("hole_length")
+        private val KEY_HOLE_CORNER = floatPreferencesKey("hole_corner")
         // Background key
         private val KEY_BACKGROUND_ID = intPreferencesKey("background_id")
         private val KEY_BACKGROUND_URI = stringPreferencesKey("background_uri")
@@ -83,8 +93,16 @@ class EdgePreferencesManager @Inject constructor(
             notchHeight = prefs[KEY_NOTCH_HEIGHT] ?: EdgeLightingConfig.DEFAULT_NOTCH_HEIGHT,
             notchRadiusTop = prefs[KEY_NOTCH_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
             notchRadiusBottom = prefs[KEY_NOTCH_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
-            borderStyleCategory = prefs[KEY_BORDER_STYLE_CATEGORY] ?: "icon",
+            borderStyleCategory = prefs[KEY_BORDER_STYLE_CATEGORY] ?: "animal",
             borderStyleId = prefs[KEY_BORDER_STYLE_ID] ?: 0,
+            borderStyleDrawableResId = prefs[KEY_BORDER_STYLE_DRAWABLE_RES] ?: 0,
+            holeShape = prefs[KEY_HOLE_SHAPE] ?: EdgeLightingConfig.HOLE_SHAPE_CIRCLE,
+            holePosH = prefs[KEY_HOLE_POS_H] ?: EdgeLightingConfig.DEFAULT_HOLE_POS,
+            holePosV = prefs[KEY_HOLE_POS_V] ?: 0f,
+            holeRadius = prefs[KEY_HOLE_RADIUS] ?: EdgeLightingConfig.DEFAULT_HOLE_RADIUS,
+            holeWidth = prefs[KEY_HOLE_WIDTH] ?: EdgeLightingConfig.DEFAULT_HOLE_WIDTH,
+            holeLength = prefs[KEY_HOLE_LENGTH] ?: EdgeLightingConfig.DEFAULT_HOLE_LENGTH,
+            holeCorner = prefs[KEY_HOLE_CORNER] ?: EdgeLightingConfig.DEFAULT_HOLE_CORNER,
             backgroundId = prefs[KEY_BACKGROUND_ID] ?: EdgeLightingConfig.BACKGROUND_NONE_ID,
             backgroundUri = prefs[KEY_BACKGROUND_URI].orEmpty(),
             isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
@@ -210,8 +228,52 @@ class EdgePreferencesManager @Inject constructor(
     }
 
     suspend fun saveBorderStyleId(id: Int) {
+        val item = BorderStyleData.findItemById(id)
         dataStore.edit { prefs ->
             prefs[KEY_BORDER_STYLE_ID] = id
+            prefs[KEY_BORDER_STYLE_DRAWABLE_RES] = item?.iconResId ?: 0
+        }
+    }
+
+    // === Hole / Infinity ===
+
+    suspend fun saveHoleShape(shape: String) {
+        dataStore.edit { prefs -> prefs[KEY_HOLE_SHAPE] = shape }
+    }
+
+    suspend fun saveHolePosH(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_POS_H] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_POS, EdgeLightingConfig.MAX_HOLE_POS)
+        }
+    }
+
+    suspend fun saveHolePosV(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_POS_V] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_POS, EdgeLightingConfig.MAX_HOLE_POS)
+        }
+    }
+
+    suspend fun saveHoleRadius(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_RADIUS] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_RADIUS, EdgeLightingConfig.MAX_HOLE_RADIUS)
+        }
+    }
+
+    suspend fun saveHoleWidth(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_WIDTH] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_WIDTH, EdgeLightingConfig.MAX_HOLE_WIDTH)
+        }
+    }
+
+    suspend fun saveHoleLength(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_LENGTH] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_LENGTH, EdgeLightingConfig.MAX_HOLE_LENGTH)
+        }
+    }
+
+    suspend fun saveHoleCorner(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_HOLE_CORNER] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_CORNER, EdgeLightingConfig.MAX_HOLE_CORNER)
         }
     }
 

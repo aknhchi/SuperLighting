@@ -31,7 +31,12 @@ import com.example.superlighting.engine.EdgeLightingView
 import com.example.superlighting.ui.notification.NotificationActivity
 import com.example.superlighting.util.HomeScreenDetector
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -53,29 +58,11 @@ class EdgeLightingService : LifecycleService() {
     private var isOverlayShowingOnLockScreen = false
 
     private val notificationHandler = Handler(Looper.getMainLooper())
-    private val homeScreenHandler = Handler(Looper.getMainLooper())
     private val notificationHideRunnable = Runnable {
         isTempShowByNotification = false
         updateViewVisibility()
     }
-    private val homeScreenCheckRunnable = object : Runnable {
-        override fun run() {
-            val shouldTrack =
-                currentConfig?.isHomeScreenEnabled == true && isScreenInteractive && !isScreenLocked
-            if (!shouldTrack) {
-                isHomeScreenForeground = false
-                return
-            }
-
-            val homeVisible = HomeScreenDetector.isHomeScreenForeground(this@EdgeLightingService)
-            if (isHomeScreenForeground != homeVisible) {
-                isHomeScreenForeground = homeVisible
-                updateViewVisibility()
-            }
-
-            homeScreenHandler.postDelayed(this, HOME_SCREEN_POLL_INTERVAL_MS)
-        }
-    }
+    private var homeScreenPollingJob: Job? = null
 
     private val screenStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -149,7 +136,8 @@ class EdgeLightingService : LifecycleService() {
     override fun onDestroy() {
         Timber.d("EdgeLightingService onDestroy")
         notificationHandler.removeCallbacks(notificationHideRunnable)
-        homeScreenHandler.removeCallbacks(homeScreenCheckRunnable)
+        homeScreenPollingJob?.cancel()
+        homeScreenPollingJob = null
         unregisterReceiver(screenStateReceiver)
         removeOverlayView()
         super.onDestroy()
@@ -205,7 +193,6 @@ class EdgeLightingService : LifecycleService() {
                 removeOverlayView()
                 addOverlayView(shouldShowOnLockScreen)
             } else {
-                overlayView.updateConfig(config)
                 updateOverlayWindowMode(shouldShowOnLockScreen)
             }
             return
@@ -238,16 +225,16 @@ class EdgeLightingService : LifecycleService() {
             edgeLightingView = overlayView
             isOverlayShowingOnLockScreen = showOnLockScreen
 
+            // Force edge-to-edge: không cho hệ thống đẩy padding vào
+            overlayView.fitsSystemWindows = false
+            overlayView.setPadding(0, 0, 0, 0)
+
             @Suppress("DEPRECATION")
-            run {
-                overlayView.systemUiVisibility =
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                        View.SYSTEM_UI_FLAG_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            }
+            overlayView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
             ViewCompat.requestApplyInsets(overlayView)
             overlayView.startAnimation()
@@ -281,7 +268,6 @@ class EdgeLightingService : LifecycleService() {
             @Suppress("DEPRECATION")
             WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY
         }
-        val overlaySize = resolveOverlayDisplaySize()
 
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
@@ -297,14 +283,18 @@ class EdgeLightingService : LifecycleService() {
             flags = flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         }
 
+        val displaySize = resolveRealDisplaySize()
+
         return WindowManager.LayoutParams(
-            overlaySize.first,
-            overlaySize.second,
+            displaySize.first,
+            displaySize.second,
             overlayType,
             flags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = 0
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -318,20 +308,26 @@ class EdgeLightingService : LifecycleService() {
         }
     }
 
-    private fun resolveOverlayDisplaySize(): Pair<Int, Int> {
+    /**
+     * Lấy kích thước THẬT của màn hình vật lý (bao gồm cả status bar + nav bar).
+     * Không dùng MATCH_PARENT vì trên nhiều thiết bị Android sẽ resolve nó
+     * thành kích thước "app window" (trừ nav bar), gây ra hiện tượng bị cắt.
+     */
+    private fun resolveRealDisplaySize(): Pair<Int, Int> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bounds = windowManager?.maximumWindowMetrics?.bounds
-            (bounds?.width() ?: WindowManager.LayoutParams.MATCH_PARENT) to
-                (bounds?.height() ?: WindowManager.LayoutParams.MATCH_PARENT)
+            val w = bounds?.width() ?: resources.displayMetrics.widthPixels
+            val h = bounds?.height() ?: resources.displayMetrics.heightPixels
+            w to h
         } else {
             @Suppress("DEPRECATION")
             val display = windowManager?.defaultDisplay
             val point = Point()
             @Suppress("DEPRECATION")
             display?.getRealSize(point)
-            val width = point.x.takeIf { it > 0 } ?: WindowManager.LayoutParams.MATCH_PARENT
-            val height = point.y.takeIf { it > 0 } ?: WindowManager.LayoutParams.MATCH_PARENT
-            width to height
+            val w = point.x.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            val h = point.y.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+            w to h
         }
     }
 
@@ -355,14 +351,29 @@ class EdgeLightingService : LifecycleService() {
         val shouldTrack =
             currentConfig?.isHomeScreenEnabled == true && isScreenInteractive && !isScreenLocked
 
-        homeScreenHandler.removeCallbacks(homeScreenCheckRunnable)
+        homeScreenPollingJob?.cancel()
+        homeScreenPollingJob = null
 
         if (!shouldTrack) {
             isHomeScreenForeground = false
             return
         }
 
-        homeScreenHandler.post(homeScreenCheckRunnable)
+        // Poll trên background thread để không block Main Thread
+        homeScreenPollingJob = lifecycleScope.launch(Dispatchers.Default) {
+            while (isActive) {
+                val homeVisible = HomeScreenDetector.isHomeScreenForeground(
+                    this@EdgeLightingService
+                )
+                if (isHomeScreenForeground != homeVisible) {
+                    withContext(Dispatchers.Main) {
+                        isHomeScreenForeground = homeVisible
+                        updateViewVisibility()
+                    }
+                }
+                delay(HOME_SCREEN_POLL_INTERVAL_MS)
+            }
+        }
     }
 
     private fun removeOverlayView() {

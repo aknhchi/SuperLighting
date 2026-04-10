@@ -23,6 +23,8 @@ import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.ui.customize.CustomizeAction
 import com.example.superlighting.ui.customize.CustomizeUiState
+import com.example.superlighting.ui.customize.section.BorderStyleSectionDelegate
+import com.example.superlighting.ui.customize.section.NotchSectionDelegate
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.switchmaterial.SwitchMaterial
 
@@ -60,8 +62,71 @@ class CustomizeSectionAdapter(
     private var state = CustomizeUiState()
 
     fun updateState(newState: CustomizeUiState) {
+        val oldState = state
         state = newState
-        notifyDataSetChanged()
+
+        // Smart diff: chỉ rebind section thực sự thay đổi thay vì destroy tất cả
+        if (oldState === CustomizeUiState()) {
+            // Lần đầu → bind tất cả
+            notifyDataSetChanged()
+            return
+        }
+
+        val oldConfig = oldState.config
+        val newConfig = newState.config
+
+        // Section 0: BorderColor — thay đổi khi preset hoặc colorMode đổi
+        if (oldConfig.colorPresetIndex != newConfig.colorPresetIndex ||
+            oldState.colorMode != newState.colorMode ||
+            oldState.presets !== newState.presets) {
+            notifyItemChanged(0)
+        }
+
+        // Section 1: AnimSlider — borderWidth, cornerRadius, animDuration
+        if (oldConfig.borderWidth != newConfig.borderWidth ||
+            oldConfig.cornerRadius != newConfig.cornerRadius ||
+            oldConfig.cornerRadiusBottom != newConfig.cornerRadiusBottom ||
+            oldConfig.animationDuration != newConfig.animationDuration) {
+            notifyItemChanged(1)
+        }
+
+        // Section 2: AnimType — animDirection
+        if (oldConfig.animDirection != newConfig.animDirection) {
+            notifyItemChanged(2)
+        }
+
+        // Section 3: BorderStyle — category, items, borderStyleId
+        if (oldState.selectedBorderStyleCategory != newState.selectedBorderStyleCategory ||
+            oldState.borderStyleItems !== newState.borderStyleItems ||
+            oldConfig.borderStyleId != newConfig.borderStyleId) {
+            notifyItemChanged(3)
+        }
+
+        // Section 4: Notch — notch params
+        if (oldConfig.notchEnabled != newConfig.notchEnabled ||
+            oldConfig.notchType != newConfig.notchType ||
+            oldConfig.notchWidthTop != newConfig.notchWidthTop ||
+            oldConfig.notchWidthBottom != newConfig.notchWidthBottom ||
+            oldConfig.notchHeight != newConfig.notchHeight ||
+            oldConfig.notchRadiusTop != newConfig.notchRadiusTop ||
+            oldConfig.notchRadiusBottom != newConfig.notchRadiusBottom ||
+            oldConfig.holeShape != newConfig.holeShape ||
+            oldConfig.holePosH != newConfig.holePosH ||
+            oldConfig.holePosV != newConfig.holePosV ||
+            oldConfig.holeRadius != newConfig.holeRadius ||
+            oldConfig.holeWidth != newConfig.holeWidth ||
+            oldConfig.holeLength != newConfig.holeLength ||
+            oldConfig.holeCorner != newConfig.holeCorner) {
+            notifyItemChanged(4)
+        }
+
+        // Section 5: Background
+        if (oldConfig.backgroundId != newConfig.backgroundId ||
+            oldConfig.backgroundUri != newConfig.backgroundUri ||
+            oldState.backgroundItems !== newState.backgroundItems ||
+            oldState.isBackgroundLoading != newState.isBackgroundLoading) {
+            notifyItemChanged(5)
+        }
     }
 
     override fun getItemCount(): Int = sections.size
@@ -74,7 +139,7 @@ class CustomizeSectionAdapter(
             0 -> BorderColorVH(inflater.inflate(R.layout.item_section_border_color, parent, false))
             1 -> AnimSliderVH(inflater.inflate(R.layout.item_section_animation_slider, parent, false))
             2 -> AnimTypeVH(inflater.inflate(R.layout.item_section_animation_type, parent, false))
-            3 -> BorderStyleVH(inflater.inflate(R.layout.item_section_border_style, parent, false))
+            3 -> BorderStyleVH(inflater.inflate(R.layout.item_section_border_style, parent, false), onAction)
             4 -> NotchVH(inflater.inflate(R.layout.item_section_notch, parent, false))
             5 -> BackgroundVH(inflater.inflate(R.layout.item_section_background, parent, false))
             else -> throw IllegalArgumentException("Unknown viewType: $viewType")
@@ -86,7 +151,7 @@ class CustomizeSectionAdapter(
             is BorderColorVH -> holder.bind(state, onAction)
             is AnimSliderVH -> holder.bind(state.config, onAction)
             is AnimTypeVH -> holder.bind(state.config, onAction)
-            is BorderStyleVH -> holder.bind(state, onAction)
+            is BorderStyleVH -> holder.bind(state)
             is NotchVH -> holder.bind(state.config, onAction)
             is BackgroundVH -> holder.bind(state, onAction)
         }
@@ -255,63 +320,22 @@ class CustomizeSectionAdapter(
         }
     }
 
-    class BorderStyleVH(view: View) : RecyclerView.ViewHolder(view) {
+    class BorderStyleVH(
+        view: View,
+        onAction: (CustomizeAction) -> Unit
+    ) : RecyclerView.ViewHolder(view) {
         private val layoutTabs: LinearLayout = view.findViewById(R.id.layoutTabs)
         private val rvStyles: RecyclerView = view.findViewById(R.id.rvBorderStyles)
-        private var styleAdapter: BorderStyleGridAdapter? = null
+        private val delegate = BorderStyleSectionDelegate(onAction)
 
-        fun bind(state: CustomizeUiState, onAction: (CustomizeAction) -> Unit) {
-            // Build tabs
-            if (layoutTabs.childCount == 0) {
-                state.borderStyleCategories.forEach { cat ->
-                    val tv = TextView(layoutTabs.context).apply {
-                        text = cat
-                        textSize = 10f
-                        setPadding(24, 6, 24, 6)
-                        setOnClickListener {
-                            onAction(CustomizeAction.SelectBorderStyleCategory(cat))
-                        }
-                    }
-                    val params = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { marginEnd = 12 }
-                    layoutTabs.addView(tv, params)
-                }
-            }
-            // Update tab appearance
-            layoutTabs.children.forEachIndexed { i, child ->
-                val tv = child as? TextView ?: return@forEachIndexed
-                val isActive = state.borderStyleCategories.getOrNull(i) == state.selectedBorderStyleCategory
-                tv.setBackgroundResource(if (isActive) R.drawable.bg_tab_active else R.drawable.bg_tab_inactive)
-                tv.setTextColor(
-                    ContextCompat.getColor(
-                        tv.context,
-                        if (isActive) R.color.neutral_900 else R.color.neutral_200
-                    )
-                )
-            }
-
-            // Style grid
-            if (styleAdapter == null) {
-                styleAdapter = BorderStyleGridAdapter(onAction)
-                rvStyles.layoutManager = GridLayoutManager(rvStyles.context, 6)
-                rvStyles.adapter = styleAdapter
-                rvStyles.setHasFixedSize(true)
-                rvStyles.itemAnimator = null
-            }
-            styleAdapter?.update(state.borderStyleItems, state.config.borderStyleId)
+        fun bind(state: CustomizeUiState) {
+            delegate.bind(layoutTabs, rvStyles, state)
         }
     }
 
     class NotchVH(view: View) : RecyclerView.ViewHolder(view) {
         private val switchNotch: SwitchMaterial = view.findViewById(R.id.switchNotch)
-        private val layoutTypes: LinearLayout = view.findViewById(R.id.layoutNotchTypes)
-        private val seekWidthTop: SeekBar = view.findViewById(R.id.seekNotchWidthTop)
-        private val seekWidthBottom: SeekBar = view.findViewById(R.id.seekNotchWidthBottom)
-        private val seekHeight: SeekBar = view.findViewById(R.id.seekNotchHeight)
-        private val seekRadTop: SeekBar = view.findViewById(R.id.seekNotchRadiusTop)
-        private val seekRadBottom: SeekBar = view.findViewById(R.id.seekNotchRadiusBottom)
+        private var delegate: NotchSectionDelegate? = null
 
         fun bind(config: EdgeLightingConfig, onAction: (CustomizeAction) -> Unit) {
             switchNotch.setOnCheckedChangeListener(null)
@@ -320,94 +344,8 @@ class CustomizeSectionAdapter(
                 onAction(CustomizeAction.ToggleNotch(checked))
             }
 
-            // Build notch type cards
-            if (layoutTypes.childCount == 0) {
-                NotchType.entries.forEach { type ->
-                    val card = buildNotchTypeCard(layoutTypes, type, onAction)
-                    layoutTypes.addView(card)
-                }
-            }
-            // Update selection
-            layoutTypes.children.forEachIndexed { i, child ->
-                val type = NotchType.entries.getOrNull(i) ?: return@forEachIndexed
-                val isSelected = type.key == config.notchType
-                child.setBackgroundResource(
-                    if (isSelected) R.drawable.bg_item_selected else R.drawable.bg_item_default
-                )
-            }
-
-            // Sliders
-            bindNotchSeekBar(seekWidthTop, config.notchWidthTop,
-                EdgeLightingConfig.MIN_NOTCH_WIDTH, EdgeLightingConfig.MAX_NOTCH_WIDTH) {
-                onAction(CustomizeAction.ChangeNotchWidthTop(it))
-            }
-            bindNotchSeekBar(seekWidthBottom, config.notchWidthBottom,
-                EdgeLightingConfig.MIN_NOTCH_WIDTH, EdgeLightingConfig.MAX_NOTCH_WIDTH) {
-                onAction(CustomizeAction.ChangeNotchWidthBottom(it))
-            }
-            bindNotchSeekBar(seekHeight, config.notchHeight,
-                EdgeLightingConfig.MIN_NOTCH_HEIGHT, EdgeLightingConfig.MAX_NOTCH_HEIGHT) {
-                onAction(CustomizeAction.ChangeNotchHeight(it))
-            }
-            bindNotchSeekBar(seekRadTop, config.notchRadiusTop,
-                EdgeLightingConfig.MIN_NOTCH_RADIUS, EdgeLightingConfig.MAX_NOTCH_RADIUS) {
-                onAction(CustomizeAction.ChangeNotchRadiusTop(it))
-            }
-            bindNotchSeekBar(seekRadBottom, config.notchRadiusBottom,
-                EdgeLightingConfig.MIN_NOTCH_RADIUS, EdgeLightingConfig.MAX_NOTCH_RADIUS) {
-                onAction(CustomizeAction.ChangeNotchRadiusBottom(it))
-            }
-        }
-
-        private fun buildNotchTypeCard(
-            parent: LinearLayout,
-            type: NotchType,
-            onAction: (CustomizeAction) -> Unit
-        ): View {
-            val ctx = parent.context
-            val layout = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-                setPadding(12, 12, 12, 12)
-                background = ContextCompat.getDrawable(ctx, R.drawable.bg_item_default)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = 8
-                }
-                setOnClickListener { onAction(CustomizeAction.SelectNotchType(type)) }
-            }
-            val label = TextView(ctx).apply {
-                text = when (type) {
-                    NotchType.FULL -> ctx.getString(R.string.notch_full)
-                    NotchType.NOTCH -> ctx.getString(R.string.notch_notch)
-                    NotchType.HOLE -> ctx.getString(R.string.notch_hole)
-                    NotchType.INFINITY -> ctx.getString(R.string.notch_infinity)
-                }
-                textSize = 9f
-                setTextColor(ContextCompat.getColor(ctx, R.color.neutral_200))
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-            }
-            layout.addView(label)
-            return layout
-        }
-
-        private fun bindNotchSeekBar(
-            seekBar: SeekBar,
-            value: Float,
-            min: Float,
-            max: Float,
-            onChange: (Float) -> Unit
-        ) {
-            seekBar.progress = ((value - min) / (max - min) * 100).toInt().coerceIn(0, 100)
-            seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        val mapped = min + (progress / 100f) * (max - min)
-                        onChange(mapped)
-                    }
-                }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
-                override fun onStopTrackingTouch(sb: SeekBar?) {}
-            })
+            if (delegate == null) delegate = NotchSectionDelegate(itemView, onAction)
+            delegate?.bind(config)
         }
     }
 
@@ -577,43 +515,6 @@ class CustomizeSectionAdapter(
         }
     }
 
-    class BorderStyleGridAdapter(
-        private val onAction: (CustomizeAction) -> Unit
-    ) : RecyclerView.Adapter<BorderStyleGridAdapter.VH>() {
-        private var items: List<BorderStyleItem> = emptyList()
-        private var selectedId: Int = 0
-
-        fun update(items: List<BorderStyleItem>, selected: Int) {
-            this.items = items
-            this.selectedId = selected
-            notifyDataSetChanged()
-        }
-
-        override fun getItemCount() = items.size
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_border_style, parent, false)
-            return VH(view)
-        }
-
-        override fun onBindViewHolder(holder: VH, position: Int) {
-            val item = items[position]
-            val isSelected = item.id == selectedId
-
-            holder.ivIcon.setImageResource(item.iconResId)
-            holder.itemRoot.setBackgroundResource(
-                if (isSelected) R.drawable.bg_item_selected else R.drawable.bg_item_default
-            )
-            holder.itemRoot.setOnClickListener {
-                onAction(CustomizeAction.SelectBorderStyle(item.id))
-            }
-        }
-
-        class VH(view: View) : RecyclerView.ViewHolder(view) {
-            val itemRoot: View = view.findViewById(R.id.itemRoot)
-            val ivIcon: android.widget.ImageView = view.findViewById(R.id.ivStyleIcon)
-        }
-    }
+    // BorderStyleGridAdapter đã được tách sang section/BorderStyleSectionDelegate.kt
 
 }

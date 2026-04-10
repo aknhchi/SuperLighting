@@ -25,6 +25,14 @@ sealed interface CustomizeAction {
     data class ChangeNotchHeight(val value: Float) : CustomizeAction
     data class ChangeNotchRadiusTop(val value: Float) : CustomizeAction
     data class ChangeNotchRadiusBottom(val value: Float) : CustomizeAction
+    // Hole / Infinity actions
+    data class SelectHoleShape(val shape: String) : CustomizeAction
+    data class ChangeHolePosH(val value: Float) : CustomizeAction
+    data class ChangeHolePosV(val value: Float) : CustomizeAction
+    data class ChangeHoleRadius(val value: Float) : CustomizeAction
+    data class ChangeHoleWidth(val value: Float) : CustomizeAction
+    data class ChangeHoleLength(val value: Float) : CustomizeAction
+    data class ChangeHoleCorner(val value: Float) : CustomizeAction
 
     data class SelectBackground(val id: Int) : CustomizeAction
     data class ToggleBackgroundEnabled(val enabled: Boolean) : CustomizeAction

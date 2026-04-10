@@ -31,7 +31,7 @@
             android:layout_height="wrap_content" />
     </LinearLayout>
 
-    <!-- Notch type cards -->
+    <!-- Notch type cards (Full / Notch / Hole / Infinity) -->
     <LinearLayout
         android:id="@+id/layoutNotchTypes"
         android:layout_width="match_parent"
@@ -39,95 +39,237 @@
         android:layout_marginTop="@dimen/_8sdp"
         android:orientation="horizontal" />
 
-    <!-- Notch Width Top -->
-    <TextView
-        android:id="@+id/tvNotchWidthTopLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_8sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/notch_width_top"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_9ssp" />
-
-    <SeekBar
-        android:id="@+id/seekNotchWidthTop"
+    <!-- ====== NOTCH sliders (visible when type=NOTCH) ====== -->
+    <LinearLayout
+        android:id="@+id/groupNotchSliders"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:max="100"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
+        android:orientation="vertical"
+        android:visibility="gone">
 
-    <!-- Notch Width Bottom -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/notch_width_bottom"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_9ssp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="sans-serif"
+            android:text="@string/notch_width_top"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekNotchWidthTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
 
-    <SeekBar
-        android:id="@+id/seekNotchWidthBottom"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="@string/notch_width_bottom"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekNotchWidthBottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="@string/notch_height"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekNotchHeight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="@string/notch_radius_top"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekNotchRadiusTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="@string/notch_radius_bottom"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekNotchRadiusBottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+    </LinearLayout>
+
+    <!-- ====== HOLE / INFINITY sliders ====== -->
+    <LinearLayout
+        android:id="@+id/groupHoleSliders"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:max="100"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
+        android:orientation="vertical"
+        android:visibility="gone">
 
-    <!-- Notch Height -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/notch_height"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_9ssp" />
+        <!-- Circle / Round radio -->
+        <RadioGroup
+            android:id="@+id/rgHoleShape"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:orientation="horizontal">
 
-    <SeekBar
-        android:id="@+id/seekNotchHeight"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
+            <RadioButton
+                android:id="@+id/rbCircle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:buttonTint="@color/highlight_green_start"
+                android:text="Circle"
+                android:textColor="@color/neutral_200"
+                android:textSize="@dimen/_10ssp" />
 
-    <!-- Notch Radius Top -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/notch_radius_top"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_9ssp" />
+            <RadioButton
+                android:id="@+id/rbRound"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:buttonTint="@color/highlight_green_start"
+                android:text="Round"
+                android:textColor="@color/neutral_200"
+                android:textSize="@dimen/_10ssp" />
+        </RadioGroup>
 
-    <SeekBar
-        android:id="@+id/seekNotchRadiusTop"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
+        <!-- Position Horizontal -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Position Horizontal"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHolePosH"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
 
-    <!-- Notch Radius Bottom -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/notch_radius_bottom"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_9ssp" />
+        <!-- Position Vertical -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Position Vertical"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHolePosV"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
 
-    <SeekBar
-        android:id="@+id/seekNotchRadiusBottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
+        <!-- Circle-only: Hole Radius -->
+        <TextView
+            android:id="@+id/tvHoleRadiusLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Hole Radius"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHoleRadius"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Round-only: Hole Width -->
+        <TextView
+            android:id="@+id/tvHoleWidthLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Hole Width"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHoleWidth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Round-only: Hole Length -->
+        <TextView
+            android:id="@+id/tvHoleLengthLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Hole Length"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHoleLength"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Round-only: Hole Corner -->
+        <TextView
+            android:id="@+id/tvHoleCornerLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="sans-serif"
+            android:text="Hole Corner"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_9ssp" />
+        <SeekBar
+            android:id="@+id/seekHoleCorner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progressDrawable="@drawable/seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb" />
+    </LinearLayout>
 
 </LinearLayout>
