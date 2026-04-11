@@ -5,8 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RadioGroup
+import android.widget.RadioButton
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -60,13 +61,16 @@ class CustomizeSectionAdapter(
     )
 
     private var state = CustomizeUiState()
+    private var hasReceivedState = false
+    private val horizontalViewPool = RecyclerView.RecycledViewPool()
 
     fun updateState(newState: CustomizeUiState) {
         val oldState = state
         state = newState
 
-        // Smart diff: chỉ rebind section thực sự thay đổi thay vì destroy tất cả
-        if (oldState === CustomizeUiState()) {
+        // Smart diff: chỉ rebind section thực sự thay đổi
+        if (!hasReceivedState) {
+            hasReceivedState = true
             // Lần đầu → bind tất cả
             notifyDataSetChanged()
             return
@@ -82,12 +86,12 @@ class CustomizeSectionAdapter(
             notifyItemChanged(0)
         }
 
-        // Section 1: AnimSlider — borderWidth, cornerRadius, animDuration
+        // Section 1: AnimSlider — borderWidth, inner/outer radius, animDuration
         if (oldConfig.borderWidth != newConfig.borderWidth ||
-            oldConfig.cornerRadius != newConfig.cornerRadius ||
-            oldConfig.cornerRadiusBottom != newConfig.cornerRadiusBottom ||
+            oldConfig.innerCornerRadius != newConfig.innerCornerRadius ||
+            oldConfig.outerCornerRadius != newConfig.outerCornerRadius ||
             oldConfig.animationDuration != newConfig.animationDuration) {
-            notifyItemChanged(1)
+            notifyItemChanged(1, "SLIDER")
         }
 
         // Section 2: AnimType — animDirection
@@ -95,10 +99,12 @@ class CustomizeSectionAdapter(
             notifyItemChanged(2)
         }
 
-        // Section 3: BorderStyle — category, items, borderStyleId
+        // Section 3: BorderStyle — category, items, borderStyleId, drawableResId
         if (oldState.selectedBorderStyleCategory != newState.selectedBorderStyleCategory ||
             oldState.borderStyleItems !== newState.borderStyleItems ||
-            oldConfig.borderStyleId != newConfig.borderStyleId) {
+            oldConfig.borderStyleId != newConfig.borderStyleId ||
+            oldConfig.borderStyleDrawableResId != newConfig.borderStyleDrawableResId ||
+            oldConfig.borderStyleCategory != newConfig.borderStyleCategory) {
             notifyItemChanged(3)
         }
 
@@ -139,11 +145,21 @@ class CustomizeSectionAdapter(
             0 -> BorderColorVH(inflater.inflate(R.layout.item_section_border_color, parent, false))
             1 -> AnimSliderVH(inflater.inflate(R.layout.item_section_animation_slider, parent, false))
             2 -> AnimTypeVH(inflater.inflate(R.layout.item_section_animation_type, parent, false))
-            3 -> BorderStyleVH(inflater.inflate(R.layout.item_section_border_style, parent, false), onAction)
+            3 -> BorderStyleVH(inflater.inflate(R.layout.item_section_border_style, parent, false), onAction, horizontalViewPool)
             4 -> NotchVH(inflater.inflate(R.layout.item_section_notch, parent, false))
             5 -> BackgroundVH(inflater.inflate(R.layout.item_section_background, parent, false))
             else -> throw IllegalArgumentException("Unknown viewType: $viewType")
         }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.contains("SLIDER")) {
+            if (holder is AnimSliderVH) {
+                holder.bindVisualState(state.config)
+            }
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -162,32 +178,26 @@ class CustomizeSectionAdapter(
     // ============================================================
 
     class BorderColorVH(view: View) : RecyclerView.ViewHolder(view) {
-        private val rgColorMode: RadioGroup = view.findViewById(R.id.rgColorMode)
+        private val rbOneColor: RadioButton = view.findViewById(R.id.rbOneColor)
+        private val rbTwoColor: RadioButton = view.findViewById(R.id.rbTwoColor)
+        private val rbThreeColor: RadioButton = view.findViewById(R.id.rbThreeColor)
+        private val rbFourColor: RadioButton = view.findViewById(R.id.rbFourColor)
+        private val rbCustomColor: RadioButton = view.findViewById(R.id.rbCustomColor)
         private val rvPresets: RecyclerView = view.findViewById(R.id.rvColorPresets)
         private var presetAdapter: ColorPresetAdapter? = null
 
         fun bind(state: CustomizeUiState, onAction: (CustomizeAction) -> Unit) {
-            // Color mode radio
-            val radioId = when (state.colorMode) {
-                ColorMode.ONE_COLOR -> R.id.rbOneColor
-                ColorMode.TWO_COLOR -> R.id.rbTwoColor
-                ColorMode.THREE_COLOR -> R.id.rbThreeColor
-                ColorMode.FOUR_COLOR -> R.id.rbFourColor
-                ColorMode.CUSTOM -> R.id.rbCustomColor
-            }
-            rgColorMode.setOnCheckedChangeListener(null)
-            rgColorMode.check(radioId)
-            rgColorMode.setOnCheckedChangeListener { _, checkedId ->
-                val mode = when (checkedId) {
-                    R.id.rbOneColor -> ColorMode.ONE_COLOR
-                    R.id.rbTwoColor -> ColorMode.TWO_COLOR
-                    R.id.rbThreeColor -> ColorMode.THREE_COLOR
-                    R.id.rbFourColor -> ColorMode.FOUR_COLOR
-                    R.id.rbCustomColor -> ColorMode.CUSTOM
-                    else -> return@setOnCheckedChangeListener
-                }
-                onAction(CustomizeAction.SelectColorMode(mode))
-            }
+            rbOneColor.isChecked = state.colorMode == ColorMode.ONE_COLOR
+            rbTwoColor.isChecked = state.colorMode == ColorMode.TWO_COLOR
+            rbThreeColor.isChecked = state.colorMode == ColorMode.THREE_COLOR
+            rbFourColor.isChecked = state.colorMode == ColorMode.FOUR_COLOR
+            rbCustomColor.isChecked = state.colorMode == ColorMode.CUSTOM
+
+            rbOneColor.setOnClickListener { onAction(CustomizeAction.SelectColorMode(ColorMode.ONE_COLOR)) }
+            rbTwoColor.setOnClickListener { onAction(CustomizeAction.SelectColorMode(ColorMode.TWO_COLOR)) }
+            rbThreeColor.setOnClickListener { onAction(CustomizeAction.SelectColorMode(ColorMode.THREE_COLOR)) }
+            rbFourColor.setOnClickListener { onAction(CustomizeAction.SelectColorMode(ColorMode.FOUR_COLOR)) }
+            rbCustomColor.setOnClickListener { onAction(CustomizeAction.SelectColorMode(ColorMode.CUSTOM)) }
 
             // Color presets grid
             if (presetAdapter == null) {
@@ -204,44 +214,20 @@ class CustomizeSectionAdapter(
     class AnimSliderVH(view: View) : RecyclerView.ViewHolder(view) {
         private val seekSpeed: SeekBar = view.findViewById(R.id.seekAnimSpeed)
         private val seekBorder: SeekBar = view.findViewById(R.id.seekBorderSize)
-        private val seekRadBot: SeekBar = view.findViewById(R.id.seekRadiusBottom)
-        private val seekRadTop: SeekBar = view.findViewById(R.id.seekRadiusTop)
+        private val seekInnerRadius: SeekBar = view.findViewById(R.id.seekInnerRadius)
+        private val seekOuterRadius: SeekBar = view.findViewById(R.id.seekOuterRadius)
         private val tvSpeedValue: TextView = view.findViewById(R.id.tvAnimSpeedValue)
         private val tvBorderValue: TextView = view.findViewById(R.id.tvBorderSizeValue)
-        private val tvRadiusBottomValue: TextView = view.findViewById(R.id.tvRadiusBottomValue)
-        private val tvRadiusTopValue: TextView = view.findViewById(R.id.tvRadiusTopValue)
+        private val tvInnerRadiusValue: TextView = view.findViewById(R.id.tvInnerRadiusValue)
+        private val tvOuterRadiusValue: TextView = view.findViewById(R.id.tvOuterRadiusValue)
 
         fun bind(config: EdgeLightingConfig, onAction: (CustomizeAction) -> Unit) {
-            // Map config values to 0-100 slider progress
-            seekSpeed.progress = mapToProgress(
-                config.animationDuration.toFloat(),
-                EdgeLightingConfig.MIN_ANIMATION_DURATION.toFloat(),
-                EdgeLightingConfig.MAX_ANIMATION_DURATION.toFloat()
-            )
-            seekBorder.progress = mapToProgress(
-                config.borderWidth,
-                EdgeLightingConfig.MIN_BORDER_WIDTH,
-                EdgeLightingConfig.MAX_BORDER_WIDTH
-            )
-            seekRadBot.progress = mapToProgress(
-                config.cornerRadiusBottom,
-                EdgeLightingConfig.MIN_CORNER_RADIUS,
-                EdgeLightingConfig.MAX_CORNER_RADIUS
-            )
-            seekRadTop.progress = mapToProgress(
-                config.cornerRadius,
-                EdgeLightingConfig.MIN_CORNER_RADIUS,
-                EdgeLightingConfig.MAX_CORNER_RADIUS
-            )
-
-            tvSpeedValue.text = formatDuration(config.animationDuration)
-            tvBorderValue.text = formatDp(config.borderWidth)
-            tvRadiusBottomValue.text = formatDp(config.cornerRadiusBottom)
-            tvRadiusTopValue.text = formatDp(config.cornerRadius)
+            bindVisualState(config)
 
             seekSpeed.setOnSeekListener { progress ->
+                val reversedProgress = 100 - progress
                 val value = mapFromProgress(
-                    progress,
+                    reversedProgress,
                     EdgeLightingConfig.MIN_ANIMATION_DURATION.toFloat(),
                     EdgeLightingConfig.MAX_ANIMATION_DURATION.toFloat()
                 )
@@ -257,24 +243,57 @@ class CustomizeSectionAdapter(
                 tvBorderValue.text = formatDp(value)
                 onAction(CustomizeAction.ChangeBorderSize(value))
             }
-            seekRadBot.setOnSeekListener { progress ->
+            seekInnerRadius.setOnSeekListener { progress ->
                 val value = mapFromProgress(
                     progress,
                     EdgeLightingConfig.MIN_CORNER_RADIUS,
                     EdgeLightingConfig.MAX_CORNER_RADIUS
                 )
-                tvRadiusBottomValue.text = formatDp(value)
-                onAction(CustomizeAction.ChangeRadiusBottom(value))
+                tvInnerRadiusValue.text = formatDp(value)
+                onAction(CustomizeAction.ChangeInnerRadius(value))
             }
-            seekRadTop.setOnSeekListener { progress ->
+            seekOuterRadius.setOnSeekListener { progress ->
                 val value = mapFromProgress(
                     progress,
                     EdgeLightingConfig.MIN_CORNER_RADIUS,
                     EdgeLightingConfig.MAX_CORNER_RADIUS
                 )
-                tvRadiusTopValue.text = formatDp(value)
-                onAction(CustomizeAction.ChangeRadiusTop(value))
+                tvOuterRadiusValue.text = formatDp(value)
+                onAction(CustomizeAction.ChangeOuterRadius(value))
             }
+        }
+
+        fun bindVisualState(config: EdgeLightingConfig) {
+            tvSpeedValue.text = formatDuration(config.animationDuration)
+            tvBorderValue.text = formatDp(config.borderWidth)
+            tvInnerRadiusValue.text = formatDp(config.innerCornerRadius)
+            tvOuterRadiusValue.text = formatDp(config.outerCornerRadius)
+
+            val speedProg = 100 - mapToProgress(
+                config.animationDuration.toFloat(),
+                EdgeLightingConfig.MIN_ANIMATION_DURATION.toFloat(),
+                EdgeLightingConfig.MAX_ANIMATION_DURATION.toFloat()
+            )
+            val borderProg = mapToProgress(
+                config.borderWidth,
+                EdgeLightingConfig.MIN_BORDER_WIDTH,
+                EdgeLightingConfig.MAX_BORDER_WIDTH
+            )
+            val innerRadiusProg = mapToProgress(
+                config.innerCornerRadius,
+                EdgeLightingConfig.MIN_CORNER_RADIUS,
+                EdgeLightingConfig.MAX_CORNER_RADIUS
+            )
+            val outerRadiusProg = mapToProgress(
+                config.outerCornerRadius,
+                EdgeLightingConfig.MIN_CORNER_RADIUS,
+                EdgeLightingConfig.MAX_CORNER_RADIUS
+            )
+
+            if (seekSpeed.progress != speedProg) seekSpeed.progress = speedProg
+            if (seekBorder.progress != borderProg) seekBorder.progress = borderProg
+            if (seekInnerRadius.progress != innerRadiusProg) seekInnerRadius.progress = innerRadiusProg
+            if (seekOuterRadius.progress != outerRadiusProg) seekOuterRadius.progress = outerRadiusProg
         }
 
         private fun mapToProgress(value: Float, min: Float, max: Float): Int {
@@ -322,11 +341,12 @@ class CustomizeSectionAdapter(
 
     class BorderStyleVH(
         view: View,
-        onAction: (CustomizeAction) -> Unit
+        onAction: (CustomizeAction) -> Unit,
+        viewPool: RecyclerView.RecycledViewPool
     ) : RecyclerView.ViewHolder(view) {
         private val layoutTabs: LinearLayout = view.findViewById(R.id.layoutTabs)
         private val rvStyles: RecyclerView = view.findViewById(R.id.rvBorderStyles)
-        private val delegate = BorderStyleSectionDelegate(onAction)
+        private val delegate = BorderStyleSectionDelegate(onAction, viewPool)
 
         fun bind(state: CustomizeUiState) {
             delegate.bind(layoutTabs, rvStyles, state)
@@ -397,11 +417,11 @@ class CustomizeSectionAdapter(
         private val onAction: (CustomizeAction) -> Unit
     ) : RecyclerView.Adapter<ColorPresetAdapter.VH>() {
         private var presets: List<EdgePreset> = emptyList()
-        private var selectedIndex: Int = 0
+        private var selectedPresetId: Int = 0
 
         fun update(presets: List<EdgePreset>, selected: Int) {
             this.presets = presets
-            this.selectedIndex = selected
+            this.selectedPresetId = selected
             notifyDataSetChanged()
         }
 
@@ -416,7 +436,7 @@ class CustomizeSectionAdapter(
         override fun onBindViewHolder(holder: VH, position: Int) {
             val preset = presets[position]
             val container = holder.itemContainer
-            val isSelected = position == selectedIndex
+            val isSelected = preset.id == selectedPresetId
 
             container.setBackgroundResource(
                 if (isSelected) R.drawable.bg_item_selected else R.drawable.bg_item_default
@@ -443,7 +463,7 @@ class CustomizeSectionAdapter(
             }
 
             holder.itemRoot.setOnClickListener {
-                onAction(CustomizeAction.SelectColorPreset(position))
+                onAction(CustomizeAction.SelectColorPreset(preset.id))
             }
         }
 
@@ -488,16 +508,7 @@ class CustomizeSectionAdapter(
                 AnimDirection.FLICKER -> ctx.getString(R.string.flicker)
                 AnimDirection.SNAKE -> ctx.getString(R.string.snake)
             }
-            holder.tvShortCode.text = when (dir) {
-                AnimDirection.CLOCKWISE -> "CW"
-                AnimDirection.COUNTER_CLOCKWISE -> "CCW"
-                AnimDirection.TOP_RIGHT_TO_BOTTOM_LEFT -> "TR"
-                AnimDirection.BOTTOM_LEFT_TO_TOP_RIGHT -> "BL"
-                AnimDirection.BOTTOM_TO_TOP -> "BT"
-                AnimDirection.TOP_TO_BOTTOM -> "TB"
-                AnimDirection.FLICKER -> "FX"
-                AnimDirection.SNAKE -> "SN"
-            }
+            bindDirectionIcon(holder.ivDirectionIcon, dir)
 
             holder.itemRoot.setBackgroundResource(
                 if (isSelected) R.drawable.bg_item_selected else R.drawable.bg_item_default
@@ -510,11 +521,28 @@ class CustomizeSectionAdapter(
 
         class VH(view: View) : RecyclerView.ViewHolder(view) {
             val itemRoot: View = view.findViewById(R.id.itemRoot)
-            val tvShortCode: TextView = view.findViewById(R.id.tvShortCode)
+            val ivDirectionIcon: ImageView = view.findViewById(R.id.ivDirectionIcon)
             val tvLabel: TextView = view.findViewById(R.id.tvLabel)
+        }
+
+        private fun bindDirectionIcon(iconView: ImageView, direction: AnimDirection) {
+            val iconRes = when (direction) {
+                AnimDirection.CLOCKWISE -> R.drawable.ic_clock
+                AnimDirection.COUNTER_CLOCKWISE -> R.drawable.ic_anti_clock
+                AnimDirection.TOP_RIGHT_TO_BOTTOM_LEFT -> R.drawable.ic_bottom_left
+                AnimDirection.BOTTOM_LEFT_TO_TOP_RIGHT -> R.drawable.ic_top_right
+                AnimDirection.BOTTOM_TO_TOP -> R.drawable.ic_to_top
+                AnimDirection.TOP_TO_BOTTOM -> R.drawable.ic_top_to
+                AnimDirection.FLICKER -> R.drawable.ic_flicker
+                AnimDirection.SNAKE -> R.drawable.ic_snacke
+            }
+            iconView.setImageResource(iconRes)
+            iconView.scaleX = 1f
+            iconView.scaleY = 1f
         }
     }
 
     // BorderStyleGridAdapter đã được tách sang section/BorderStyleSectionDelegate.kt
 
 }
+

@@ -16,16 +16,16 @@
         android:textColor="@color/neutral_200"
         android:textSize="@dimen/_12ssp" />
 
-    <!-- Color Mode Radio Group -->
+    <!-- Color Mode Radio Group: 3 trên, 2 dưới -->
     <LinearLayout
-        android:id="@+id/layoutColorModes"
+        android:id="@+id/rgColorMode"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_6sdp"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <RadioGroup
-            android:id="@+id/rgColorMode"
+            android:id="@+id/rgColorModeTop"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
@@ -53,6 +53,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/three_color" />
+        </RadioGroup>
+
+        <RadioGroup
+            android:id="@+id/rgColorModeBottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:orientation="horizontal">
 
             <RadioButton
                 android:id="@+id/rbFourColor"
@@ -69,6 +77,11 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/custom" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
         </RadioGroup>
     </LinearLayout>
 

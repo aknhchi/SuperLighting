@@ -27,6 +27,7 @@ import com.example.superlighting.MainActivity
 import com.example.superlighting.R
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
+import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import com.example.superlighting.engine.EdgeLightingView
 import com.example.superlighting.ui.notification.NotificationActivity
 import com.example.superlighting.util.HomeScreenDetector
@@ -110,6 +111,7 @@ class EdgeLightingService : LifecycleService() {
 
         refreshScreenState()
         observeConfigChanges()
+        observeRealtimeConfigChanges()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -175,6 +177,15 @@ class EdgeLightingService : LifecycleService() {
                 edgeLightingView?.updateConfig(config)
                 updateHomeScreenTracking()
                 updateViewVisibility()
+            }
+        }
+    }
+
+    private fun observeRealtimeConfigChanges() {
+        lifecycleScope.launch {
+            EdgeLightingLiveConfigBus.updates.collect { config ->
+                currentConfig = config
+                edgeLightingView?.updateConfig(config)
             }
         }
     }

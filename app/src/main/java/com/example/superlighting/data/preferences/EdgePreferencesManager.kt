@@ -36,8 +36,9 @@ class EdgePreferencesManager @Inject constructor(
         private val KEY_COLOR_PRESET = intPreferencesKey("color_preset_index")
         private val KEY_BORDER_WIDTH = floatPreferencesKey("border_width")
         private val KEY_ANIMATION_DURATION = longPreferencesKey("animation_duration")
-        private val KEY_CORNER_RADIUS = floatPreferencesKey("corner_radius")
-        private val KEY_CORNER_RADIUS_BOTTOM = floatPreferencesKey("corner_radius_bottom")
+        // Keep existing key names for backward compatibility with saved user data.
+        private val KEY_INNER_CORNER_RADIUS = floatPreferencesKey("corner_radius")
+        private val KEY_OUTER_CORNER_RADIUS = floatPreferencesKey("corner_radius_bottom")
         private val KEY_ANIM_DIRECTION = stringPreferencesKey("anim_direction")
         private val KEY_IS_ALL_APPS_ENABLED = booleanPreferencesKey("is_all_apps_enabled")
         private val KEY_IS_CALLER_ID_ENABLED = booleanPreferencesKey("is_caller_id_enabled")
@@ -82,8 +83,8 @@ class EdgePreferencesManager @Inject constructor(
             colors = colors,
             borderWidth = prefs[KEY_BORDER_WIDTH] ?: EdgeLightingConfig.DEFAULT_BORDER_WIDTH,
             animationDuration = prefs[KEY_ANIMATION_DURATION] ?: EdgeLightingConfig.DEFAULT_ANIMATION_DURATION,
-            cornerRadius = prefs[KEY_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_CORNER_RADIUS,
-            cornerRadiusBottom = prefs[KEY_CORNER_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_CORNER_RADIUS,
+            innerCornerRadius = prefs[KEY_INNER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS,
+            outerCornerRadius = prefs[KEY_OUTER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS,
             animDirection = runCatching { AnimDirection.valueOf(directionName) }
                 .getOrDefault(AnimDirection.CLOCKWISE),
             notchEnabled = prefs[KEY_NOTCH_ENABLED] ?: false,
@@ -136,18 +137,18 @@ class EdgePreferencesManager @Inject constructor(
         }
     }
 
-    suspend fun saveCornerRadius(radius: Float) {
+    suspend fun saveInnerCornerRadius(radius: Float) {
         dataStore.edit { prefs ->
-            prefs[KEY_CORNER_RADIUS] = radius.coerceIn(
+            prefs[KEY_INNER_CORNER_RADIUS] = radius.coerceIn(
                 EdgeLightingConfig.MIN_CORNER_RADIUS,
                 EdgeLightingConfig.MAX_CORNER_RADIUS
             )
         }
     }
 
-    suspend fun saveCornerRadiusBottom(radius: Float) {
+    suspend fun saveOuterCornerRadius(radius: Float) {
         dataStore.edit { prefs ->
-            prefs[KEY_CORNER_RADIUS_BOTTOM] = radius.coerceIn(
+            prefs[KEY_OUTER_CORNER_RADIUS] = radius.coerceIn(
                 EdgeLightingConfig.MIN_CORNER_RADIUS,
                 EdgeLightingConfig.MAX_CORNER_RADIUS
             )

@@ -21,8 +21,8 @@ interface EdgeConfigRepository {
     suspend fun saveColorPreset(index: Int)
     suspend fun saveBorderWidth(width: Float)
     suspend fun saveAnimationDuration(duration: Long)
-    suspend fun saveCornerRadius(radius: Float)
-    suspend fun saveCornerRadiusBottom(radius: Float)
+    suspend fun saveInnerCornerRadius(radius: Float)
+    suspend fun saveOuterCornerRadius(radius: Float)
     suspend fun saveAnimDirection(direction: AnimDirection)
 
     suspend fun saveNotchEnabled(enabled: Boolean)

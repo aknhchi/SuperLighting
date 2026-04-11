@@ -3,12 +3,14 @@ package com.example.superlighting.ui.customize
 import androidx.lifecycle.viewModelScope
 import com.example.superlighting.base.BaseViewModel
 import com.example.superlighting.data.local.BorderStyleData
+import com.example.superlighting.data.local.EdgePresetData
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.BackgroundItemType
 import com.example.superlighting.domain.model.ColorMode
 import com.example.superlighting.domain.model.NotchType
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
+import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -50,13 +52,14 @@ class CustomizeViewModel @Inject constructor(
     }
 
     private fun loadInitialData() {
-        val presets = repository.getColorPresets()
-        val borderStyleItems = BorderStyleData.getItemsByCategory("animal")
-
+        val mode = deriveColorMode(_uiState.value.config)
+        val presets = EdgePresetData.getPresetsByMode(mode)
+        val defaultBorderStyles = BorderStyleData.getItemsByCategory("animal")
         _uiState.update { state ->
             state.copy(
+                colorMode = mode,
                 presets = presets,
-                borderStyleItems = borderStyleItems
+                borderStyleItems = defaultBorderStyles
             )
         }
     }
@@ -64,14 +67,37 @@ class CustomizeViewModel @Inject constructor(
     private fun observeConfig() {
         viewModelScope.launch {
             repository.getEdgeConfig().collect { config ->
-                _uiState.update { state ->
-                    state.copy(
-                        config = config,
-                        colorMode = deriveColorMode(config),
-                        selectedBorderStyleCategory = config.borderStyleCategory.replaceFirstChar {
-                            it.uppercaseChar()
-                        }
-                    )
+                val categoryDisplay = config.borderStyleCategory.replaceFirstChar {
+                    it.uppercaseChar()
+                }
+                val currentState = _uiState.value
+                val needReloadStyles = currentState.borderStyleItems.isEmpty() ||
+                    currentState.selectedBorderStyleCategory != categoryDisplay
+                
+                if (needReloadStyles) {
+                    val newItems = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        BorderStyleData.getItemsByCategory(config.borderStyleCategory)
+                    }
+                    val mode = deriveColorMode(config)
+                    _uiState.update { state ->
+                        state.copy(
+                            config = config,
+                            colorMode = mode,
+                            presets = EdgePresetData.getPresetsByMode(mode),
+                            selectedBorderStyleCategory = categoryDisplay,
+                            borderStyleItems = newItems
+                        )
+                    }
+                } else {
+                    val mode = deriveColorMode(config)
+                    _uiState.update { state ->
+                        state.copy(
+                            config = config,
+                            colorMode = mode,
+                            presets = EdgePresetData.getPresetsByMode(mode),
+                            selectedBorderStyleCategory = categoryDisplay
+                        )
+                    }
                 }
                 updateBackgroundPreviewItems(config)
             }
@@ -101,17 +127,33 @@ class CustomizeViewModel @Inject constructor(
         when (action) {
             is CustomizeAction.SelectColorMode -> handleColorMode(action.mode)
             is CustomizeAction.SelectColorPreset -> saveAction { repository.saveColorPreset(action.index) }
-            is CustomizeAction.ChangeAnimSpeed -> debounceSave {
-                repository.saveAnimationDuration(action.value.toLong())
+            is CustomizeAction.ChangeAnimSpeed -> {
+                updateLocalConfig { it.copy(animationDuration = action.value.toLong()) }
+                debounceSave { repository.saveAnimationDuration(action.value.toLong()) }
             }
-            is CustomizeAction.ChangeBorderSize -> debounceSave {
-                repository.saveBorderWidth(action.value)
+            is CustomizeAction.ChangeBorderSize -> {
+                val newBorderWidth = action.value.coerceIn(
+                    EdgeLightingConfig.MIN_BORDER_WIDTH,
+                    EdgeLightingConfig.MAX_BORDER_WIDTH
+                )
+                updateLocalConfig { it.copy(borderWidth = newBorderWidth) }
+                debounceSave { repository.saveBorderWidth(newBorderWidth) }
             }
-            is CustomizeAction.ChangeRadiusBottom -> debounceSave {
-                repository.saveCornerRadiusBottom(action.value)
+            is CustomizeAction.ChangeOuterRadius -> {
+                val newOuterRadius = action.value.coerceIn(
+                    EdgeLightingConfig.MIN_CORNER_RADIUS,
+                    EdgeLightingConfig.MAX_CORNER_RADIUS
+                )
+                updateLocalConfig { it.copy(outerCornerRadius = newOuterRadius) }
+                debounceSave { repository.saveOuterCornerRadius(newOuterRadius) }
             }
-            is CustomizeAction.ChangeRadiusTop -> debounceSave {
-                repository.saveCornerRadius(action.value)
+            is CustomizeAction.ChangeInnerRadius -> {
+                val newInnerRadius = action.value.coerceIn(
+                    EdgeLightingConfig.MIN_CORNER_RADIUS,
+                    EdgeLightingConfig.MAX_CORNER_RADIUS
+                )
+                updateLocalConfig { it.copy(innerCornerRadius = newInnerRadius) }
+                debounceSave { repository.saveInnerCornerRadius(newInnerRadius) }
             }
             is CustomizeAction.SelectAnimDirection -> saveAction {
                 repository.saveAnimDirection(action.direction)
@@ -131,42 +173,53 @@ class CustomizeViewModel @Inject constructor(
                     repository.saveNotchEnabled(false)
                 }
             }
-            is CustomizeAction.ChangeNotchWidthTop -> debounceSave {
-                repository.saveNotchWidthTop(action.value)
+            is CustomizeAction.ChangeNotchWidthTop -> {
+                updateLocalConfig { it.copy(notchWidthTop = action.value) }
+                debounceSave { repository.saveNotchWidthTop(action.value) }
             }
-            is CustomizeAction.ChangeNotchWidthBottom -> debounceSave {
-                repository.saveNotchWidthBottom(action.value)
+            is CustomizeAction.ChangeNotchWidthBottom -> {
+                updateLocalConfig { it.copy(notchWidthBottom = action.value) }
+                debounceSave { repository.saveNotchWidthBottom(action.value) }
             }
-            is CustomizeAction.ChangeNotchHeight -> debounceSave {
-                repository.saveNotchHeight(action.value)
+            is CustomizeAction.ChangeNotchHeight -> {
+                updateLocalConfig { it.copy(notchHeight = action.value) }
+                debounceSave { repository.saveNotchHeight(action.value) }
             }
-            is CustomizeAction.ChangeNotchRadiusTop -> debounceSave {
-                repository.saveNotchRadiusTop(action.value)
+            is CustomizeAction.ChangeNotchRadiusTop -> {
+                updateLocalConfig { it.copy(notchRadiusTop = action.value) }
+                debounceSave { repository.saveNotchRadiusTop(action.value) }
             }
-            is CustomizeAction.ChangeNotchRadiusBottom -> debounceSave {
-                repository.saveNotchRadiusBottom(action.value)
+            is CustomizeAction.ChangeNotchRadiusBottom -> {
+                updateLocalConfig { it.copy(notchRadiusBottom = action.value) }
+                debounceSave { repository.saveNotchRadiusBottom(action.value) }
             }
             // Hole / Infinity
             is CustomizeAction.SelectHoleShape -> saveAction {
                 repository.saveHoleShape(action.shape)
             }
-            is CustomizeAction.ChangeHolePosH -> debounceSave {
-                repository.saveHolePosH(action.value)
+            is CustomizeAction.ChangeHolePosH -> {
+                updateLocalConfig { it.copy(holePosH = action.value) }
+                debounceSave { repository.saveHolePosH(action.value) }
             }
-            is CustomizeAction.ChangeHolePosV -> debounceSave {
-                repository.saveHolePosV(action.value)
+            is CustomizeAction.ChangeHolePosV -> {
+                updateLocalConfig { it.copy(holePosV = action.value) }
+                debounceSave { repository.saveHolePosV(action.value) }
             }
-            is CustomizeAction.ChangeHoleRadius -> debounceSave {
-                repository.saveHoleRadius(action.value)
+            is CustomizeAction.ChangeHoleRadius -> {
+                updateLocalConfig { it.copy(holeRadius = action.value) }
+                debounceSave { repository.saveHoleRadius(action.value) }
             }
-            is CustomizeAction.ChangeHoleWidth -> debounceSave {
-                repository.saveHoleWidth(action.value)
+            is CustomizeAction.ChangeHoleWidth -> {
+                updateLocalConfig { it.copy(holeWidth = action.value) }
+                debounceSave { repository.saveHoleWidth(action.value) }
             }
-            is CustomizeAction.ChangeHoleLength -> debounceSave {
-                repository.saveHoleLength(action.value)
+            is CustomizeAction.ChangeHoleLength -> {
+                updateLocalConfig { it.copy(holeLength = action.value) }
+                debounceSave { repository.saveHoleLength(action.value) }
             }
-            is CustomizeAction.ChangeHoleCorner -> debounceSave {
-                repository.saveHoleCorner(action.value)
+            is CustomizeAction.ChangeHoleCorner -> {
+                updateLocalConfig { it.copy(holeCorner = action.value) }
+                debounceSave { repository.saveHoleCorner(action.value) }
             }
             is CustomizeAction.SelectBackground -> saveAction {
                 repository.saveBackgroundId(action.id)
@@ -178,18 +231,27 @@ class CustomizeViewModel @Inject constructor(
     }
 
     private fun handleColorMode(mode: ColorMode) {
-        _uiState.update { it.copy(colorMode = mode) }
+        _uiState.update {
+            it.copy(
+                colorMode = mode,
+                presets = EdgePresetData.getPresetsByMode(mode)
+            )
+        }
     }
 
     private fun handleBorderStyleCategory(category: String) {
-        val items = BorderStyleData.getItemsByCategory(category)
-        _uiState.update { state ->
-            state.copy(
-                selectedBorderStyleCategory = category,
-                borderStyleItems = items
-            )
+        viewModelScope.launch {
+            val items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                BorderStyleData.getItemsByCategory(category)
+            }
+            _uiState.update { state ->
+                state.copy(
+                    selectedBorderStyleCategory = category,
+                    borderStyleItems = items
+                )
+            }
+            repository.saveBorderStyleCategory(category.lowercase())
         }
-        saveAction { repository.saveBorderStyleCategory(category.lowercase()) }
     }
 
     private fun handleBackgroundToggle(enabled: Boolean) {
@@ -278,6 +340,20 @@ class CustomizeViewModel @Inject constructor(
         }
     }
 
+    private fun updateLocalConfig(updater: (EdgeLightingConfig) -> EdgeLightingConfig) {
+        var updatedConfig: EdgeLightingConfig? = null
+        _uiState.update { state ->
+            val nextConfig = updater(state.config)
+            if (nextConfig == state.config) {
+                state
+            } else {
+                updatedConfig = nextConfig
+                state.copy(config = nextConfig)
+            }
+        }
+        updatedConfig?.let(EdgeLightingLiveConfigBus::publish)
+    }
+
     private fun debounceSave(block: suspend () -> Unit) {
         sliderDebounceJob?.cancel()
         sliderDebounceJob = viewModelScope.launch {
@@ -287,12 +363,7 @@ class CustomizeViewModel @Inject constructor(
     }
 
     private fun deriveColorMode(config: EdgeLightingConfig): ColorMode {
-        return when (config.colors.size) {
-            1 -> ColorMode.ONE_COLOR
-            2 -> ColorMode.TWO_COLOR
-            3 -> ColorMode.THREE_COLOR
-            4 -> ColorMode.FOUR_COLOR
-            else -> ColorMode.FOUR_COLOR
-        }
+        return EdgePresetData.resolveColorMode(config.colorPresetIndex, config.colors)
     }
 }
+

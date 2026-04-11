@@ -9,12 +9,15 @@ import com.example.superlighting.domain.model.BorderStyleItem
  */
 object BorderStyleData {
 
-    private val categories = mapOf(
-        "animal" to animalItems(),
-        "emoji" to emojiItems(),
-        "flower" to flowerItems(),
-        "love" to loveItems()
-    )
+    // Lazy: chỉ tạo list khi category thực sự được truy cập, không load tất cả lúc init
+    private val categories: Map<String, List<BorderStyleItem>> by lazy {
+        mapOf(
+            "animal" to animalItems(),
+            "emoji" to emojiItems(),
+            "flower" to flowerItems(),
+            "love" to loveItems()
+        )
+    }
 
     fun getCategories(): List<String> = listOf("Animal", "Emoji", "Flower", "Love")
 

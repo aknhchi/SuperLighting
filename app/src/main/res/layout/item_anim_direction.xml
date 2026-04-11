@@ -12,22 +12,20 @@
     android:paddingHorizontal="@dimen/_4sdp"
     android:paddingVertical="@dimen/_6sdp">
 
-    <TextView
-        android:id="@+id/tvShortCode"
+    <ImageView
+        android:id="@+id/ivDirectionIcon"
         android:layout_width="@dimen/_26sdp"
         android:layout_height="@dimen/_20sdp"
-        android:background="@drawable/bg_animation_code_tag"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:textColor="@color/neutral_200"
-        android:textSize="@dimen/_8ssp" />
+        android:contentDescription="@null"
+        android:padding="@dimen/_3sdp"
+        android:scaleType="fitCenter" />
 
     <TextView
         android:id="@+id/tvLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="sans-serif"
+        android:fontFamily="@font/sf_pro_display"
         android:maxLines="2"
         android:textAlignment="center"
         android:textColor="@color/neutral_200"

@@ -14,6 +14,8 @@ import com.example.superlighting.R
 import com.example.superlighting.domain.model.BorderStyleItem
 import com.example.superlighting.ui.customize.CustomizeAction
 import com.example.superlighting.ui.customize.CustomizeUiState
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 
 /**
  * Delegate xử lý section Border Style trong màn Customize.
@@ -22,7 +24,8 @@ import com.example.superlighting.ui.customize.CustomizeUiState
  * - Emit action qua callback, không chứa business logic
  */
 class BorderStyleSectionDelegate(
-    private val onAction: (CustomizeAction) -> Unit
+    private val onAction: (CustomizeAction) -> Unit,
+    private val viewPool: RecyclerView.RecycledViewPool? = null
 ) {
 
     private var styleAdapter: BorderStyleGridAdapter? = null
@@ -77,33 +80,45 @@ class BorderStyleSectionDelegate(
             // 3 rows, scroll horizontal
             rvStyles.layoutManager = GridLayoutManager(
                 rvStyles.context, 3, GridLayoutManager.HORIZONTAL, false
-            )
+            ).apply {
+                initialPrefetchItemCount = 12
+            }
+            if (viewPool != null) {
+                rvStyles.setRecycledViewPool(viewPool)
+            }
             rvStyles.adapter = styleAdapter
-            rvStyles.setHasFixedSize(true)
+            // wrap_content + data thay đổi sau lần đo đầu cần re-measure chiều cao
+            rvStyles.setHasFixedSize(false)
             rvStyles.itemAnimator = null
+            rvStyles.isNestedScrollingEnabled = false
         }
-        styleAdapter?.update(state.borderStyleItems, state.config.borderStyleId)
+        styleAdapter?.setSelectedId(state.config.borderStyleId)
+        styleAdapter?.submitList(state.borderStyleItems)
     }
 }
 
 /**
  * Sub-adapter cho grid Border Style.
- * Hiển thị icon SVG + trạng thái selected.
+ * Hiện thực ListAdapter + DiffUtil để bind data trơn tru, view tái sử dụng an toàn.
  */
 class BorderStyleGridAdapter(
     private val onAction: (CustomizeAction) -> Unit
-) : RecyclerView.Adapter<BorderStyleGridAdapter.VH>() {
+) : ListAdapter<BorderStyleItem, BorderStyleGridAdapter.VH>(BorderStyleDiffCallback()) {
 
-    private var items: List<BorderStyleItem> = emptyList()
     private var selectedId: Int = 0
 
-    fun update(items: List<BorderStyleItem>, selected: Int) {
-        this.items = items
-        this.selectedId = selected
-        notifyDataSetChanged()
+    fun setSelectedId(selected: Int) {
+        if (this.selectedId != selected) {
+            this.selectedId = selected
+            // We use notifyDataSetChanged here because we do not want to iterate and find position.
+            // Wait, actually relying on DiffUtil requires us to force bind the change. A clean trick:
+            // submitList with a mapped list, BUT since we hold items state externally, we can just trigger a partial rebind.
+            // Since we passed `itemAnimator = null`, a quick notifyDataSetChanged for highlighting is cheap,
+            // OR even better: just notify the specific items. 
+            // For optimal performance:
+            notifyDataSetChanged()
+        }
     }
-
-    override fun getItemCount() = items.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val view = LayoutInflater.from(parent.context)
@@ -112,7 +127,7 @@ class BorderStyleGridAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        val item = items[position]
+        val item = getItem(position)
         val isSelected = item.id == selectedId
 
         holder.ivIcon.setImageResource(item.iconResId)
@@ -127,5 +142,16 @@ class BorderStyleGridAdapter(
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val itemRoot: View = view.findViewById(R.id.itemRoot)
         val ivIcon: ImageView = view.findViewById(R.id.ivStyleIcon)
+    }
+}
+
+class BorderStyleDiffCallback : DiffUtil.ItemCallback<BorderStyleItem>() {
+    override fun areItemsTheSame(oldItem: BorderStyleItem, newItem: BorderStyleItem): Boolean {
+        return oldItem.id == newItem.id
+    }
+
+    override fun areContentsTheSame(oldItem: BorderStyleItem, newItem: BorderStyleItem): Boolean {
+        // Only icon and id really matter, UI state is handled externally by selectedId
+        return oldItem.iconResId == newItem.iconResId
     }
 }

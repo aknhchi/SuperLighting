@@ -24,10 +24,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_8sdp"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/sf_pro_display"
         android:text="@string/customize"
         android:textColor="@color/neutral_200"
-        android:textSize="@dimen/_16ssp"
+        android:textSize="@dimen/_20ssp"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintStart_toEndOf="@id/btnBack"
         app:layout_constraintTop_toTopOf="@id/btnBack" />
@@ -40,15 +40,15 @@
         android:background="@drawable/bg_preview_button"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/_8sdp"
-        android:paddingVertical="@dimen/_2sdp"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_5sdp"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/btnBack">
 
         <ImageView
-            android:layout_width="@dimen/_14sdp"
-            android:layout_height="@dimen/_14sdp"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:contentDescription="@null"
             android:src="@drawable/ic_eye"
             app:tint="@color/highlight_green_start" />
@@ -57,10 +57,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_4sdp"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/preview"
             android:textColor="@color/highlight_green_start"
-            android:textSize="@dimen/_10ssp" />
+            android:textSize="@dimen/_12ssp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

@@ -81,12 +81,12 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         preferencesManager.saveAnimationDuration(duration)
     }
 
-    override suspend fun saveCornerRadius(radius: Float) {
-        preferencesManager.saveCornerRadius(radius)
+    override suspend fun saveInnerCornerRadius(radius: Float) {
+        preferencesManager.saveInnerCornerRadius(radius)
     }
 
-    override suspend fun saveCornerRadiusBottom(radius: Float) {
-        preferencesManager.saveCornerRadiusBottom(radius)
+    override suspend fun saveOuterCornerRadius(radius: Float) {
+        preferencesManager.saveOuterCornerRadius(radius)
     }
 
     override suspend fun saveAnimDirection(direction: AnimDirection) {

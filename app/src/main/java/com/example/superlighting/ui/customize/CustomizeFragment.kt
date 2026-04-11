@@ -30,10 +30,17 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
         }
 
         binding.rvSections.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            // Prefetch chỉ 2 sections đầu (BorderColor, AnimSlider)
+            // Sections ngoài màn (BorderStyle, Notch, Background) inflate khi user scroll tới
+            val lm = LinearLayoutManager(requireContext()).apply {
+                initialPrefetchItemCount = 2
+            }
+            layoutManager = lm
             adapter = sectionAdapter
             setHasFixedSize(false)
             itemAnimator = null
+            // Cache tất cả 6 sections sau lần scroll đầu → re-bind nhanh không cần inflate lại
+            setItemViewCacheSize(6)
         }
 
         binding.btnBack.setOnClickListener {

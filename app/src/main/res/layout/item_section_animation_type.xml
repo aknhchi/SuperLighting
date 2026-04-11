@@ -10,19 +10,11 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/sf_pro_display"
         android:text="@string/animation_type"
         android:textColor="@color/neutral_200"
-        android:textSize="@dimen/_12ssp" />
+        android:textSize="@dimen/_14ssp" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_2sdp"
-        android:fontFamily="sans-serif"
-        android:text="@string/animation_type_hint"
-        android:textColor="@color/neutral_400"
-        android:textSize="@dimen/_8ssp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAnimTypes"

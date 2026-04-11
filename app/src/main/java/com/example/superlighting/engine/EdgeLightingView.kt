@@ -1,14 +1,16 @@
 package com.example.superlighting.engine
 
 import android.content.Context
+import android.graphics.BitmapShader
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ComposeShader
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Build
 import android.util.AttributeSet
 import android.view.RoundedCorner
@@ -20,7 +22,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.superlighting.engine.animation.EdgeAnimationController
-import com.example.superlighting.util.dpToPx
 import kotlin.math.min
 
 class EdgeLightingView @JvmOverloads constructor(
@@ -29,30 +30,35 @@ class EdgeLightingView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
+    // Cache density để tránh 13 lần lookup Resources.displayMetrics mỗi updateConfig
+    private val density = context.resources.displayMetrics.density
+    private fun Float.dp(): Float = this * density
+
     private var colors: IntArray = EdgeLightingConfig.DEFAULT_COLORS.toIntArray()
     private var borderWidthDp: Float = EdgeLightingConfig.DEFAULT_BORDER_WIDTH
-    private var topCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_CORNER_RADIUS
-    private var bottomCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_CORNER_RADIUS
+    private var innerCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS
+    private var outerCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS
 
-    private var borderWidthPx: Float = borderWidthDp.dpToPx
-    private var topCornerRadiusPx: Float = topCornerRadiusDp.dpToPx
-    private var bottomCornerRadiusPx: Float = bottomCornerRadiusDp.dpToPx
+    private var borderWidthPx: Float = borderWidthDp.dp()
+    private var innerCornerRadiusPx: Float = innerCornerRadiusDp.dp()
+    private var outerCornerRadiusPx: Float = outerCornerRadiusDp.dp()
+    private var centerCornerRadiusPx: Float = (innerCornerRadiusPx + outerCornerRadiusPx) / 2f
 
     // Notch config cache
     private var notchEnabled = false
     private var notchType = EdgeLightingConfig.NOTCH_TYPE_FULL
-    private var notchWidthTopPx = EdgeLightingConfig.DEFAULT_NOTCH_WIDTH.dpToPx
-    private var notchWidthBottomPx = EdgeLightingConfig.DEFAULT_NOTCH_WIDTH.dpToPx
-    private var notchHeightPx = EdgeLightingConfig.DEFAULT_NOTCH_HEIGHT.dpToPx
-    private var notchRadiusTopPx = EdgeLightingConfig.DEFAULT_NOTCH_RADIUS.dpToPx
-    private var notchRadiusBottomPx = EdgeLightingConfig.DEFAULT_NOTCH_RADIUS.dpToPx
+    private var notchWidthTopPx = EdgeLightingConfig.DEFAULT_NOTCH_WIDTH.dp()
+    private var notchWidthBottomPx = EdgeLightingConfig.DEFAULT_NOTCH_WIDTH.dp()
+    private var notchHeightPx = EdgeLightingConfig.DEFAULT_NOTCH_HEIGHT.dp()
+    private var notchRadiusTopPx = EdgeLightingConfig.DEFAULT_NOTCH_RADIUS.dp()
+    private var notchRadiusBottomPx = EdgeLightingConfig.DEFAULT_NOTCH_RADIUS.dp()
     private var holeShape = EdgeLightingConfig.HOLE_SHAPE_CIRCLE
     private var holePosH = EdgeLightingConfig.DEFAULT_HOLE_POS
     private var holePosV = 0f
-    private var holeRadiusPx = EdgeLightingConfig.DEFAULT_HOLE_RADIUS.dpToPx
-    private var holeWidthPx = EdgeLightingConfig.DEFAULT_HOLE_WIDTH.dpToPx
-    private var holeLengthPx = EdgeLightingConfig.DEFAULT_HOLE_LENGTH.dpToPx
-    private var holeCornerPx = EdgeLightingConfig.DEFAULT_HOLE_CORNER.dpToPx
+    private var holeRadiusPx = EdgeLightingConfig.DEFAULT_HOLE_RADIUS.dp()
+    private var holeWidthPx = EdgeLightingConfig.DEFAULT_HOLE_WIDTH.dp()
+    private var holeLengthPx = EdgeLightingConfig.DEFAULT_HOLE_LENGTH.dp()
+    private var holeCornerPx = EdgeLightingConfig.DEFAULT_HOLE_CORNER.dp()
 
     private val borderRect = RectF()
     private val borderPath = Path()
@@ -79,17 +85,21 @@ class EdgeLightingView @JvmOverloads constructor(
     private var cachedPathLength = 0f
     private val iconPos = FloatArray(2)
     private val iconTan = FloatArray(2)
-    private val ICON_SIZE_DP = 24f
-    private val ICON_SPACING_DP = 36f
+    private val ICON_BASE_SIZE_DP = 24f
+    private val ICON_MIN_SIZE_DP = 12f
+    private val ICON_MAX_SIZE_DP = 72f
+    private val ICON_SPACING_FACTOR = 1.5f
+    private var iconSizePx: Int = resolveIconSizePx(borderWidthDp)
+    private var iconSpacingPx: Int = resolveIconSpacingPx(iconSizePx)
 
     // Icon alpha cache: chỉ rebuild khi path thay đổi, không mỗi frame
     private var iconCacheBitmap: Bitmap? = null
     private var iconCacheCanvas: Canvas? = null
     private var iconCacheDirty = true
+    private var iconBitmapShader: BitmapShader? = null  // cache shader của icon bitmap
     private val iconAlphaPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val gradientOverlayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-    }
+    // ComposeShader paint: kết hợp icon alpha + gradient trong 1 draw call, KHÔNG cần saveLayer
+    private val composedPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val layerBounds = RectF()
 
     /** true khi có border style drawable → ẩn stroke path, chỉ vẽ icons */
@@ -124,14 +134,11 @@ class EdgeLightingView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
         if (!animationController.applyTo(borderPaint)) return
 
         if (hasBorderStyle) {
-            // Khi có border style → ẩn stroke, chỉ vẽ icons với gradient animation
             drawGradientTintedIcons(canvas)
         } else {
-            // Mặc định: vẽ stroke path gradient
             canvas.drawPath(borderPath, borderPaint)
         }
     }
@@ -150,50 +157,86 @@ class EdgeLightingView @JvmOverloads constructor(
 
     fun updateConfig(config: EdgeLightingConfig) {
         val newColors = config.colors.toIntArray()
+        val newBorderWidthPx = config.borderWidth.dp()
+        val newInnerCornerRadiusPx = config.innerCornerRadius.dp()
+        val newOuterCornerRadiusPx = config.outerCornerRadius.dp()
+        val newCenterCornerRadiusPx = (newInnerCornerRadiusPx + newOuterCornerRadiusPx) / 2f
+        val newIconSizePx = resolveIconSizePx(config.borderWidth)
+        val newIconSpacingPx = resolveIconSpacingPx(newIconSizePx)
 
         colors = newColors
         borderWidthDp = config.borderWidth
-        topCornerRadiusDp = config.cornerRadius
-        bottomCornerRadiusDp = config.cornerRadiusBottom
+        innerCornerRadiusDp = config.innerCornerRadius
+        outerCornerRadiusDp = config.outerCornerRadius
 
-        borderWidthPx = borderWidthDp.dpToPx
-        topCornerRadiusPx = topCornerRadiusDp.dpToPx
-        bottomCornerRadiusPx = bottomCornerRadiusDp.dpToPx
-        if (borderPaint.strokeWidth != borderWidthPx) {
-            borderPaint.strokeWidth = borderWidthPx
+        if (innerCornerRadiusPx != newInnerCornerRadiusPx ||
+            outerCornerRadiusPx != newOuterCornerRadiusPx ||
+            centerCornerRadiusPx != newCenterCornerRadiusPx
+        ) {
+            pathDirty = true
+        }
+        borderWidthPx = newBorderWidthPx
+        innerCornerRadiusPx = newInnerCornerRadiusPx
+        outerCornerRadiusPx = newOuterCornerRadiusPx
+        centerCornerRadiusPx = newCenterCornerRadiusPx
+        if (borderPaint.strokeWidth != newBorderWidthPx) {
+            borderPaint.strokeWidth = newBorderWidthPx
+            pathDirty = true
+        }
+        val iconScaleChanged = iconSizePx != newIconSizePx || iconSpacingPx != newIconSpacingPx
+        if (iconScaleChanged) {
+            iconSizePx = newIconSizePx
+            iconSpacingPx = newIconSpacingPx
+        }
+
+        // Notch params — so sánh trước khi gán, chỉ đánh pathDirty khi thực sự đổi
+        val newNotchWidthTopPx = config.notchWidthTop.dp()
+        val newNotchWidthBottomPx = config.notchWidthBottom.dp()
+        val newNotchHeightPx = config.notchHeight.dp()
+        val newNotchRadiusTopPx = config.notchRadiusTop.dp()
+        val newNotchRadiusBottomPx = config.notchRadiusBottom.dp()
+        val newHoleRadiusPx = config.holeRadius.dp()
+        val newHoleWidthPx = config.holeWidth.dp()
+        val newHoleLengthPx = config.holeLength.dp()
+        val newHoleCornerPx = config.holeCorner.dp()
+
+        if (notchEnabled != config.notchEnabled || notchType != config.notchType ||
+            notchWidthTopPx != newNotchWidthTopPx || notchWidthBottomPx != newNotchWidthBottomPx ||
+            notchHeightPx != newNotchHeightPx || notchRadiusTopPx != newNotchRadiusTopPx ||
+            notchRadiusBottomPx != newNotchRadiusBottomPx ||
+            holeShape != config.holeShape || holePosH != config.holePosH ||
+            holePosV != config.holePosV || holeRadiusPx != newHoleRadiusPx ||
+            holeWidthPx != newHoleWidthPx || holeLengthPx != newHoleLengthPx ||
+            holeCornerPx != newHoleCornerPx) {
             pathDirty = true
         }
 
-        // Notch params — đánh dấu pathDirty nếu geometry thay đổi
-        val oldNotchEnabled = notchEnabled
-        val oldNotchType = notchType
         notchEnabled = config.notchEnabled
         notchType = config.notchType
-        notchWidthTopPx = config.notchWidthTop.dpToPx
-        notchWidthBottomPx = config.notchWidthBottom.dpToPx
-        notchHeightPx = config.notchHeight.dpToPx
-        notchRadiusTopPx = config.notchRadiusTop.dpToPx
-        notchRadiusBottomPx = config.notchRadiusBottom.dpToPx
+        notchWidthTopPx = newNotchWidthTopPx
+        notchWidthBottomPx = newNotchWidthBottomPx
+        notchHeightPx = newNotchHeightPx
+        notchRadiusTopPx = newNotchRadiusTopPx
+        notchRadiusBottomPx = newNotchRadiusBottomPx
         holeShape = config.holeShape
         holePosH = config.holePosH
         holePosV = config.holePosV
-        holeRadiusPx = config.holeRadius.dpToPx
-        holeWidthPx = config.holeWidth.dpToPx
-        holeLengthPx = config.holeLength.dpToPx
-        holeCornerPx = config.holeCorner.dpToPx
-
-        if (notchEnabled != oldNotchEnabled || notchType != oldNotchType ||
-            notchWidthTopPx != config.notchWidthTop.dpToPx) {
-            pathDirty = true
-        }
-        // Simplified: always mark dirty for notch geometry changes
-        pathDirty = true
+        holeRadiusPx = newHoleRadiusPx
+        holeWidthPx = newHoleWidthPx
+        holeLengthPx = newHoleLengthPx
+        holeCornerPx = newHoleCornerPx
 
         // Update border style drawable
         val oldHasBorderStyle = hasBorderStyle
-        updateBorderStyleDrawable(config.borderStyleDrawableResId)
+        val styleChanged = updateBorderStyleDrawable(
+            resId = config.borderStyleDrawableResId,
+            forceReload = iconScaleChanged && config.borderStyleDrawableResId != 0
+        )
         if (oldHasBorderStyle != hasBorderStyle) {
             rebuildOffscreenBuffer(width, height)
+        }
+        if (styleChanged || iconScaleChanged) {
+            iconCacheDirty = true
         }
 
         animationController.updateConfig(
@@ -229,23 +272,27 @@ class EdgeLightingView @JvmOverloads constructor(
 
     private fun rebuildBorderPath() {
         val maxCornerRadius = min(borderRect.width(), borderRect.height()) / 2f
+        
+        // Stroke path dùng center radius; center = (innerRadius + outerRadius) / 2
+        val configuredRadiusPx = centerCornerRadiusPx
+        
         val topLeft = resolveCornerRadius(
-            configuredRadiusPx = topCornerRadiusPx,
+            configuredRadiusPx = configuredRadiusPx,
             systemRadiusPx = systemTopLeftRadiusPx,
             maxCornerRadius = maxCornerRadius
         )
         val topRight = resolveCornerRadius(
-            configuredRadiusPx = topCornerRadiusPx,
+            configuredRadiusPx = configuredRadiusPx,
             systemRadiusPx = systemTopRightRadiusPx,
             maxCornerRadius = maxCornerRadius
         )
         val bottomRight = resolveCornerRadius(
-            configuredRadiusPx = bottomCornerRadiusPx,
+            configuredRadiusPx = configuredRadiusPx,
             systemRadiusPx = systemBottomRightRadiusPx,
             maxCornerRadius = maxCornerRadius
         )
         val bottomLeft = resolveCornerRadius(
-            configuredRadiusPx = bottomCornerRadiusPx,
+            configuredRadiusPx = configuredRadiusPx,
             systemRadiusPx = systemBottomLeftRadiusPx,
             maxCornerRadius = maxCornerRadius
         )
@@ -259,162 +306,31 @@ class EdgeLightingView @JvmOverloads constructor(
         cornerRadii[6] = bottomLeft
         cornerRadii[7] = bottomLeft
 
-        borderPath.reset()
-
-        if (!notchEnabled || notchType == EdgeLightingConfig.NOTCH_TYPE_FULL) {
-            // FULL — standard rounded rect
-            borderPath.addRoundRect(borderRect, cornerRadii, Path.Direction.CW)
-            return
-        }
-
-        when (notchType) {
-            EdgeLightingConfig.NOTCH_TYPE_NOTCH -> buildNotchPath(topLeft, topRight, bottomRight, bottomLeft)
-            EdgeLightingConfig.NOTCH_TYPE_HOLE,
-            EdgeLightingConfig.NOTCH_TYPE_INFINITY -> buildHolePath(topLeft, topRight, bottomRight, bottomLeft)
-            else -> borderPath.addRoundRect(borderRect, cornerRadii, Path.Direction.CW)
-        }
-    }
-
-    /**
-     * NOTCH mode: rounded rect với cutout hình thang ở cạnh trên.
-     * notchWidthTopPx = bề rộng mặt trên, notchWidthBottomPx = bề rộng đáy,
-     * notchHeightPx = chiều cao lõm vào.
-     */
-    private fun buildNotchPath(
-        topLeft: Float, topRight: Float, bottomRight: Float, bottomLeft: Float
-    ) {
-        val cx = borderRect.centerX()
-        val halfTop = notchWidthTopPx / 2f
-        val halfBottom = notchWidthBottomPx / 2f
-        val top = borderRect.top
-        val notchBottom = top + notchHeightPx
-        val rTop = notchRadiusTopPx.coerceAtMost(halfTop)
-        val rBot = notchRadiusBottomPx.coerceAtMost(halfBottom)
-
-        borderPath.moveTo(borderRect.left + topLeft, top)
-        // Top edge → notch left corner
-        borderPath.lineTo(cx - halfTop - rTop, top)
-        borderPath.quadTo(cx - halfTop, top, cx - halfBottom, notchBottom - rBot)
-        borderPath.quadTo(cx - halfBottom, notchBottom, cx - halfBottom + rBot, notchBottom)
-        // Notch bottom edge
-        borderPath.lineTo(cx + halfBottom - rBot, notchBottom)
-        borderPath.quadTo(cx + halfBottom, notchBottom, cx + halfBottom, notchBottom - rBot)
-        // Notch right slope up
-        borderPath.quadTo(cx + halfTop, top, cx + halfTop + rTop, top)
-        // Continue top edge
-        borderPath.lineTo(borderRect.right - topRight, top)
-        // Top-right corner
-        borderPath.quadTo(borderRect.right, top, borderRect.right, top + topRight)
-        // Right edge
-        borderPath.lineTo(borderRect.right, borderRect.bottom - bottomRight)
-        // Bottom-right corner
-        borderPath.quadTo(borderRect.right, borderRect.bottom, borderRect.right - bottomRight, borderRect.bottom)
-        // Bottom edge
-        borderPath.lineTo(borderRect.left + bottomLeft, borderRect.bottom)
-        // Bottom-left corner
-        borderPath.quadTo(borderRect.left, borderRect.bottom, borderRect.left, borderRect.bottom - bottomLeft)
-        // Left edge
-        borderPath.lineTo(borderRect.left, top + topLeft)
-        // Top-left corner
-        borderPath.quadTo(borderRect.left, top, borderRect.left + topLeft, top)
-        borderPath.close()
-    }
-
-    /**
-     * HOLE / INFINITY mode: rounded rect with a hole punch at the top edge.
-     * holePosH controls horizontal position (0..1), holePosV controls vertical position.
-     * If holeShape == CIRCLE → circular cutout; ROUND → rounded rect cutout.
-     */
-    private fun buildHolePath(
-        topLeft: Float, topRight: Float, bottomRight: Float, bottomLeft: Float
-    ) {
-        val rectW = borderRect.width()
-        val top = borderRect.top
-        // Hole center X position
-        val holeCx = borderRect.left + rectW * holePosH
-        // Hole center Y: at the top edge for HOLE, adjustable for INFINITY
-        val holeCy = if (notchType == EdgeLightingConfig.NOTCH_TYPE_INFINITY) {
-            borderRect.top + borderRect.height() * holePosV.coerceIn(0f, 0.15f)
-        } else {
-            top
-        }
-
-        // Draw the main rounded rect as the outer border
-        borderPath.addRoundRect(borderRect, cornerRadii, Path.Direction.CW)
-
-        // Draw hole cutout (subtractive via EVEN_ODD fill rule, but for STROKE mode
-        // we build a separate path around the hole)
-        // Actually for stroke rendering, we need to modify the path to include the hole.
-        // Approach: build path manually, skipping the hole region at top.
+        val params = com.example.superlighting.engine.path.BorderShapeParams(
+            borderRect = borderRect,
+            topLeftRadius = topLeft,
+            topRightRadius = topRight,
+            bottomRightRadius = bottomRight,
+            bottomLeftRadius = bottomLeft,
+            notchEnabled = notchEnabled,
+            notchType = notchType,
+            notchWidthTopPx = notchWidthTopPx,
+            notchWidthBottomPx = notchWidthBottomPx,
+            notchHeightPx = notchHeightPx,
+            notchRadiusTopPx = notchRadiusTopPx,
+            notchRadiusBottomPx = notchRadiusBottomPx,
+            holeShape = holeShape,
+            holePosH = holePosH,
+            holePosV = holePosV,
+            holeRadiusPx = holeRadiusPx,
+            holeWidthPx = holeWidthPx,
+            holeLengthPx = holeLengthPx,
+            holeCornerPx = holeCornerPx
+        )
 
         borderPath.reset()
-
-        if (holeShape == EdgeLightingConfig.HOLE_SHAPE_CIRCLE) {
-            val r = holeRadiusPx
-            val holeLeft = holeCx - r
-            val holeRight = holeCx + r
-
-            // Build path: start from top-left, go to hole, arc around it, continue
-            borderPath.moveTo(borderRect.left + topLeft, top)
-            borderPath.lineTo(holeLeft, top)
-            // Arc around the hole (semicircle going downward)
-            borderPath.addArc(
-                holeLeft, holeCy - r, holeRight, holeCy + r,
-                180f, -180f
-            )
-            borderPath.moveTo(holeRight, top)
-            borderPath.lineTo(borderRect.right - topRight, top)
-            // Top-right corner
-            borderPath.quadTo(borderRect.right, top, borderRect.right, top + topRight)
-            // Right side
-            borderPath.lineTo(borderRect.right, borderRect.bottom - bottomRight)
-            // Bottom-right corner
-            borderPath.quadTo(borderRect.right, borderRect.bottom, borderRect.right - bottomRight, borderRect.bottom)
-            // Bottom
-            borderPath.lineTo(borderRect.left + bottomLeft, borderRect.bottom)
-            // Bottom-left corner
-            borderPath.quadTo(borderRect.left, borderRect.bottom, borderRect.left, borderRect.bottom - bottomLeft)
-            // Left side
-            borderPath.lineTo(borderRect.left, top + topLeft)
-            // Top-left corner
-            borderPath.quadTo(borderRect.left, top, borderRect.left + topLeft, top)
-        } else {
-            // ROUND shape — rounded rect hole
-            val halfW = holeWidthPx / 2f
-            val halfL = holeLengthPx / 2f
-            val cr = holeCornerPx.coerceAtMost(min(halfW, halfL))
-            val holeLeft = holeCx - halfW
-            val holeRight = holeCx + halfW
-            val holeBottom = holeCy + halfL
-
-            borderPath.moveTo(borderRect.left + topLeft, top)
-            borderPath.lineTo(holeLeft, top)
-            // Down left side of hole
-            borderPath.lineTo(holeLeft, holeBottom - cr)
-            borderPath.quadTo(holeLeft, holeBottom, holeLeft + cr, holeBottom)
-            // Bottom of hole
-            borderPath.lineTo(holeRight - cr, holeBottom)
-            borderPath.quadTo(holeRight, holeBottom, holeRight, holeBottom - cr)
-            // Up right side of hole
-            borderPath.lineTo(holeRight, top)
-            // Continue top edge
-            borderPath.lineTo(borderRect.right - topRight, top)
-            // Top-right corner
-            borderPath.quadTo(borderRect.right, top, borderRect.right, top + topRight)
-            // Right side
-            borderPath.lineTo(borderRect.right, borderRect.bottom - bottomRight)
-            // Bottom-right corner
-            borderPath.quadTo(borderRect.right, borderRect.bottom, borderRect.right - bottomRight, borderRect.bottom)
-            // Bottom
-            borderPath.lineTo(borderRect.left + bottomLeft, borderRect.bottom)
-            // Bottom-left corner
-            borderPath.quadTo(borderRect.left, borderRect.bottom, borderRect.left, borderRect.bottom - bottomLeft)
-            // Left side
-            borderPath.lineTo(borderRect.left, top + topLeft)
-            // Top-left corner
-            borderPath.quadTo(borderRect.left, top, borderRect.left + topLeft, top)
-        }
-        borderPath.close()
+        val newPath = com.example.superlighting.engine.path.BorderPathProvider.getPath(params)
+        borderPath.addPath(newPath)
     }
 
     private fun resolveCornerRadius(
@@ -422,7 +338,7 @@ class EdgeLightingView @JvmOverloads constructor(
         systemRadiusPx: Float,
         maxCornerRadius: Float
     ): Float {
-        return maxOf(configuredRadiusPx, systemRadiusPx).coerceAtMost(maxCornerRadius)
+        return configuredRadiusPx.coerceIn(0f, maxCornerRadius)
     }
 
     private fun refreshSystemCornerRadii() {
@@ -474,24 +390,43 @@ class EdgeLightingView @JvmOverloads constructor(
 
     // ======== Border Style Drawable ========
 
-    private fun updateBorderStyleDrawable(resId: Int) {
-        if (resId == borderStyleResId) return
+    private fun updateBorderStyleDrawable(
+        resId: Int,
+        forceReload: Boolean = false
+    ): Boolean {
+        if (!forceReload && resId == borderStyleResId) return false
         borderStyleResId = resId
         borderStyleBitmap = if (resId != 0) {
             loadDrawableBitmap(resId)
         } else {
             null
         }
+        return true
     }
 
     private fun loadDrawableBitmap(resId: Int): Bitmap? {
         return try {
             val drawable = AppCompatResources.getDrawable(context, resId) ?: return null
-            val sizePx = ICON_SIZE_DP.dpToPx.toInt()
+            val sizePx = iconSizePx.coerceAtLeast(1)
             drawable.toBitmap(sizePx, sizePx)
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun resolveIconSizePx(borderWidthDp: Float): Int {
+        val scaledDp = ICON_BASE_SIZE_DP * (borderWidthDp / EdgeLightingConfig.DEFAULT_BORDER_WIDTH)
+        return scaledDp
+            .coerceIn(ICON_MIN_SIZE_DP, ICON_MAX_SIZE_DP)
+            .dp()
+            .toInt()
+            .coerceAtLeast(1)
+    }
+
+    private fun resolveIconSpacingPx(iconSizePx: Int): Int {
+        return (iconSizePx * ICON_SPACING_FACTOR)
+            .toInt()
+            .coerceAtLeast(iconSizePx + 2)
     }
 
     private fun rebuildOffscreenBuffer(w: Int, h: Int) {
@@ -517,22 +452,23 @@ class EdgeLightingView @JvmOverloads constructor(
      * Vẽ icons dọc border path với gradient animation.
      * TỐI ƯU:
      * - Icon positions cache trong iconCacheBitmap, chỉ rebuild khi path đổi.
-     * - Dùng Canvas.saveLayer() (GPU-native compositing) thay vì manual offscreen bitmap.
-     *   → Tiết kiệm ~18MB RAM, loại bỏ 2 phép full-screen bitmap copy mỗi frame.
+     * - ComposeShader kết hợp icon alpha + gradient trong 1 draw call duy nhất.
+     *   KHÔNG dùng saveLayer (tốn GPU buffer), KHÔNG dùng offscreen bitmap.
+     *   → Zero buffer allocation per frame.
      */
     private fun drawGradientTintedIcons(canvas: Canvas) {
         val bitmap = borderStyleBitmap ?: return
         val iCacheBitmap = iconCacheBitmap ?: return
         val iCacheCanvas = iconCacheCanvas ?: return
 
-        // Step 1: Rebuild icon positions cache NẾU path thay đổi (không mỗi frame)
+        // Step 1: Rebuild icon cache NẾU path thay đổi
         if (iconCacheDirty) {
             iCacheBitmap.eraseColor(0)
             pathMeasure.setPath(borderPath, true)
             val pathLength = pathMeasure.length
             if (pathLength <= 0f) return
 
-            val spacingPx = ICON_SPACING_DP.dpToPx
+            val spacingPx = iconSpacingPx.toFloat()
             val halfIcon = bitmap.width / 2f
             var distance = spacingPx / 2f
 
@@ -551,20 +487,20 @@ class EdgeLightingView @JvmOverloads constructor(
                 distance += spacingPx
             }
             iconCacheDirty = false
+            // Rebuild BitmapShader khi icon cache thay đổi
+            iconBitmapShader = BitmapShader(
+                iCacheBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
+            )
         }
 
-        // Step 2: GPU-native compositing via saveLayer
-        // saveLayer tạo transparent layer trên GPU → không cần manual bitmap alloc
-        val saveCount = canvas.saveLayer(layerBounds, null)
+        // Step 2: Single draw call — ComposeShader kết hợp 2 shader trên GPU
+        val gradientShader = borderPaint.shader ?: return
+        val alphaShader = iconBitmapShader ?: return
 
-        // Vẽ cached icon shapes (alpha mask)
-        canvas.drawBitmap(iCacheBitmap, 0f, 0f, null)
-
-        // Overlay gradient (SRC_IN: chỉ tô pixel có alpha từ icons)
-        gradientOverlayPaint.shader = borderPaint.shader
-        gradientOverlayPaint.alpha = borderPaint.alpha
-        canvas.drawRect(layerBounds, gradientOverlayPaint)
-
-        canvas.restoreToCount(saveCount)
+        // DST = icon alpha shapes, SRC = gradient animation
+        // SRC_IN: giữ gradient chỉ ở nơi có icon pixel → 1 draw call, 0 offscreen buffer
+        composedPaint.shader = ComposeShader(alphaShader, gradientShader, PorterDuff.Mode.SRC_IN)
+        composedPaint.alpha = borderPaint.alpha
+        canvas.drawRect(layerBounds, composedPaint)
     }
 }

@@ -10,8 +10,8 @@ sealed interface CustomizeAction {
 
     data class ChangeAnimSpeed(val value: Float) : CustomizeAction
     data class ChangeBorderSize(val value: Float) : CustomizeAction
-    data class ChangeRadiusBottom(val value: Float) : CustomizeAction
-    data class ChangeRadiusTop(val value: Float) : CustomizeAction
+    data class ChangeOuterRadius(val value: Float) : CustomizeAction
+    data class ChangeInnerRadius(val value: Float) : CustomizeAction
 
     data class SelectAnimDirection(val direction: AnimDirection) : CustomizeAction
 

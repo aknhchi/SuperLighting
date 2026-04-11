@@ -3,7 +3,9 @@
     android:id="@+id/itemRoot"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:padding="@dimen/_3sdp">
+    android:layout_marginHorizontal="@dimen/_3sdp"
+    android:layout_marginVertical="@dimen/_3sdp"
+    android:padding="@dimen/_4sdp">
 
     <ImageView
         android:id="@+id/ivStyleIcon"
