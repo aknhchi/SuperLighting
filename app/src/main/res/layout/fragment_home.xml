@@ -224,54 +224,226 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 
-    <View
-        android:id="@+id/vHomeMiddlePlaceholder"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/homeContentScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/layoutBottomActions"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutToggleRowBottom" />
+        app:layout_constraintTop_toBottomOf="@id/layoutBottomActions">
+
+        <LinearLayout
+            android:id="@+id/layoutHomePreviewSections"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/_4sdp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSectionThemeEdge"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/sf_pro_display"
+                    android:text="@string/home_section_theme_edge"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_14ssp" />
+
+                <ImageView
+                    android:id="@+id/ivThemeEdgeMore"
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:contentDescription="@string/home_more"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_home_arrow_right"
+                    app:tint="@color/neutral_200" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_132sdp"
+                android:layout_marginTop="@dimen/_8sdp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvThemeEdge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    android:paddingEnd="@dimen/_4sdp" />
+
+                <include
+                    android:id="@+id/rvThemeSkeleton"
+                    layout="@layout/section_home_skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSectionEdgeWallpaper"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/sf_pro_display"
+                    android:text="@string/home_section_edge_wallpaper"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_14ssp" />
+
+                <ImageView
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:contentDescription="@string/home_more"
+                    android:src="@drawable/ic_home_arrow_right"
+                    app:tint="@color/neutral_200" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_132sdp"
+                android:layout_marginTop="@dimen/_8sdp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvEdgeWallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    android:paddingEnd="@dimen/_4sdp" />
+
+                <include
+                    android:id="@+id/rvEdgeWallpaperSkeleton"
+                    layout="@layout/section_home_skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSectionLiveWallpaper"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/sf_pro_display"
+                    android:text="@string/home_section_live_wallpaper"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_14ssp" />
+
+                <ImageView
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:contentDescription="@string/home_more"
+                    android:src="@drawable/ic_home_arrow_right"
+                    app:tint="@color/neutral_200" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_132sdp"
+                android:layout_marginTop="@dimen/_8sdp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvLiveWallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    android:paddingEnd="@dimen/_4sdp" />
+
+                <include
+                    android:id="@+id/rvLiveWallpaperSkeleton"
+                    layout="@layout/section_home_skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
         android:id="@+id/layoutBottomActions"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/_4sdp"
+        android:layout_marginTop="@dimen/_10sdp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutToggleRowBottom">
 
-        <com.google.android.material.button.MaterialButton
+        <LinearLayout
             android:id="@+id/btnCustomize"
             android:layout_width="0dp"
             android:layout_height="@dimen/_38sdp"
             android:layout_weight="1"
             android:background="@drawable/bg_home_customize_cta"
-            android:fontFamily="@font/sf_pro_display"
-            android:text="@string/home_customize_edge_lighting"
-            android:textAllCaps="false"
-            android:textColor="@color/neutral_900"
-            android:textSize="@dimen/_11ssp"
-            app:icon="@drawable/ic_home_customize"
-            app:iconGravity="textStart"
-            app:iconPadding="@dimen/_6sdp"
-            app:iconTint="@color/neutral_900" />
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_10sdp">
 
-        <com.google.android.material.button.MaterialButton
+            <ImageView
+                android:layout_width="@dimen/_12sdp"
+                android:layout_height="@dimen/_12sdp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_home_customize"
+                app:tint="@color/neutral_900" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:fontFamily="@font/sf_pro_display"
+                android:text="@string/home_customize_edge_lighting"
+                android:textColor="@color/neutral_900"
+                android:textSize="@dimen/_11ssp" />
+        </LinearLayout>
+
+        <FrameLayout
             android:id="@+id/btnModeOptions"
             android:layout_width="@dimen/_36sdp"
             android:layout_height="@dimen/_36sdp"
             android:layout_marginStart="@dimen/_8sdp"
             android:background="@drawable/bg_home_option_button"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            app:icon="@drawable/ic_home_tune"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconTint="@color/highlight_green_start" />
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <ImageView
+                android:layout_width="@dimen/_18sdp"
+                android:layout_height="@dimen/_18sdp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_home_tune"
+                app:tint="@color/highlight_green_start" />
+        </FrameLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

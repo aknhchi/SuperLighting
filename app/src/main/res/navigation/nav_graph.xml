@@ -16,6 +16,14 @@
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
             app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+
+        <action
+            android:id="@+id/action_home_to_theme_edge_library"
+            app:destination="@id/themeEdgeLibraryFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
 
     <fragment
@@ -62,5 +70,10 @@
         android:id="@+id/galleryPickerFragment"
         android:name="com.example.superlighting.ui.gallerypicker.GalleryPickerFragment"
         android:label="@string/gallery" />
+
+    <fragment
+        android:id="@+id/themeEdgeLibraryFragment"
+        android:name="com.example.superlighting.ui.themeedgelibrary.ThemeEdgeLibraryFragment"
+        android:label="@string/theme_edge_library_title" />
 
 </navigation>

@@ -30,10 +30,6 @@ class EdgeConfigRepositoryImpl @Inject constructor(
     private val apiRetrofit: ApiRetrofit
 ) : EdgeConfigRepository {
 
-    companion object {
-        private const val REMOTE_TYPE_IMAGE = 1
-    }
-
     override fun getEdgeConfig(): Flow<EdgeLightingConfig> = preferencesManager.edgeConfig
 
     override fun getColorPresets(): List<EdgePreset> = EdgePresetData.getAllPresets()
@@ -56,11 +52,23 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getRandomBackgrounds(limit: Int, types: Set<Int>): List<BackgroundItem> {
+        return withContext(Dispatchers.IO) {
+            if (limit <= 0) return@withContext emptyList()
+
+            val entities = if (types.isEmpty()) {
+                backgroundDao.getRandom(limit)
+            } else {
+                backgroundDao.getRandomByTypes(types.toList(), limit)
+            }
+            entities.map { it.toDomain() }
+        }
+    }
+
     override suspend fun syncBackgrounds() {
         withContext(Dispatchers.IO) {
             runCatching {
                 val remoteItems = apiRetrofit.getBackgrounds()
-                    .filter { it.type == REMOTE_TYPE_IMAGE }
                     .map { it.toEntity() }
                 backgroundDao.upsertAll(remoteItems)
             }.onFailure { throwable ->

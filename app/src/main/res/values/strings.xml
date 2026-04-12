@@ -28,6 +28,11 @@
     <string name="home_label_caller_id">Caller ID</string>
     <string name="home_label_notify">Notify</string>
     <string name="home_customize_edge_lighting">Customize Edge Lighting</string>
+    <string name="home_section_theme_edge">Theme Edge</string>
+    <string name="home_section_edge_wallpaper">Edge light wallpaper</string>
+    <string name="home_section_live_wallpaper">Live wallpaper</string>
+    <string name="home_live_label">Live</string>
+    <string name="home_more">More</string>
     <string name="back">Back</string>
     <string name="border_color">Border Color</string>
     <string name="one_color">1 Color</string>
@@ -71,9 +76,11 @@
     <string name="wallpaper_apply_failed">Could not set wallpaper. Please try again.</string>
     <string name="overlay_permission_required">Please allow &quot;Display over other apps&quot; first.</string>
     <string name="permission_read_phone_required">Phone permission is required for Caller ID mode.</string>
+    <string name="post_notification_permission_required">Notification permission is required to run this feature.</string>
     <string name="notification_permission_required">Please allow Notification Listener permission first.</string>
     <string name="usage_access_required">Please allow Usage Access permission first.</string>
     <string name="background_library_title">Background</string>
+    <string name="theme_edge_library_title">Theme Edge</string>
     <string name="loading">Loading</string>
     <string name="please_wait_a_moment">Please wait a moment</string>
     <string name="empty_gallery">Empty Gallery</string>

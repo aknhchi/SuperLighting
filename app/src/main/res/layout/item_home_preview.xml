@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/_84sdp"
+    android:layout_height="@dimen/_132sdp"
+    android:layout_marginEnd="@dimen/_10sdp">
+
+    <FrameLayout
+        android:id="@+id/layoutInner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/_4sdp"
+        android:background="@drawable/bg_home_preview_inner"
+        android:clipToOutline="true">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ivWallpaper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/vDimOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#22000000"
+            android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ivBorderStyle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:adjustViewBounds="false"
+            android:alpha="0.95"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvLiveBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:layout_marginEnd="@dimen/_6sdp"
+            android:background="@drawable/bg_home_preview_live_badge"
+            android:fontFamily="@font/sf_pro_display"
+            android:paddingHorizontal="@dimen/_6sdp"
+            android:paddingVertical="@dimen/_2sdp"
+            android:text="@string/home_live_label"
+            android:textAllCaps="true"
+            android:textColor="@color/highlight_green_start"
+            android:textSize="@dimen/_7ssp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <com.example.superlighting.ui.home.view.StaticEdgePreviewView
+        android:id="@+id/vOuterGradient"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/shimmerLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:shimmer_auto_start="false"
+        app:shimmer_base_alpha="0.62"
+        app:shimmer_duration="900">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/background_placeholder" />
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
+</FrameLayout>
