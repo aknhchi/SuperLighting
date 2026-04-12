@@ -55,7 +55,6 @@ class NotificationActivity : AppCompatActivity() {
         binding = ActivityNotificationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.edgeLightingView.startAnimation()
         binding.root.setOnClickListener { finish() }
         binding.currentNotificationCard.root.setOnClickListener { finish() }
 
@@ -72,7 +71,6 @@ class NotificationActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         dismissJob?.cancel()
-        binding.edgeLightingView.stopAnimation()
         super.onDestroy()
     }
 
@@ -124,7 +122,6 @@ class NotificationActivity : AppCompatActivity() {
                     finish()
                     return@collect
                 }
-                binding.edgeLightingView.updateConfig(config)
             }
         }
     }

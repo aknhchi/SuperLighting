@@ -48,7 +48,7 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
         }
 
         binding.btnPreview.setOnClickListener {
-            // TODO: Open preview overlay
+            safeNav(R.id.action_customize_to_preview_edge)
         }
     }
 

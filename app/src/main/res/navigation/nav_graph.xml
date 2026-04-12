@@ -24,6 +24,14 @@
         android:label="@string/customize">
 
         <action
+            android:id="@+id/action_customize_to_preview_edge"
+            app:destination="@id/previewEdgeFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+
+        <action
             android:id="@+id/action_customize_to_background_library"
             app:destination="@id/backgroundLibraryFragment"
             app:enterAnim="@anim/nav_default_enter_anim"
@@ -39,6 +47,11 @@
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
             app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
+
+    <fragment
+        android:id="@+id/previewEdgeFragment"
+        android:name="com.example.superlighting.ui.preview.PreviewEdgeFragment"
+        android:label="@string/preview" />
 
     <fragment
         android:id="@+id/backgroundLibraryFragment"

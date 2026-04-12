@@ -56,6 +56,7 @@ class EdgeLightingService : LifecycleService() {
     private var isScreenLocked = false
     private var isScreenInteractive = true
     private var isHomeScreenForeground = false
+    private var isAppForeground = false
     private var isOverlayShowingOnLockScreen = false
 
     private val notificationHandler = Handler(Looper.getMainLooper())
@@ -82,10 +83,18 @@ class EdgeLightingService : LifecycleService() {
         const val ACTION_SHOW_TEMPORARY = "ACTION_SHOW_TEMPORARY_CALL"
         const val ACTION_HIDE_TEMPORARY = "ACTION_HIDE_TEMPORARY_CALL"
         const val ACTION_SHOW_NOTIFICATION = "ACTION_SHOW_NOTIFICATION"
+        const val ACTION_APP_FOREGROUND = "ACTION_APP_FOREGROUND"
+        const val ACTION_APP_BACKGROUND = "ACTION_APP_BACKGROUND"
+
+        @Volatile
+        private var running = false
+
+        fun isRunning(): Boolean = running
     }
 
     override fun onCreate() {
         super.onCreate()
+        running = true
         Timber.d("EdgeLightingService onCreate")
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -130,12 +139,23 @@ class EdgeLightingService : LifecycleService() {
             }
 
             ACTION_SHOW_NOTIFICATION -> handleNotificationTrigger()
+
+            ACTION_APP_FOREGROUND -> {
+                isAppForeground = true
+                updateViewVisibility()
+            }
+
+            ACTION_APP_BACKGROUND -> {
+                isAppForeground = false
+                updateViewVisibility()
+            }
         }
 
         return START_STICKY
     }
 
     override fun onDestroy() {
+        running = false
         Timber.d("EdgeLightingService onDestroy")
         notificationHandler.removeCallbacks(notificationHideRunnable)
         homeScreenPollingJob?.cancel()
@@ -148,16 +168,14 @@ class EdgeLightingService : LifecycleService() {
     private fun handleNotificationTrigger() {
         if (currentConfig?.isNotificationEnabled == false) return
 
-        if (shouldLaunchNotificationActivity()) {
-            isTempShowByNotification = false
-            NotificationActivity.start(this)
-            return
-        }
-
         isTempShowByNotification = true
         updateViewVisibility()
         notificationHandler.removeCallbacks(notificationHideRunnable)
         notificationHandler.postDelayed(notificationHideRunnable, NOTIFICATION_DISPLAY_DURATION_MS)
+
+        if (shouldLaunchNotificationActivity()) {
+            NotificationActivity.start(this)
+        }
     }
 
     private fun shouldLaunchNotificationActivity(): Boolean {
@@ -198,6 +216,11 @@ class EdgeLightingService : LifecycleService() {
             (config.isCallerIdEnabled && isTempShowByCaller) ||
             (config.isNotificationEnabled && isTempShowByNotification)
 
+        if (isAppForeground) {
+            removeOverlayView()
+            return
+        }
+
         if (shouldShow) {
             val overlayView = edgeLightingView
             if (overlayView == null || !overlayView.isAttachedToWindow) {
@@ -223,7 +246,9 @@ class EdgeLightingService : LifecycleService() {
     private fun shouldShowOnLockScreen(config: EdgeLightingConfig): Boolean {
         val isIncomingCallOnLockedScreen =
             config.isCallerIdEnabled && isTempShowByCaller && isScreenLocked
-        return isIncomingCallOnLockedScreen
+        val isNotificationOnLockedScreen =
+            config.isNotificationEnabled && isTempShowByNotification && isScreenLocked
+        return isIncomingCallOnLockedScreen || isNotificationOnLockedScreen
     }
 
     private fun addOverlayView(showOnLockScreen: Boolean) {
@@ -245,6 +270,8 @@ class EdgeLightingService : LifecycleService() {
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                     View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                     View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
             ViewCompat.requestApplyInsets(overlayView)

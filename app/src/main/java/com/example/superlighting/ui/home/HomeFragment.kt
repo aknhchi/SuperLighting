@@ -151,7 +151,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     private fun syncServiceState(shouldRun: Boolean) {
         if (shouldRun) {
-            ServiceController.startEdgeLighting(requireContext())
+            ServiceController.startEdgeLighting(requireContext(), inAppForeground = true)
         } else {
             ServiceController.stopEdgeLighting(requireContext())
         }

@@ -45,8 +45,12 @@ object ServiceController {
      * Khởi chạy EdgeLightingService — Foreground Service.
      * API 26+: dùng startForegroundService() theo yêu cầu hệ thống.
      */
-    fun startEdgeLighting(context: Context) {
-        val intent = Intent(context, EdgeLightingService::class.java)
+    fun startEdgeLighting(context: Context, inAppForeground: Boolean = false) {
+        val intent = Intent(context, EdgeLightingService::class.java).apply {
+            if (inAppForeground) {
+                action = EdgeLightingService.ACTION_APP_FOREGROUND
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.startForegroundService(intent)
         } else {
@@ -60,5 +64,23 @@ object ServiceController {
     fun stopEdgeLighting(context: Context) {
         val intent = Intent(context, EdgeLightingService::class.java)
         context.stopService(intent)
+    }
+
+    fun notifyInAppVisibility(context: Context, inAppForeground: Boolean) {
+        if (!EdgeLightingService.isRunning()) return
+
+        val intent = Intent(context, EdgeLightingService::class.java).apply {
+            action = if (inAppForeground) {
+                EdgeLightingService.ACTION_APP_FOREGROUND
+            } else {
+                EdgeLightingService.ACTION_APP_BACKGROUND
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(intent)
+        } else {
+            context.startService(intent)
+        }
     }
 }
