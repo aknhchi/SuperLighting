@@ -20,6 +20,7 @@ interface EdgeConfigRepository {
 
     suspend fun saveColorPreset(index: Int)
     suspend fun saveBorderWidth(width: Float)
+    suspend fun saveEdgeInset(inset: Float)
     suspend fun saveAnimationDuration(duration: Long)
     suspend fun saveInnerCornerRadius(radius: Float)
     suspend fun saveOuterCornerRadius(radius: Float)

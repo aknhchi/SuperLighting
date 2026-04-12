@@ -36,10 +36,12 @@ class EdgeLightingView @JvmOverloads constructor(
 
     private var colors: IntArray = EdgeLightingConfig.DEFAULT_COLORS.toIntArray()
     private var borderWidthDp: Float = EdgeLightingConfig.DEFAULT_BORDER_WIDTH
+    private var edgeInsetDp: Float = EdgeLightingConfig.DEFAULT_EDGE_INSET
     private var innerCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS
     private var outerCornerRadiusDp: Float = EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS
 
     private var borderWidthPx: Float = borderWidthDp.dp()
+    private var edgeInsetPx: Float = edgeInsetDp.dp()
     private var innerCornerRadiusPx: Float = innerCornerRadiusDp.dp()
     private var outerCornerRadiusPx: Float = outerCornerRadiusDp.dp()
     private var centerCornerRadiusPx: Float = (innerCornerRadiusPx + outerCornerRadiusPx) / 2f
@@ -158,6 +160,7 @@ class EdgeLightingView @JvmOverloads constructor(
     fun updateConfig(config: EdgeLightingConfig) {
         val newColors = config.colors.toIntArray()
         val newBorderWidthPx = config.borderWidth.dp()
+        val newEdgeInsetPx = config.edgeInset.dp()
         val newInnerCornerRadiusPx = config.innerCornerRadius.dp()
         val newOuterCornerRadiusPx = config.outerCornerRadius.dp()
         val newCenterCornerRadiusPx = (newInnerCornerRadiusPx + newOuterCornerRadiusPx) / 2f
@@ -166,16 +169,19 @@ class EdgeLightingView @JvmOverloads constructor(
 
         colors = newColors
         borderWidthDp = config.borderWidth
+        edgeInsetDp = config.edgeInset
         innerCornerRadiusDp = config.innerCornerRadius
         outerCornerRadiusDp = config.outerCornerRadius
 
-        if (innerCornerRadiusPx != newInnerCornerRadiusPx ||
+        if (edgeInsetPx != newEdgeInsetPx ||
+            innerCornerRadiusPx != newInnerCornerRadiusPx ||
             outerCornerRadiusPx != newOuterCornerRadiusPx ||
             centerCornerRadiusPx != newCenterCornerRadiusPx
         ) {
             pathDirty = true
         }
         borderWidthPx = newBorderWidthPx
+        edgeInsetPx = newEdgeInsetPx
         innerCornerRadiusPx = newInnerCornerRadiusPx
         outerCornerRadiusPx = newOuterCornerRadiusPx
         centerCornerRadiusPx = newCenterCornerRadiusPx
@@ -266,7 +272,14 @@ class EdgeLightingView @JvmOverloads constructor(
 
     private fun recalculateLayout(w: Int, h: Int) {
         val halfStroke = borderWidthPx / 2f
-        borderRect.set(halfStroke, halfStroke, w - halfStroke, h - halfStroke)
+        val maxInset = ((min(w.toFloat(), h.toFloat()) - borderWidthPx) / 2f - 1f).coerceAtLeast(0f)
+        val appliedInset = edgeInsetPx.coerceIn(0f, maxInset)
+        borderRect.set(
+            halfStroke + appliedInset,
+            halfStroke + appliedInset,
+            w - halfStroke - appliedInset,
+            h - halfStroke - appliedInset
+        )
         rebuildBorderPath()
     }
 

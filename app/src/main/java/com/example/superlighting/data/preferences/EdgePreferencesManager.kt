@@ -35,6 +35,7 @@ class EdgePreferencesManager @Inject constructor(
     companion object {
         private val KEY_COLOR_PRESET = intPreferencesKey("color_preset_index")
         private val KEY_BORDER_WIDTH = floatPreferencesKey("border_width")
+        private val KEY_EDGE_INSET = floatPreferencesKey("edge_inset")
         private val KEY_ANIMATION_DURATION = longPreferencesKey("animation_duration")
         // Keep existing key names for backward compatibility with saved user data.
         private val KEY_INNER_CORNER_RADIUS = floatPreferencesKey("corner_radius")
@@ -82,6 +83,7 @@ class EdgePreferencesManager @Inject constructor(
             colorPresetIndex = presetIndex,
             colors = colors,
             borderWidth = prefs[KEY_BORDER_WIDTH] ?: EdgeLightingConfig.DEFAULT_BORDER_WIDTH,
+            edgeInset = prefs[KEY_EDGE_INSET] ?: EdgeLightingConfig.DEFAULT_EDGE_INSET,
             animationDuration = prefs[KEY_ANIMATION_DURATION] ?: EdgeLightingConfig.DEFAULT_ANIMATION_DURATION,
             innerCornerRadius = prefs[KEY_INNER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS,
             outerCornerRadius = prefs[KEY_OUTER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS,
@@ -133,6 +135,15 @@ class EdgePreferencesManager @Inject constructor(
             prefs[KEY_ANIMATION_DURATION] = duration.coerceIn(
                 EdgeLightingConfig.MIN_ANIMATION_DURATION,
                 EdgeLightingConfig.MAX_ANIMATION_DURATION
+            )
+        }
+    }
+
+    suspend fun saveEdgeInset(inset: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_EDGE_INSET] = inset.coerceIn(
+                EdgeLightingConfig.MIN_EDGE_INSET,
+                EdgeLightingConfig.MAX_EDGE_INSET
             )
         }
     }

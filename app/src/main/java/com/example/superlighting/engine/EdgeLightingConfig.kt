@@ -10,6 +10,7 @@ data class EdgeLightingConfig(
     val colorPresetIndex: Int = 0,
     val colors: List<Int> = DEFAULT_COLORS,
     val borderWidth: Float = DEFAULT_BORDER_WIDTH,
+    val edgeInset: Float = DEFAULT_EDGE_INSET,
     val animationDuration: Long = DEFAULT_ANIMATION_DURATION,
     val innerCornerRadius: Float = DEFAULT_INNER_CORNER_RADIUS,
     val outerCornerRadius: Float = DEFAULT_OUTER_CORNER_RADIUS,
@@ -48,12 +49,15 @@ data class EdgeLightingConfig(
 
     companion object {
         const val DEFAULT_BORDER_WIDTH = 8f   // dp
+        const val DEFAULT_EDGE_INSET = 0f     // dp
         const val DEFAULT_ANIMATION_DURATION = 3000L
         const val DEFAULT_INNER_CORNER_RADIUS = 40f  // dp
         const val DEFAULT_OUTER_CORNER_RADIUS = 48f  // dp
 
         const val MIN_BORDER_WIDTH = 2f
         const val MAX_BORDER_WIDTH = 30f
+        const val MIN_EDGE_INSET = 0f
+        const val MAX_EDGE_INSET = 60f
         const val MIN_ANIMATION_DURATION = 500L
         const val MAX_ANIMATION_DURATION = 10000L
         const val MIN_CORNER_RADIUS = 0f

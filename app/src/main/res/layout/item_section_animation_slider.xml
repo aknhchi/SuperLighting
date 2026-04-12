@@ -108,6 +108,45 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="@font/sf_pro_display"
+            android:text="@string/edge_inset"
+            android:textColor="@color/neutral_200"
+            android:textSize="@dimen/_9ssp" />
+
+        <TextView
+            android:id="@+id/tvEdgeInsetValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_animation_metric_chip"
+            android:fontFamily="@font/sf_pro_display"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:paddingVertical="@dimen/_3sdp"
+            android:textColor="@color/neutral_200"
+            android:textSize="@dimen/_8ssp" />
+    </LinearLayout>
+
+    <SeekBar
+        android:id="@+id/seekEdgeInset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_2sdp"
+        android:max="100"
+        android:maxHeight="@dimen/_3sdp"
+        android:minHeight="2dp"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/inner_radius"
             android:textColor="@color/neutral_200"
             android:textSize="@dimen/_9ssp" />

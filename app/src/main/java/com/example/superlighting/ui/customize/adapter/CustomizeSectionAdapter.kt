@@ -88,6 +88,7 @@ class CustomizeSectionAdapter(
 
         // Section 1: AnimSlider — borderWidth, inner/outer radius, animDuration
         if (oldConfig.borderWidth != newConfig.borderWidth ||
+            oldConfig.edgeInset != newConfig.edgeInset ||
             oldConfig.innerCornerRadius != newConfig.innerCornerRadius ||
             oldConfig.outerCornerRadius != newConfig.outerCornerRadius ||
             oldConfig.animationDuration != newConfig.animationDuration) {
@@ -214,10 +215,12 @@ class CustomizeSectionAdapter(
     class AnimSliderVH(view: View) : RecyclerView.ViewHolder(view) {
         private val seekSpeed: SeekBar = view.findViewById(R.id.seekAnimSpeed)
         private val seekBorder: SeekBar = view.findViewById(R.id.seekBorderSize)
+        private val seekEdgeInset: SeekBar = view.findViewById(R.id.seekEdgeInset)
         private val seekInnerRadius: SeekBar = view.findViewById(R.id.seekInnerRadius)
         private val seekOuterRadius: SeekBar = view.findViewById(R.id.seekOuterRadius)
         private val tvSpeedValue: TextView = view.findViewById(R.id.tvAnimSpeedValue)
         private val tvBorderValue: TextView = view.findViewById(R.id.tvBorderSizeValue)
+        private val tvEdgeInsetValue: TextView = view.findViewById(R.id.tvEdgeInsetValue)
         private val tvInnerRadiusValue: TextView = view.findViewById(R.id.tvInnerRadiusValue)
         private val tvOuterRadiusValue: TextView = view.findViewById(R.id.tvOuterRadiusValue)
 
@@ -243,6 +246,15 @@ class CustomizeSectionAdapter(
                 tvBorderValue.text = formatDp(value)
                 onAction(CustomizeAction.ChangeBorderSize(value))
             }
+            seekEdgeInset.setOnSeekListener { progress ->
+                val value = mapFromProgress(
+                    progress,
+                    EdgeLightingConfig.MIN_EDGE_INSET,
+                    EdgeLightingConfig.MAX_EDGE_INSET
+                )
+                tvEdgeInsetValue.text = formatDp(value)
+                onAction(CustomizeAction.ChangeEdgeInset(value))
+            }
             seekInnerRadius.setOnSeekListener { progress ->
                 val value = mapFromProgress(
                     progress,
@@ -266,6 +278,7 @@ class CustomizeSectionAdapter(
         fun bindVisualState(config: EdgeLightingConfig) {
             tvSpeedValue.text = formatDuration(config.animationDuration)
             tvBorderValue.text = formatDp(config.borderWidth)
+            tvEdgeInsetValue.text = formatDp(config.edgeInset)
             tvInnerRadiusValue.text = formatDp(config.innerCornerRadius)
             tvOuterRadiusValue.text = formatDp(config.outerCornerRadius)
 
@@ -278,6 +291,11 @@ class CustomizeSectionAdapter(
                 config.borderWidth,
                 EdgeLightingConfig.MIN_BORDER_WIDTH,
                 EdgeLightingConfig.MAX_BORDER_WIDTH
+            )
+            val edgeInsetProg = mapToProgress(
+                config.edgeInset,
+                EdgeLightingConfig.MIN_EDGE_INSET,
+                EdgeLightingConfig.MAX_EDGE_INSET
             )
             val innerRadiusProg = mapToProgress(
                 config.innerCornerRadius,
@@ -292,6 +310,7 @@ class CustomizeSectionAdapter(
 
             if (seekSpeed.progress != speedProg) seekSpeed.progress = speedProg
             if (seekBorder.progress != borderProg) seekBorder.progress = borderProg
+            if (seekEdgeInset.progress != edgeInsetProg) seekEdgeInset.progress = edgeInsetProg
             if (seekInnerRadius.progress != innerRadiusProg) seekInnerRadius.progress = innerRadiusProg
             if (seekOuterRadius.progress != outerRadiusProg) seekOuterRadius.progress = outerRadiusProg
         }

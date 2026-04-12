@@ -139,6 +139,14 @@ class CustomizeViewModel @Inject constructor(
                 updateLocalConfig { it.copy(borderWidth = newBorderWidth) }
                 debounceSave { repository.saveBorderWidth(newBorderWidth) }
             }
+            is CustomizeAction.ChangeEdgeInset -> {
+                val newInset = action.value.coerceIn(
+                    EdgeLightingConfig.MIN_EDGE_INSET,
+                    EdgeLightingConfig.MAX_EDGE_INSET
+                )
+                updateLocalConfig { it.copy(edgeInset = newInset) }
+                debounceSave { repository.saveEdgeInset(newInset) }
+            }
             is CustomizeAction.ChangeOuterRadius -> {
                 val newOuterRadius = action.value.coerceIn(
                     EdgeLightingConfig.MIN_CORNER_RADIUS,

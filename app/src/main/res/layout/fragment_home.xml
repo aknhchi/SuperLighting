@@ -11,174 +11,18 @@
         android:layout_height="wrap_content"
         android:padding="@dimen/_16sdp">
 
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/app_name"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_20ssp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <FrameLayout
-            android:id="@+id/previewContainer"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/_220sdp"
-            android:layout_marginTop="@dimen/_16sdp"
-            android:background="#1A1A2E"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvTitle">
-
-            <com.example.superlighting.engine.EdgeLightingView
-                android:id="@+id/edgeLightingPreview"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="@string/preview"
-                android:textColor="#55FFFFFF"
-                android:textSize="@dimen/_14ssp" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/tvColorLabel"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:text="@string/color_presets"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_14ssp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/previewContainer" />
-
-        <LinearLayout
-            android:id="@+id/colorPresetsContainer"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_10sdp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvColorLabel">
-
-            <View
-                android:id="@+id/presetNeon"
-                android:layout_width="@dimen/_48sdp"
-                android:layout_height="@dimen/_48sdp"
-                android:layout_marginHorizontal="@dimen/_8sdp"
-                android:contentDescription="@string/preset_neon" />
-
-            <View
-                android:id="@+id/presetFire"
-                android:layout_width="@dimen/_48sdp"
-                android:layout_height="@dimen/_48sdp"
-                android:layout_marginHorizontal="@dimen/_8sdp"
-                android:contentDescription="@string/preset_fire" />
-
-            <View
-                android:id="@+id/presetOcean"
-                android:layout_width="@dimen/_48sdp"
-                android:layout_height="@dimen/_48sdp"
-                android:layout_marginHorizontal="@dimen/_8sdp"
-                android:contentDescription="@string/preset_ocean" />
-
-            <View
-                android:id="@+id/presetRainbow"
-                android:layout_width="@dimen/_48sdp"
-                android:layout_height="@dimen/_48sdp"
-                android:layout_marginHorizontal="@dimen/_8sdp"
-                android:contentDescription="@string/preset_rainbow" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvWidthLabel"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:text="@string/border_width"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_13ssp"
-            app:layout_constraintEnd_toStartOf="@id/tvWidthValue"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/colorPresetsContainer" />
-
-        <TextView
-            android:id="@+id/tvWidthValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="8 dp"
-            android:textColor="#AAAAAA"
-            android:textSize="@dimen/_12ssp"
-            app:layout_constraintBaseline_toBaselineOf="@id/tvWidthLabel"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <SeekBar
-            android:id="@+id/seekBarWidth"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_6sdp"
-            android:progressTint="#FF0080"
-            android:thumbTint="#FF0080"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvWidthLabel" />
-
-        <TextView
-            android:id="@+id/tvSpeedLabel"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_16sdp"
-            android:text="@string/animation_speed"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_13ssp"
-            app:layout_constraintEnd_toStartOf="@id/tvSpeedValue"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/seekBarWidth" />
-
-        <TextView
-            android:id="@+id/tvSpeedValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="3.0s"
-            android:textColor="#AAAAAA"
-            android:textSize="@dimen/_12ssp"
-            app:layout_constraintBaseline_toBaselineOf="@id/tvSpeedLabel"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <SeekBar
-            android:id="@+id/seekBarSpeed"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_6sdp"
-            android:progressTint="#8000FF"
-            android:thumbTint="#8000FF"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvSpeedLabel" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCustomize"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_16sdp"
+            android:backgroundTint="@color/highlight_green_start"
             android:text="@string/customize"
             android:textColor="@color/neutral_900"
-            android:backgroundTint="@color/highlight_green_start"
             app:cornerRadius="12dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/seekBarSpeed" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <LinearLayout
             android:id="@+id/settingsContainer"
@@ -198,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_12sdp"
-                android:text="Chế độ hiển thị"
+                android:text="Display Modes"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
@@ -208,7 +52,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:text="Hiển thị trên mọi ứng dụng (All Apps)"
+                android:text="Show on all apps (All Apps)"
                 android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -216,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:text="Chỉ hiển thị khi có Cuộc gọi đến"
+                android:text="Show only on incoming call"
                 android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -224,14 +68,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8sdp"
-                android:text="Hiển thị khi nhận Thông báo mới"
+                android:text="Show on new notification"
                 android:textColor="@color/white" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchHomeScreen"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Chỉ hiển thị ở Màn hình Home hệ thống"
+                android:text="Show only on system Home screen"
                 android:textColor="@color/white" />
 
         </LinearLayout>

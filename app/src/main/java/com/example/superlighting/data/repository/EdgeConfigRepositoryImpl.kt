@@ -77,6 +77,10 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         preferencesManager.saveBorderWidth(width)
     }
 
+    override suspend fun saveEdgeInset(inset: Float) {
+        preferencesManager.saveEdgeInset(inset)
+    }
+
     override suspend fun saveAnimationDuration(duration: Long) {
         preferencesManager.saveAnimationDuration(duration)
     }
