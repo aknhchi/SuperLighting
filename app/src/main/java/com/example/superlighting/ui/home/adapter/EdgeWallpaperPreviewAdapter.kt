@@ -9,5 +9,6 @@ class EdgeWallpaperPreviewAdapter(
     showEdgeLighting = true,
     showBorderStyle = true,
     showLiveBadge = false,
-    showDimOverlay = true
+    showDimOverlay = true,
+    waitImageLoadedToShowEdge = true
 )

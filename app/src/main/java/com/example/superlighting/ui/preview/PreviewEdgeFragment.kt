@@ -2,16 +2,12 @@ package com.example.superlighting.ui.preview
 
 import android.Manifest
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.provider.Settings
 import android.text.TextUtils
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.PopupWindow
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -20,12 +16,10 @@ import androidx.navigation.fragment.findNavController
 import coil3.load
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
-import com.example.superlighting.databinding.DialogPreviewOptionsBinding
 import com.example.superlighting.databinding.FragmentPreviewEdgeBinding
 import com.example.superlighting.domain.repository.WallpaperTarget
 import com.example.superlighting.service.ServiceController
 import com.example.superlighting.util.HomeScreenDetector
-import com.example.superlighting.util.dpToPx
 import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,7 +32,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     private val viewModel: PreviewEdgeViewModel by viewModels()
     private var lastBackgroundSource: String = ""
     private var pendingSelectionAfterPhonePermission: PreviewModeSelection? = null
-    private var applyOptionsPopup: PopupWindow? = null
     private var popupSelection: PreviewModeSelection? = null
 
     private val phoneStatePermissionLauncher = registerForActivityResult(
@@ -59,6 +52,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     }
 
     override fun initView() {
+        hideApplyOptionsPanel()
+
         binding.btnBack.setOnSingleClickListener {
             findNavController().popBackStack()
         }
@@ -68,12 +63,12 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         }
 
         binding.btnApply.setOnSingleClickListener {
-            if (applyOptionsPopup?.isShowing == true) {
+            if (isApplyOptionsPanelVisible()) {
                 val selection = popupSelection ?: viewModel.uiState.value.modeSelection.normalized()
-                applyOptionsPopup?.dismiss()
+                hideApplyOptionsPanel()
                 startApplyWithSelection(selection)
             } else {
-                showApplyOptionsPopup()
+                showApplyOptionsPanel()
             }
         }
     }
@@ -82,11 +77,14 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         collectFlowSafely(viewModel.uiState) { state ->
             renderBackground(state.selectedBackgroundSource)
             binding.progressApply.visibility = if (state.isApplying) {
-                android.view.View.VISIBLE
+                View.VISIBLE
             } else {
-                android.view.View.GONE
+                View.GONE
             }
             binding.btnApply.isEnabled = !state.isApplying
+            if (state.isApplying) {
+                hideApplyOptionsPanel()
+            }
         }
 
         collectFlowSafely(viewModel.events) { event ->
@@ -126,12 +124,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         binding.ivPreviewBackground.load(source)
     }
 
-    private fun showApplyOptionsPopup() {
-        if (applyOptionsPopup?.isShowing == true) {
-            return
-        }
-
-        val popupBinding = DialogPreviewOptionsBinding.inflate(LayoutInflater.from(requireContext()))
+    private fun showApplyOptionsPanel() {
         var selection = viewModel.uiState.value.modeSelection.normalized()
         popupSelection = selection
 
@@ -146,18 +139,12 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 
         fun bindSelectionUi() {
             popupSelection = selection
-            with(popupBinding) {
-                switchEnable.setOnCheckedChangeListener(null)
-                switchOverApps.setOnCheckedChangeListener(null)
-                switchCallerId.setOnCheckedChangeListener(null)
-                switchNotify.setOnCheckedChangeListener(null)
-                switchHomeScreen.setOnCheckedChangeListener(null)
-
-                switchEnable.isChecked = selection.enabled
-                switchOverApps.isChecked = selection.overApps
-                switchCallerId.isChecked = selection.callerId
-                switchNotify.isChecked = selection.notify
-                switchHomeScreen.isChecked = selection.homeScreen
+            with(binding.layoutApplyOptions) {
+                updateToggleIcon(switchEnable, selection.enabled)
+                updateToggleIcon(switchOverApps, selection.overApps)
+                updateToggleIcon(switchCallerId, selection.callerId)
+                updateToggleIcon(switchNotify, selection.notify)
+                updateToggleIcon(switchHomeScreen, selection.homeScreen)
 
                 vAllDot.visibility = if (selection.overApps) View.VISIBLE else View.INVISIBLE
 
@@ -172,6 +159,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                 rowNotify.isEnabled = selection.enabled
                 rowHomeScreen.isEnabled = selection.enabled
 
+                switchEnable.isEnabled = true
                 switchOverApps.isEnabled = selection.enabled
                 switchCallerId.isEnabled = selection.enabled
                 switchNotify.isEnabled = selection.enabled
@@ -190,12 +178,13 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                 }
 
                 rowEnable.setOnClickListener { switchEnable.performClick() }
-                rowOverApps.setOnClickListener { if (switchEnable.isChecked) switchOverApps.performClick() }
-                rowCallerId.setOnClickListener { if (switchEnable.isChecked) switchCallerId.performClick() }
-                rowNotify.setOnClickListener { if (switchEnable.isChecked) switchNotify.performClick() }
-                rowHomeScreen.setOnClickListener { if (switchEnable.isChecked) switchHomeScreen.performClick() }
+                rowOverApps.setOnClickListener { if (selection.enabled) switchOverApps.performClick() }
+                rowCallerId.setOnClickListener { if (selection.enabled) switchCallerId.performClick() }
+                rowNotify.setOnClickListener { if (selection.enabled) switchNotify.performClick() }
+                rowHomeScreen.setOnClickListener { if (selection.enabled) switchHomeScreen.performClick() }
 
-                switchEnable.setOnCheckedChangeListener { _, checked ->
+                switchEnable.setOnSingleClickListener {
+                    val checked = !selection.enabled
                     selection = if (checked) {
                         val hasAnyMode = selection.hasAnyMode
                         normalizeForUi(
@@ -218,7 +207,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     bindSelectionUi()
                 }
 
-                switchOverApps.setOnCheckedChangeListener { _, checked ->
+                switchOverApps.setOnSingleClickListener {
+                    val checked = !selection.overApps
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
@@ -230,7 +220,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     bindSelectionUi()
                 }
 
-                switchCallerId.setOnCheckedChangeListener { _, checked ->
+                switchCallerId.setOnSingleClickListener {
+                    val checked = !selection.callerId
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
@@ -241,7 +232,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     bindSelectionUi()
                 }
 
-                switchNotify.setOnCheckedChangeListener { _, checked ->
+                switchNotify.setOnSingleClickListener {
+                    val checked = !selection.notify
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
@@ -251,7 +243,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     bindSelectionUi()
                 }
 
-                switchHomeScreen.setOnCheckedChangeListener { _, checked ->
+                switchHomeScreen.setOnSingleClickListener {
+                    val checked = !selection.homeScreen
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
@@ -265,46 +258,27 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         }
 
         bindSelectionUi()
+        binding.layoutApplyOptions.root.visibility = View.VISIBLE
+        binding.layoutApplyOptions.root.bringToFront()
+    }
 
-        val popupWindow = PopupWindow(
-            popupBinding.root,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true
-        ).apply {
-            isOutsideTouchable = true
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            elevation = 8f.dpToPx.toFloat()
-        }
+    private fun isApplyOptionsPanelVisible(): Boolean {
+        return binding.layoutApplyOptions.root.visibility == View.VISIBLE
+    }
 
-        popupBinding.root.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
+    private fun hideApplyOptionsPanel() {
+        binding.layoutApplyOptions.root.visibility = View.GONE
+        popupSelection = null
+    }
 
-        val popupWidth = popupBinding.root.measuredWidth
-        val popupHeight = popupBinding.root.measuredHeight
-        val buttonLocation = IntArray(2)
-        binding.btnApply.getLocationOnScreen(buttonLocation)
-
-        val screenWidth = resources.displayMetrics.widthPixels
-        val horizontalMargin = 12.dpToPx
-        val verticalSpacing = 8.dpToPx
-        val buttonCenterX = buttonLocation[0] + (binding.btnApply.width / 2)
-        val targetX = (buttonCenterX - (popupWidth / 2)).coerceIn(
-            horizontalMargin,
-            (screenWidth - popupWidth - horizontalMargin).coerceAtLeast(horizontalMargin)
-        )
-        val targetY = (buttonLocation[1] - popupHeight - verticalSpacing).coerceAtLeast(horizontalMargin)
-
-        popupWindow.showAtLocation(binding.root, Gravity.NO_GRAVITY, targetX, targetY)
-        applyOptionsPopup = popupWindow
-        popupWindow.setOnDismissListener {
-            if (applyOptionsPopup === popupWindow) {
-                applyOptionsPopup = null
+    private fun updateToggleIcon(view: ImageView, isEnabled: Boolean) {
+        view.setImageResource(
+            if (isEnabled) {
+                R.drawable.ic_swich_true
+            } else {
+                R.drawable.ic_swich_false
             }
-            popupSelection = null
-        }
+        )
     }
 
     private fun startApplyWithSelection(selection: PreviewModeSelection) {
@@ -352,7 +326,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         }
 
         if (selection.notify && !isNotificationServiceEnabled()) {
-            startActivity(android.content.Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             Toast.makeText(
                 requireContext(),
                 R.string.notification_permission_required,
@@ -410,8 +384,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     }
 
     override fun onDestroyView() {
-        applyOptionsPopup?.dismiss()
-        applyOptionsPopup = null
         popupSelection = null
         super.onDestroyView()
     }

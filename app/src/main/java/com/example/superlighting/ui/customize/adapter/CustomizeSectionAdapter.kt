@@ -561,7 +561,6 @@ class CustomizeSectionAdapter(
         }
     }
 
-    // BorderStyleGridAdapter đã được tách sang section/BorderStyleSectionDelegate.kt
 
 }
 

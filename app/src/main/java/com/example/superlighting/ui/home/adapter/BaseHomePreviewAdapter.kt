@@ -16,7 +16,8 @@ abstract class BaseHomePreviewAdapter(
     private val showEdgeLighting: Boolean,
     private val showBorderStyle: Boolean,
     private val showLiveBadge: Boolean,
-    private val showDimOverlay: Boolean
+    private val showDimOverlay: Boolean,
+    private val waitImageLoadedToShowEdge: Boolean = false
 ) : ListAdapter<HomePreviewItemUi, BaseHomePreviewAdapter.HomePreviewViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePreviewViewHolder {
@@ -42,17 +43,21 @@ abstract class BaseHomePreviewAdapter(
 
         fun bind(item: HomePreviewItemUi) {
             binding.root.setOnClickListener { onItemClick(item) }
-            binding.vOuterGradient.setEdgeEnabled(showEdgeLighting)
+            val shouldDeferEdge = showEdgeLighting && waitImageLoadedToShowEdge
 
             if (showEdgeLighting) {
-                binding.vOuterGradient.visibility = View.VISIBLE
                 binding.vOuterGradient.setColors(item.presetColors)
                 binding.vOuterGradient.setBorderStyle(
                     if (showBorderStyle) item.borderStyleResId else 0
                 )
+                if (shouldDeferEdge) {
+                    showEdge(false)
+                } else {
+                    showEdge(true)
+                }
             } else {
                 binding.vOuterGradient.setBorderStyle(0)
-                binding.vOuterGradient.visibility = View.GONE
+                showEdge(false)
             }
             updateInnerMargin(if (showEdgeLighting) edgeMarginPx else 0)
 
@@ -67,16 +72,36 @@ abstract class BaseHomePreviewAdapter(
                 binding.ivWallpaper.setImageDrawable(null)
                 binding.ivWallpaper.visibility = View.GONE
                 binding.vDimOverlay.visibility = View.GONE
+                if (shouldDeferEdge) {
+                    showEdge(false)
+                }
                 showLoading(false)
             } else {
+                binding.ivWallpaper.setImageDrawable(null)
                 binding.ivWallpaper.visibility = View.VISIBLE
                 binding.vDimOverlay.visibility = if (showDimOverlay) View.VISIBLE else View.GONE
                 showLoading(true)
                 binding.ivWallpaper.load(thumb) {
                     crossfade(true)
                     listener(
-                        onSuccess = { _, _ -> showLoading(false) },
-                        onError = { _, _ -> showLoading(false) }
+                        onStart = {
+                            showLoading(true)
+                            if (shouldDeferEdge) {
+                                showEdge(false)
+                            }
+                        },
+                        onSuccess = { _, _ ->
+                            showLoading(false)
+                            if (shouldDeferEdge) {
+                                showEdge(true)
+                            }
+                        },
+                        onError = { _, _ ->
+                            showLoading(false)
+                            if (shouldDeferEdge) {
+                                showEdge(false)
+                            }
+                        }
                     )
                 }
             }
@@ -90,6 +115,11 @@ abstract class BaseHomePreviewAdapter(
                 binding.shimmerLayout.stopShimmer()
                 binding.shimmerLayout.visibility = View.GONE
             }
+        }
+
+        private fun showEdge(show: Boolean) {
+            binding.vOuterGradient.visibility = if (show) View.VISIBLE else View.GONE
+            binding.vOuterGradient.setEdgeEnabled(show)
         }
 
         private fun updateInnerMargin(target: Int) {

@@ -28,7 +28,7 @@ class ThemeEdgeLibraryViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        private const val ITEM_COUNT = 50
+        private const val ITEM_COUNT = 150
         private const val MAX_RANDOM_TRIES_FACTOR = 6
     }
 

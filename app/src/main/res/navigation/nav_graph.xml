@@ -24,6 +24,14 @@
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
             app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+
+        <action
+            android:id="@+id/action_home_to_edge_wallpaper_library"
+            app:destination="@id/edgeWallpaperLibraryFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
 
     <fragment
@@ -75,5 +83,10 @@
         android:id="@+id/themeEdgeLibraryFragment"
         android:name="com.example.superlighting.ui.themeedgelibrary.ThemeEdgeLibraryFragment"
         android:label="@string/theme_edge_library_title" />
+
+    <fragment
+        android:id="@+id/edgeWallpaperLibraryFragment"
+        android:name="com.example.superlighting.ui.edgewallpaperlibrary.EdgeWallpaperLibraryFragment"
+        android:label="@string/edge_wallpaper_library_title" />
 
 </navigation>

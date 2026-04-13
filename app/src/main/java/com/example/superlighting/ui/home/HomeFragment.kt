@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import android.text.TextUtils
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -31,6 +32,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate) {
 
     private val viewModel: HomeViewModel by viewModels()
+    private var currentConfig: EdgeLightingConfig = EdgeLightingConfig()
 
     private val themeEdgeAdapter by lazy {
         ThemeEdgePreviewAdapter(::onThemeEdgeClicked)
@@ -58,6 +60,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
+            updateToggleIcon(binding.switchCallerId, true)
             viewModel.setCallerIdEnabled(true)
         } else {
             Toast.makeText(
@@ -65,7 +68,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 getString(com.example.superlighting.R.string.permission_read_phone_required),
                 Toast.LENGTH_SHORT
             ).show()
-            binding.switchCallerId.isChecked = false
+            updateToggleIcon(binding.switchCallerId, currentConfig.isCallerIdEnabled)
         }
     }
 
@@ -81,6 +84,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
         binding.ivThemeEdgeMore.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_theme_edge_library)
+        }
+        binding.ivEdgeWallpaperMore.setOnSingleClickListener {
+            safeNav(com.example.superlighting.R.id.action_home_to_edge_wallpaper_library)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -177,79 +183,65 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     }
 
     private fun setupSwitches() {
-        binding.switchAllApps.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (!buttonView.isPressed) return@setOnCheckedChangeListener
-
-            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                buttonView.isChecked = false
+        binding.switchAllApps.setOnSingleClickListener {
+            val nextState = !currentConfig.isAllAppsEnabled
+            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
                 ServiceController.requestOverlayPermission(requireActivity())
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
-
-            viewModel.setAllAppsEnabled(isChecked)
+            viewModel.setAllAppsEnabled(nextState)
         }
 
-        binding.switchCallerId.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (!buttonView.isPressed) return@setOnCheckedChangeListener
-
-            if (isChecked &&
+        binding.switchCallerId.setOnSingleClickListener {
+            val nextState = !currentConfig.isCallerIdEnabled
+            if (nextState &&
                 ContextCompat.checkSelfPermission(
                     requireContext(),
                     Manifest.permission.READ_PHONE_STATE
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-                buttonView.isChecked = false
                 phoneStatePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
-
-            viewModel.setCallerIdEnabled(isChecked)
+            viewModel.setCallerIdEnabled(nextState)
         }
 
-        binding.switchNotification.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (!buttonView.isPressed) return@setOnCheckedChangeListener
-
-            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                buttonView.isChecked = false
+        binding.switchNotification.setOnSingleClickListener {
+            val nextState = !currentConfig.isNotificationEnabled
+            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
                 ServiceController.requestOverlayPermission(requireActivity())
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
 
-            if (isChecked && !isNotificationServiceEnabled()) {
-                buttonView.isChecked = false
+            if (nextState && !isNotificationServiceEnabled()) {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 Toast.makeText(
                     requireContext(),
                     getString(com.example.superlighting.R.string.notification_permission_required),
                     Toast.LENGTH_LONG
                 ).show()
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
-
-            viewModel.setNotificationEnabled(isChecked)
+            viewModel.setNotificationEnabled(nextState)
         }
 
-        binding.switchHomeScreen.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (!buttonView.isPressed) return@setOnCheckedChangeListener
-
-            if (isChecked && !ServiceController.canDrawOverlay(requireContext())) {
-                buttonView.isChecked = false
+        binding.switchHomeScreen.setOnSingleClickListener {
+            val nextState = !currentConfig.isHomeScreenEnabled
+            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
                 ServiceController.requestOverlayPermission(requireActivity())
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
 
-            if (isChecked && !HomeScreenDetector.hasUsageAccess(requireContext())) {
-                buttonView.isChecked = false
+            if (nextState && !HomeScreenDetector.hasUsageAccess(requireContext())) {
                 ServiceController.requestUsageAccess(requireActivity())
                 Toast.makeText(
                     requireContext(),
                     getString(com.example.superlighting.R.string.usage_access_required),
                     Toast.LENGTH_LONG
                 ).show()
-                return@setOnCheckedChangeListener
+                return@setOnSingleClickListener
             }
-
-            viewModel.setHomeScreenEnabled(isChecked)
+            viewModel.setHomeScreenEnabled(nextState)
         }
     }
 
@@ -280,9 +272,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     }
 
     private fun updateSettings(config: EdgeLightingConfig) {
-        binding.switchAllApps.isChecked = config.isAllAppsEnabled
-        binding.switchCallerId.isChecked = config.isCallerIdEnabled
-        binding.switchNotification.isChecked = config.isNotificationEnabled
-        binding.switchHomeScreen.isChecked = config.isHomeScreenEnabled
+        currentConfig = config
+        updateToggleIcon(binding.switchAllApps, config.isAllAppsEnabled)
+        updateToggleIcon(binding.switchCallerId, config.isCallerIdEnabled)
+        updateToggleIcon(binding.switchNotification, config.isNotificationEnabled)
+        updateToggleIcon(binding.switchHomeScreen, config.isHomeScreenEnabled)
+    }
+
+    private fun updateToggleIcon(view: ImageView, isEnabled: Boolean) {
+        view.setImageResource(
+            if (isEnabled) {
+                com.example.superlighting.R.drawable.ic_swich_true
+            } else {
+                com.example.superlighting.R.drawable.ic_swich_false
+            }
+        )
     }
 }
