@@ -80,8 +80,16 @@
     <fragment
         android:id="@+id/previewEdgeWallpaperFragment"
         android:name="com.example.superlighting.ui.previewedgewallpaper.PreviewEdgeWallpaperFragment"
-        android:label="@string/preview" />
+        android:label="@string/preview">
 
+        <action
+            android:id="@+id/action_preview_edge_wallpaper_to_live_wallpaper_result_placeholder"
+            app:destination="@id/liveWallpaperResultPlaceholderFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+    </fragment>
     <fragment
         android:id="@+id/backgroundLibraryFragment"
         android:name="com.example.superlighting.ui.backgroundlibrary.BackgroundLibraryFragment"
@@ -101,5 +109,9 @@
         android:id="@+id/edgeWallpaperLibraryFragment"
         android:name="com.example.superlighting.ui.edgewallpaperlibrary.EdgeWallpaperLibraryFragment"
         android:label="@string/edge_wallpaper_library_title" />
+    <fragment
+        android:id="@+id/liveWallpaperResultPlaceholderFragment"
+        android:name="com.example.superlighting.ui.livewallpaperresult.LiveWallpaperResultPlaceholderFragment"
+        android:label="@string/app_name" />
 
 </navigation>

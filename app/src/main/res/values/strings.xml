@@ -77,6 +77,8 @@
     <string name="apply_success_without_wallpaper">Edge lighting settings have been applied.</string>
     <string name="wallpaper_apply_failed">Could not set wallpaper. Please try again.</string>
     <string name="overlay_permission_required">Please allow &quot;Display over other apps&quot; first.</string>
+    <string name="live_wallpaper_not_supported_title">Live wallpaper unavailable</string>
+    <string name="live_wallpaper_not_supported_message">This device does not allow applying this live wallpaper.</string>
     <string name="permission_read_phone_required">Phone permission is required for Caller ID mode.</string>
     <string name="post_notification_permission_required">Notification permission is required to run this feature.</string>
     <string name="notification_permission_required">Please allow Notification Listener permission first.</string>

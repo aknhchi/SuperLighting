@@ -1,7 +1,9 @@
 package com.example.superlighting.di
 
 import com.example.superlighting.data.repository.EdgeConfigRepositoryImpl
+import com.example.superlighting.data.repository.LiveWallpaperSourceRepositoryImpl
 import com.example.superlighting.domain.repository.EdgeConfigRepository
+import com.example.superlighting.domain.repository.LiveWallpaperSourceRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -22,4 +24,10 @@ abstract class RepositoryModule {
     abstract fun bindEdgeConfigRepository(
         impl: EdgeConfigRepositoryImpl
     ): EdgeConfigRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLiveWallpaperSourceRepository(
+        impl: LiveWallpaperSourceRepositoryImpl
+    ): LiveWallpaperSourceRepository
 }

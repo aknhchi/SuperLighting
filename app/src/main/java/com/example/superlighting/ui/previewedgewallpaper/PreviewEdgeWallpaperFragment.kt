@@ -1,6 +1,13 @@
 package com.example.superlighting.ui.previewedgewallpaper
 
+import android.app.WallpaperManager
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.media3.common.MediaItem
@@ -12,11 +19,16 @@ import coil3.load
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeWallpaperBinding
+import com.example.superlighting.domain.repository.WallpaperTarget
+import com.example.superlighting.service.EdgeLiveWallpaperService
+import com.example.superlighting.service.ServiceController
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewEdgeOptionAdapter
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewWallpaperOptionAdapter
+import com.example.superlighting.util.DialogUtils.showDialogSet
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.setOnSingleClickListener
 import com.example.superlighting.util.visible
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -27,6 +39,12 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
     private val viewModel: PreviewEdgeWallpaperViewModel by viewModels()
     private var player: ExoPlayer? = null
     private var currentVideoSource: String? = null
+
+    private val liveWallpaperResultLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        viewModel.onLiveWallpaperPickerResult(result.resultCode)
+    }
 
     private val edgeAdapter by lazy {
         PreviewEdgeOptionAdapter { item ->
@@ -46,7 +64,7 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
         }
 
         binding.btnApply.setOnSingleClickListener {
-            // TODO: apply flow will be handled in next phase
+            viewModel.onApplyClicked(canSetLiveWallpaper())
         }
 
         binding.tvTabEdge.setOnSingleClickListener {
@@ -83,7 +101,68 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
             renderPreviewTheme(state.previewBackgroundSource, state.previewBackgroundIsVideo)
 
             renderTabState(state.selectedTab)
-            binding.progressLoading.visibility = if (state.isLoading) View.VISIBLE else View.GONE
+            binding.btnApply.isEnabled = !state.isApplying
+            binding.progressLoading.visibility =
+                if (state.isLoading || state.isApplying) View.VISIBLE else View.GONE
+        }
+
+        collectFlowSafely(viewModel.events) { event ->
+            when (event) {
+                PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog -> {
+                    requireContext().showDialogSet(
+                        lifecycle = viewLifecycleOwner.lifecycle,
+                        onSetHomeScreen = {
+                            viewModel.onWallpaperTargetSelected(WallpaperTarget.HOME)
+                        },
+                        onSetLockScreen = {
+                            viewModel.onWallpaperTargetSelected(WallpaperTarget.LOCK)
+                        },
+                        onSetHomeAndLockScreen = {
+                            viewModel.onWallpaperTargetSelected(WallpaperTarget.BOTH)
+                        }
+                    )
+                }
+
+                PreviewEdgeWallpaperUiEvent.LaunchLiveWallpaperPicker -> {
+                    launchLiveWallpaperPicker()
+                }
+
+                PreviewEdgeWallpaperUiEvent.ShowLiveWallpaperUnsupportedDialog -> {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.live_wallpaper_not_supported_title)
+                        .setMessage(R.string.live_wallpaper_not_supported_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+
+                PreviewEdgeWallpaperUiEvent.StaticApplySuccess -> {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.apply_success_with_wallpaper,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
+                PreviewEdgeWallpaperUiEvent.StaticApplyFailed -> {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.wallpaper_apply_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
+                is PreviewEdgeWallpaperUiEvent.SyncServiceState -> {
+                    if (event.shouldRun) {
+                        ServiceController.startEdgeLighting(requireContext(), inAppForeground = true)
+                    } else {
+                        ServiceController.stopEdgeLighting(requireContext())
+                    }
+                }
+
+                PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder -> {
+                    safeNav(R.id.action_preview_edge_wallpaper_to_live_wallpaper_result_placeholder)
+                }
+            }
         }
     }
 
@@ -156,5 +235,31 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
         player?.release()
         player = null
         currentVideoSource = null
+    }
+
+    private fun canSetLiveWallpaper(): Boolean {
+        val packageManager = requireContext().packageManager
+        val hasFeature = packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_WALLPAPER)
+        if (!hasFeature) return false
+
+        val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+        return intent.resolveActivity(packageManager) != null
+    }
+
+    private fun launchLiveWallpaperPicker() {
+        val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
+            putExtra(
+                WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                ComponentName(requireContext(), EdgeLiveWallpaperService::class.java)
+            )
+        }
+
+        try {
+            liveWallpaperResultLauncher.launch(intent)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.onLivePickerLaunchFailed()
+        } catch (_: Exception) {
+            viewModel.onLivePickerLaunchFailed()
+        }
     }
 }

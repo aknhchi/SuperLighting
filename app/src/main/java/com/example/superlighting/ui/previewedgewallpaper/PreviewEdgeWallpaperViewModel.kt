@@ -1,25 +1,34 @@
 package com.example.superlighting.ui.previewedgewallpaper
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.BorderStyleItem
 import com.example.superlighting.domain.model.EdgePreset
+import com.example.superlighting.domain.model.LiveWallpaperSource
+import com.example.superlighting.domain.repository.DeviceWallpaperManager
 import com.example.superlighting.domain.repository.EdgeConfigRepository
+import com.example.superlighting.domain.repository.LiveWallpaperSourceRepository
+import com.example.superlighting.domain.repository.WallpaperTarget
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val REMOTE_TYPE_IMAGE = 1
-private const val REMOTE_TYPE_VIDEO = 3
+private const val REMOTE_TYPE_IMAGE = LiveWallpaperSource.REMOTE_TYPE_IMAGE
+private const val REMOTE_TYPE_GIF = LiveWallpaperSource.REMOTE_TYPE_GIF
+private const val REMOTE_TYPE_VIDEO = LiveWallpaperSource.REMOTE_TYPE_VIDEO
 private val VIDEO_EXTENSIONS = setOf(
     "mp4", "mkv", "webm", "3gp", "mov", "m4v", "avi", "m3u8"
 )
@@ -29,6 +38,12 @@ private fun isVideoSource(source: String): Boolean {
     val clean = source.substringBefore('?').substringBefore('#')
     val extension = clean.substringAfterLast('.', "").lowercase()
     return extension in VIDEO_EXTENSIONS
+}
+
+private fun isGifSource(source: String): Boolean {
+    if (source.isBlank()) return false
+    val clean = source.substringBefore('?').substringBefore('#')
+    return clean.lowercase().endsWith(".gif")
 }
 
 enum class PreviewOptionTab {
@@ -52,10 +67,17 @@ data class PreviewWallpaperOptionUi(
 ) {
     val isVideo: Boolean
         get() = remoteType == REMOTE_TYPE_VIDEO || isVideoSource(imageSource)
+
+    val isLiveSource: Boolean
+        get() = remoteType == REMOTE_TYPE_GIF ||
+            remoteType == REMOTE_TYPE_VIDEO ||
+            isGifSource(imageSource) ||
+            isVideoSource(imageSource)
 }
 
 data class PreviewEdgeWallpaperUiState(
     val isLoading: Boolean = true,
+    val isApplying: Boolean = false,
     val selectedTab: PreviewOptionTab = PreviewOptionTab.EDGE,
     val edgeOptions: List<PreviewEdgeOptionUi> = emptyList(),
     val wallpaperOptions: List<PreviewWallpaperOptionUi> = emptyList(),
@@ -65,9 +87,28 @@ data class PreviewEdgeWallpaperUiState(
     val previewBackgroundIsVideo: Boolean = false
 )
 
+sealed interface PreviewEdgeWallpaperUiEvent {
+    data object ShowSetWallpaperTargetDialog : PreviewEdgeWallpaperUiEvent
+    data object LaunchLiveWallpaperPicker : PreviewEdgeWallpaperUiEvent
+    data object ShowLiveWallpaperUnsupportedDialog : PreviewEdgeWallpaperUiEvent
+    data object StaticApplySuccess : PreviewEdgeWallpaperUiEvent
+    data object StaticApplyFailed : PreviewEdgeWallpaperUiEvent
+    data class SyncServiceState(val shouldRun: Boolean) : PreviewEdgeWallpaperUiEvent
+    data object NavigateToLiveResultPlaceholder : PreviewEdgeWallpaperUiEvent
+}
+
+private data class PendingApplySource(
+    val source: String,
+    val remoteType: Int,
+    val isLiveSource: Boolean,
+    val canSetLiveWallpaper: Boolean
+)
+
 @HiltViewModel
 class PreviewEdgeWallpaperViewModel @Inject constructor(
-    private val repository: EdgeConfigRepository
+    private val repository: EdgeConfigRepository,
+    private val wallpaperManager: DeviceWallpaperManager,
+    private val liveWallpaperSourceRepository: LiveWallpaperSourceRepository
 ) : ViewModel() {
 
     companion object {
@@ -76,7 +117,12 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(PreviewEdgeWallpaperUiState())
     val uiState: StateFlow<PreviewEdgeWallpaperUiState> = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<PreviewEdgeWallpaperUiEvent>()
+    val events: SharedFlow<PreviewEdgeWallpaperUiEvent> = _events.asSharedFlow()
+
     private var latestConfig: EdgeLightingConfig = EdgeLightingConfig()
+    private var pendingApplySource: PendingApplySource? = null
 
     private val colorPresetPool: List<EdgePreset> by lazy {
         repository.getColorPresets().ifEmpty {
@@ -138,6 +184,120 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
                 previewBackgroundIsVideo = selected.isVideo
             )
         }
+    }
+
+    fun onApplyClicked(canSetLiveWallpaper: Boolean) {
+        val selectedWallpaper = resolveSelectedWallpaperOption(_uiState.value)
+        if (selectedWallpaper == null || selectedWallpaper.imageSource.isBlank()) {
+            emitEvent(PreviewEdgeWallpaperUiEvent.StaticApplyFailed)
+            return
+        }
+
+        pendingApplySource = PendingApplySource(
+            source = selectedWallpaper.imageSource,
+            remoteType = selectedWallpaper.remoteType,
+            isLiveSource = selectedWallpaper.isLiveSource,
+            canSetLiveWallpaper = canSetLiveWallpaper
+        )
+
+        if (canSetLiveWallpaper) {
+            emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
+            return
+        }
+
+        if (selectedWallpaper.isLiveSource) {
+            emitEvent(PreviewEdgeWallpaperUiEvent.ShowLiveWallpaperUnsupportedDialog)
+        } else {
+            emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
+        }
+    }
+
+    fun onWallpaperTargetSelected(target: WallpaperTarget) {
+        val pendingSource = pendingApplySource ?: return
+        if (!pendingSource.canSetLiveWallpaper) {
+            applyStaticWallpaper(pendingSource.source, target)
+            return
+        }
+        applyLiveWallpaper(
+            source = pendingSource.source,
+            remoteType = pendingSource.remoteType,
+            target = target
+        )
+    }
+
+    private fun applyLiveWallpaper(
+        source: String,
+        remoteType: Int,
+        target: WallpaperTarget
+    ) {
+        viewModelScope.launch {
+            if (_uiState.value.isApplying) return@launch
+
+            _uiState.update { it.copy(isApplying = true) }
+            try {
+                liveWallpaperSourceRepository.saveLiveWallpaperSource(
+                    source = source,
+                    remoteType = remoteType,
+                    target = target.toLiveWallpaperTarget()
+                )
+                _events.emit(PreviewEdgeWallpaperUiEvent.LaunchLiveWallpaperPicker)
+            } finally {
+                _uiState.update { it.copy(isApplying = false) }
+            }
+        }
+    }
+
+    fun onLivePickerLaunchFailed() {
+        emitEvent(PreviewEdgeWallpaperUiEvent.ShowLiveWallpaperUnsupportedDialog)
+    }
+
+    private fun WallpaperTarget.toLiveWallpaperTarget(): String {
+        return when (this) {
+            WallpaperTarget.HOME -> LiveWallpaperSource.TARGET_HOME
+            WallpaperTarget.LOCK -> LiveWallpaperSource.TARGET_LOCK
+            WallpaperTarget.BOTH -> LiveWallpaperSource.TARGET_BOTH
+        }
+    }
+
+    fun onLiveWallpaperPickerResult(resultCode: Int) {
+        viewModelScope.launch {
+            if (resultCode == Activity.RESULT_OK) {
+                enableEdgeLightingAllApps()
+                _events.emit(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
+                _events.emit(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
+            }
+        }
+    }
+
+    fun applyStaticWallpaper(source: String, target: WallpaperTarget) {
+        if (source.isBlank()) {
+            emitEvent(PreviewEdgeWallpaperUiEvent.StaticApplyFailed)
+            return
+        }
+
+        viewModelScope.launch {
+            if (_uiState.value.isApplying) return@launch
+
+            _uiState.update { it.copy(isApplying = true) }
+            try {
+                val success = wallpaperManager.setWallpaper(source, target)
+                if (!success) {
+                    _events.emit(PreviewEdgeWallpaperUiEvent.StaticApplyFailed)
+                    return@launch
+                }
+
+                enableEdgeLightingAllApps()
+                _events.emit(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
+                _events.emit(PreviewEdgeWallpaperUiEvent.StaticApplySuccess)
+                _events.emit(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
+            } finally {
+                _uiState.update { it.copy(isApplying = false) }
+            }
+        }
+    }
+
+    private suspend fun enableEdgeLightingAllApps() {
+        repository.setAllAppsEnabled(true)
     }
 
     private fun observeData() {
@@ -221,7 +381,11 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
                 id = EdgeLightingConfig.BACKGROUND_CUSTOM_ID,
                 thumbSource = config.backgroundUri,
                 imageSource = config.backgroundUri,
-                remoteType = if (isVideoSource(config.backgroundUri)) REMOTE_TYPE_VIDEO else REMOTE_TYPE_IMAGE
+                remoteType = when {
+                    isVideoSource(config.backgroundUri) -> REMOTE_TYPE_VIDEO
+                    isGifSource(config.backgroundUri) -> REMOTE_TYPE_GIF
+                    else -> REMOTE_TYPE_IMAGE
+                }
             )
         }
 
@@ -273,7 +437,24 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
         }
     }
 
+    private fun resolveSelectedWallpaperOption(
+        state: PreviewEdgeWallpaperUiState
+    ): PreviewWallpaperOptionUi? {
+        val selectedId = state.selectedWallpaperId
+        if (selectedId != null) {
+            val selected = state.wallpaperOptions.firstOrNull { it.id == selectedId }
+            if (selected != null) return selected
+        }
+        return state.wallpaperOptions.firstOrNull()
+    }
+
     private fun composeEdgeItemId(presetId: Int, borderStyleId: Int): Long {
         return (presetId.toLong() shl 32) or (borderStyleId.toLong() and 0xFFFFFFFFL)
+    }
+
+    private fun emitEvent(event: PreviewEdgeWallpaperUiEvent) {
+        viewModelScope.launch {
+            _events.emit(event)
+        }
     }
 }
