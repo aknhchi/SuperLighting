@@ -22,8 +22,20 @@ class BackgroundLibraryViewModel @Inject constructor(
     private val repository: EdgeConfigRepository
 ) : androidx.lifecycle.ViewModel() {
 
+    companion object {
+        private const val REMOTE_TYPE_IMAGE = 1
+        private const val REMOTE_TYPE_GIF = 2
+        private const val REMOTE_TYPE_VIDEO = 3
+    }
+
     val backgroundsPagingFlow: Flow<PagingData<BackgroundItem>> =
-        repository.getBackgroundsPagingRandom().cachedIn(viewModelScope)
+        repository.getBackgroundsPagingRandom(
+            types = setOf(
+                REMOTE_TYPE_IMAGE,
+                REMOTE_TYPE_GIF,
+                REMOTE_TYPE_VIDEO
+            )
+        ).cachedIn(viewModelScope)
 
     val selectedBackgroundId = repository.getEdgeConfig()
         .map { it.backgroundId }

@@ -66,6 +66,8 @@
     <string name="preview_mode_caller_id">Caller ID</string>
     <string name="preview_mode_notify">Notify</string>
     <string name="preview_mode_home_screen">Home screen</string>
+    <string name="preview_tab_edge">Edge</string>
+    <string name="preview_tab_wallpaper">Wallpaper</string>
     <string name="set_wallpaper">Set wallpaper</string>
     <string name="home_screen">Home Screen</string>
     <string name="lock_screen">Lock Screen</string>
@@ -83,6 +85,7 @@
     <string name="theme_edge_library_title">Theme Edge</string>
     <string name="edge_wallpaper_library_title">Edge light wallpaper</string>
     <string name="loading">Loading</string>
+    <string name="video">Video</string>
     <string name="please_wait_a_moment">Please wait a moment</string>
     <string name="empty_gallery">Empty Gallery</string>
     <string name="no_photos_found">No photos found on this device.</string>

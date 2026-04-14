@@ -38,7 +38,8 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         return backgroundDao.getAll().map { list -> list.map { it.toDomain() } }
     }
 
-    override fun getBackgroundsPagingRandom(): Flow<PagingData<BackgroundItem>> {
+    override fun getBackgroundsPagingRandom(types: Set<Int>): Flow<PagingData<BackgroundItem>> {
+        val normalizedTypes = types.filter { it > 0 }.distinct()
         return Pager(
             config = PagingConfig(
                 pageSize = 21,
@@ -46,7 +47,13 @@ class EdgeConfigRepositoryImpl @Inject constructor(
                 prefetchDistance = 6,
                 enablePlaceholders = true
             ),
-            pagingSourceFactory = backgroundDao::getPagingRandom
+            pagingSourceFactory = {
+                if (normalizedTypes.isEmpty()) {
+                    backgroundDao.getPagingRandom()
+                } else {
+                    backgroundDao.getPagingRandomByTypes(normalizedTypes)
+                }
+            }
         ).flow.map { pagingData ->
             pagingData.map { it.toDomain() }
         }

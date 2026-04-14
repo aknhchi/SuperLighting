@@ -14,7 +14,7 @@ interface EdgeConfigRepository {
     fun getColorPresets(): List<EdgePreset>
 
     fun getBackgrounds(): Flow<List<BackgroundItem>>
-    fun getBackgroundsPagingRandom(): Flow<PagingData<BackgroundItem>>
+    fun getBackgroundsPagingRandom(types: Set<Int> = emptySet()): Flow<PagingData<BackgroundItem>>
     suspend fun getRandomBackgrounds(limit: Int, types: Set<Int> = emptySet()): List<BackgroundItem>
 
     suspend fun syncBackgrounds()

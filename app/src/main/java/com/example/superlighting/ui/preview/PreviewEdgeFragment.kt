@@ -13,7 +13,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import coil3.load
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeBinding
@@ -30,7 +29,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 ) {
 
     private val viewModel: PreviewEdgeViewModel by viewModels()
-    private var lastBackgroundSource: String = ""
     private var pendingSelectionAfterPhonePermission: PreviewModeSelection? = null
     private var popupSelection: PreviewModeSelection? = null
 
@@ -75,7 +73,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 
     override fun observeData() {
         collectFlowSafely(viewModel.uiState) { state ->
-            renderBackground(state.selectedBackgroundSource)
             binding.progressApply.visibility = if (state.isApplying) {
                 View.VISIBLE
             } else {
@@ -110,18 +107,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                 }
             }
         }
-    }
-
-    private fun renderBackground(source: String) {
-        if (lastBackgroundSource == source) return
-        lastBackgroundSource = source
-
-        if (source.isBlank()) {
-            binding.ivPreviewBackground.setImageDrawable(null)
-            return
-        }
-
-        binding.ivPreviewBackground.load(source)
     }
 
     private fun showApplyOptionsPanel() {

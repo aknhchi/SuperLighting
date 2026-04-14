@@ -48,7 +48,7 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
         }
 
         binding.btnPreview.setOnClickListener {
-            safeNav(R.id.action_customize_to_preview_edge)
+            viewModel.onPreviewClicked()
         }
     }
 
@@ -61,6 +61,13 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
             when (event) {
                 CustomizeUiEvent.OpenGalleryPicker -> safeNav(R.id.action_customize_to_gallery_picker)
                 CustomizeUiEvent.OpenBackgroundLibrary -> safeNav(R.id.action_customize_to_background_library)
+                is CustomizeUiEvent.OpenPreview -> {
+                    if (event.hasBackground) {
+                        safeNav(R.id.action_customize_to_preview_edge_wallpaper)
+                    } else {
+                        safeNav(R.id.action_customize_to_preview_edge)
+                    }
+                }
             }
         }
     }

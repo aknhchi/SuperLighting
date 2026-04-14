@@ -17,6 +17,9 @@ interface BackgroundDao {
     @Query("SELECT * FROM background ORDER BY RANDOM()")
     fun getPagingRandom(): PagingSource<Int, BackgroundEntity>
 
+    @Query("SELECT * FROM background WHERE type IN (:types) ORDER BY RANDOM()")
+    fun getPagingRandomByTypes(types: List<Int>): PagingSource<Int, BackgroundEntity>
+
     @Query("SELECT * FROM background ORDER BY RANDOM() LIMIT :limit")
     suspend fun getRandom(limit: Int): List<BackgroundEntity>
 

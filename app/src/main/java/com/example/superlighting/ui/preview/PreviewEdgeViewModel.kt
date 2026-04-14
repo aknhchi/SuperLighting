@@ -2,7 +2,6 @@ package com.example.superlighting.ui.preview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.repository.DeviceWallpaperManager
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.domain.repository.WallpaperTarget
@@ -15,13 +14,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class PreviewEdgeUiState(
     val config: EdgeLightingConfig = EdgeLightingConfig(),
-    val selectedBackgroundSource: String = "",
     val modeSelection: PreviewModeSelection = PreviewModeSelection(
         enabled = false,
         overApps = false,
@@ -54,9 +51,6 @@ class PreviewEdgeViewModel @Inject constructor(
 
     init {
         observePreviewData()
-        viewModelScope.launch {
-            repository.syncBackgrounds()
-        }
     }
 
     fun onModeSelectionChanged(selection: PreviewModeSelection) {
@@ -89,7 +83,7 @@ class PreviewEdgeViewModel @Inject constructor(
                     return@launch
                 }
 
-                val source = currentState.selectedBackgroundSource
+                val source = currentState.config.backgroundUri
                 val target = wallpaperTarget
 
                 val success = if (source.isBlank() || target == null) {
@@ -112,12 +106,7 @@ class PreviewEdgeViewModel @Inject constructor(
 
     private fun observePreviewData() {
         viewModelScope.launch {
-            combine(
-                repository.getEdgeConfig(),
-                repository.getBackgrounds()
-            ) { config, backgrounds ->
-                config to resolveBackgroundSource(config, backgrounds)
-            }.collect { (config, source) ->
+            repository.getEdgeConfig().collect { config ->
                 _uiState.update { state ->
                     val nextSelection = if (modeSelectionDirty) {
                         state.modeSelection
@@ -127,23 +116,11 @@ class PreviewEdgeViewModel @Inject constructor(
 
                     state.copy(
                         config = config,
-                        selectedBackgroundSource = source,
                         modeSelection = nextSelection.normalized()
                     )
                 }
             }
         }
-    }
-
-    private fun resolveBackgroundSource(
-        config: EdgeLightingConfig,
-        backgrounds: List<BackgroundItem>
-    ): String {
-        if (config.backgroundId == EdgeLightingConfig.BACKGROUND_CUSTOM_ID) {
-            return config.backgroundUri
-        }
-
-        return backgrounds.firstOrNull { it.id == config.backgroundId }?.imageUrl.orEmpty()
     }
 
     private suspend fun applyModeSelection(selection: PreviewModeSelection) {

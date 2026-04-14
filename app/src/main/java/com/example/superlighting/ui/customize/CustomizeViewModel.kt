@@ -238,6 +238,14 @@ class CustomizeViewModel @Inject constructor(
         }
     }
 
+    fun onPreviewClicked() {
+        emitEvent(
+            CustomizeUiEvent.OpenPreview(
+                hasBackground = _uiState.value.config.hasBackground
+            )
+        )
+    }
+
     private fun handleColorMode(mode: ColorMode) {
         _uiState.update {
             it.copy(

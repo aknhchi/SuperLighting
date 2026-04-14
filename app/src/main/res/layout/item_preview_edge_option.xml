@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/_54sdp"
+    android:layout_height="@dimen/_72sdp"
+    android:layout_marginEnd="@dimen/_8sdp">
+
+    <View
+        android:id="@+id/vSelectedBorder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_background_thumb_border"
+        android:visibility="invisible" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="1dp"
+        android:background="@drawable/bg_home_preview_inner"
+        android:clipToOutline="true">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#0A0A0A" />
+    </FrameLayout>
+
+    <com.example.superlighting.ui.home.view.StaticEdgePreviewView
+        android:id="@+id/vEdge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>
