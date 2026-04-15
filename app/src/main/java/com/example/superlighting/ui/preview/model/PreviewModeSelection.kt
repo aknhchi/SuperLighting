@@ -1,4 +1,4 @@
-package com.example.superlighting.ui.preview
+package com.example.superlighting.ui.preview.model
 
 import android.os.Bundle
 import com.example.superlighting.engine.EdgeLightingConfig

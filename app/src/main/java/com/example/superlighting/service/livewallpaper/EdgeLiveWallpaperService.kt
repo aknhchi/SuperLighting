@@ -1,4 +1,4 @@
-package com.example.superlighting.service
+package com.example.superlighting.service.livewallpaper
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

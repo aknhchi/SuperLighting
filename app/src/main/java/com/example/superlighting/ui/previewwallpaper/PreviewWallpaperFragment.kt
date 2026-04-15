@@ -16,7 +16,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewWallpaperBinding
 import com.example.superlighting.domain.repository.WallpaperTarget
-import com.example.superlighting.service.VideoWallpaperService
+import com.example.superlighting.service.livewallpaper.VideoWallpaperService
 import com.example.superlighting.util.DialogUtils.showDialogSet
 import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder

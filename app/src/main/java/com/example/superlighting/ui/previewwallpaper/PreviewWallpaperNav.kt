@@ -1,7 +1,7 @@
 package com.example.superlighting.ui.previewwallpaper
 
 import android.os.Bundle
-import com.example.superlighting.ui.wallpaper.WallpaperTabType
+import com.example.superlighting.ui.wallpaper.model.WallpaperTabType
 
 object PreviewWallpaperNav {
     const val ARG_WALLPAPER_ID = "wallpaper_id"

@@ -60,7 +60,7 @@
         </service>
 
         <service
-            android:name=".service.EdgeLiveWallpaperService"
+            android:name=".service.livewallpaper.EdgeLiveWallpaperService"
             android:exported="true"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
@@ -73,7 +73,7 @@
         </service>
 
         <service
-            android:name=".service.VideoWallpaperService"
+            android:name=".service.livewallpaper.VideoWallpaperService"
             android:exported="true"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>

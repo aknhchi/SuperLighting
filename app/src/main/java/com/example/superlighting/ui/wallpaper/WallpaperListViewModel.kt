@@ -3,6 +3,7 @@ package com.example.superlighting.ui.wallpaper
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.superlighting.ui.wallpaper.model.WallpaperTabType
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.example.superlighting.domain.model.BackgroundItem

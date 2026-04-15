@@ -17,7 +17,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeWallpaperBinding
 import com.example.superlighting.domain.repository.WallpaperTarget
-import com.example.superlighting.service.EdgeLiveWallpaperService
+import com.example.superlighting.service.livewallpaper.EdgeLiveWallpaperService
 import com.example.superlighting.service.ServiceController
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewEdgeOptionAdapter
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewWallpaperOptionAdapter

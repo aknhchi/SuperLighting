@@ -1,6 +1,8 @@
-package com.example.superlighting.ui.wallpaper
+package com.example.superlighting.ui.wallpaper.adapter
 
 import androidx.fragment.app.Fragment
+import com.example.superlighting.ui.wallpaper.model.WallpaperTabType
+import com.example.superlighting.ui.wallpaper.WallpaperListFragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 
 class WallpaperPagerAdapter(

@@ -9,7 +9,6 @@ import com.example.superlighting.domain.model.BorderStyleItem
  */
 object BorderStyleData {
 
-    // Lazy: chỉ tạo list khi category thực sự được truy cập, không load tất cả lúc init
     private val categories: Map<String, List<BorderStyleItem>> by lazy {
         mapOf(
             "animal" to animalItems(),
@@ -132,7 +131,6 @@ object BorderStyleData {
         BorderStyleItem(id = 427, iconResId = R.drawable.love28, name = "Love 27")
     )
 
-    /** Lookup item by id across all categories */
     fun findItemById(id: Int): BorderStyleItem? {
         return categories.values.flatten().firstOrNull { it.id == id }
     }

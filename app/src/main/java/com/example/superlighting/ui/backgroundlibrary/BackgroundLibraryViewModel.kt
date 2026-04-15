@@ -3,6 +3,7 @@ package com.example.superlighting.ui.backgroundlibrary
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.lifecycle.ViewModel
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
@@ -20,7 +21,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class BackgroundLibraryViewModel @Inject constructor(
     private val repository: EdgeConfigRepository
-) : androidx.lifecycle.ViewModel() {
+) : ViewModel() {
 
     companion object {
         private const val REMOTE_TYPE_IMAGE = 1

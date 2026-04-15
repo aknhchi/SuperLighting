@@ -1,7 +1,7 @@
 package com.example.superlighting.ui.home
 
 import androidx.lifecycle.viewModelScope
-import com.example.superlighting.base.BaseViewModel
+import androidx.lifecycle.ViewModel
 import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.BorderStyleItem
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val edgeConfigRepository: EdgeConfigRepository
-) : BaseViewModel() {
+) : ViewModel() {
 
     companion object {
         private const val HOME_LIST_COUNT = 20

@@ -1,7 +1,7 @@
 package com.example.superlighting.ui.customize
 
 import androidx.lifecycle.viewModelScope
-import com.example.superlighting.base.BaseViewModel
+import androidx.lifecycle.ViewModel
 import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.data.local.EdgePresetData
 import com.example.superlighting.domain.model.BackgroundItem
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class CustomizeViewModel @Inject constructor(
     private val repository: EdgeConfigRepository
-) : BaseViewModel() {
+) : ViewModel() {
 
     companion object {
         private const val REMOTE_TYPE_IMAGE = 1

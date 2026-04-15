@@ -1,4 +1,4 @@
-package com.example.superlighting.ui.wallpaper
+package com.example.superlighting.ui.wallpaper.model
 
 object WallpaperTabType {
     const val LIVE = 3

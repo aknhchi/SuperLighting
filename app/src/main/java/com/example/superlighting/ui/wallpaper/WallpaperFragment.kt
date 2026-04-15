@@ -8,6 +8,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentWallpaperBinding
 import com.example.superlighting.databinding.ItemWallpaperTabBinding
+import com.example.superlighting.ui.wallpaper.adapter.WallpaperPagerAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint

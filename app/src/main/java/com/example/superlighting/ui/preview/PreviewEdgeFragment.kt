@@ -17,6 +17,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeBinding
 import com.example.superlighting.service.ServiceController
+import com.example.superlighting.ui.preview.model.PreviewModeSelection
 import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder

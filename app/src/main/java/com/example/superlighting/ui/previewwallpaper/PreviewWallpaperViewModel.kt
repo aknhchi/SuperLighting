@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.superlighting.data.preferences.VideoWallpaperDataStore
 import com.example.superlighting.domain.repository.DeviceWallpaperManager
 import com.example.superlighting.domain.repository.WallpaperTarget
-import com.example.superlighting.ui.wallpaper.WallpaperTabType
+import com.example.superlighting.ui.wallpaper.model.WallpaperTabType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
