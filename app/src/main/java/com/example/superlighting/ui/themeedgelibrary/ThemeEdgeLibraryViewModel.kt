@@ -12,7 +12,6 @@ import com.example.superlighting.ui.themeedgelibrary.model.ThemeEdgeLibraryItemU
 import com.example.superlighting.ui.themeedgelibrary.model.ThemeEdgeLibraryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,12 +30,16 @@ class ThemeEdgeLibraryViewModel @Inject constructor(
 
     companion object {
         private const val ITEM_COUNT = 150
-        private const val MAX_RANDOM_TRIES_FACTOR = 6
     }
 
     private data class BorderStyleEntry(
         val category: String,
         val item: BorderStyleItem
+    )
+
+    private data class ThemeSeed(
+        val preset: EdgePreset,
+        val borderStyle: BorderStyleEntry
     )
 
     private val _uiState = MutableStateFlow(ThemeEdgeLibraryUiState())
@@ -135,53 +138,33 @@ class ThemeEdgeLibraryViewModel @Inject constructor(
             )
         }
 
-        val random = Random(System.currentTimeMillis())
-        val uniqueIds = HashSet<Long>(count * 2)
-        val result = ArrayList<ThemeEdgeLibraryItemUi>(count)
-
-        var tries = 0
-        val maxTries = (count * MAX_RANDOM_TRIES_FACTOR).coerceAtLeast(count)
-
-        while (result.size < count && tries < maxTries) {
-            tries++
-
-            val preset = presets[random.nextInt(presets.size)]
-            val styleEntry = styles[random.nextInt(styles.size)]
-            val itemId = createItemId(preset.id, styleEntry.item.id)
-
-            if (!uniqueIds.add(itemId)) continue
-
-            result += ThemeEdgeLibraryItemUi(
-                itemId = itemId,
-                presetId = preset.id,
-                colors = preset.colors,
-                borderStyleId = styleEntry.item.id,
-                borderStyleResId = styleEntry.item.iconResId,
-                borderStyleCategory = styleEntry.category
-            )
-        }
-
-        if (result.size < count) {
-            for (preset in presets.shuffled(random)) {
-                for (styleEntry in styles.shuffled(random)) {
-                    if (result.size >= count) return result
-
-                    val itemId = createItemId(preset.id, styleEntry.item.id)
-                    if (!uniqueIds.add(itemId)) continue
-
-                    result += ThemeEdgeLibraryItemUi(
-                        itemId = itemId,
-                        presetId = preset.id,
-                        colors = preset.colors,
-                        borderStyleId = styleEntry.item.id,
-                        borderStyleResId = styleEntry.item.iconResId,
-                        borderStyleCategory = styleEntry.category
+        val seenVisualSignatures = HashSet<String>(presets.size * styles.size)
+        val allCombinations = ArrayList<ThemeSeed>(presets.size * styles.size)
+        presets.forEach { preset ->
+            styles.forEach { style ->
+                val visualSignature = "${preset.colors.joinToString(",")}|${style.item.id}"
+                if (seenVisualSignatures.add(visualSignature)) {
+                    allCombinations += ThemeSeed(
+                        preset = preset,
+                        borderStyle = style
                     )
                 }
             }
         }
 
-        return result
+        return allCombinations
+            .shuffled()
+            .take(count)
+            .map { seed ->
+                ThemeEdgeLibraryItemUi(
+                    itemId = createItemId(seed.preset.id, seed.borderStyle.item.id),
+                    presetId = seed.preset.id,
+                    colors = seed.preset.colors,
+                    borderStyleId = seed.borderStyle.item.id,
+                    borderStyleResId = seed.borderStyle.item.iconResId,
+                    borderStyleCategory = seed.borderStyle.category
+                )
+            }
     }
 
     private fun createItemId(presetId: Int, borderStyleId: Int): Long {

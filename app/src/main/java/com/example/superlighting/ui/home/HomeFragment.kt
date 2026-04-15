@@ -25,6 +25,7 @@ import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.invisible
 import com.example.superlighting.util.setOnSingleClickListener
+import com.example.superlighting.util.setTextColorGradient
 import com.example.superlighting.util.visible
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -33,6 +34,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     private val viewModel: HomeViewModel by viewModels()
     private var currentConfig: EdgeLightingConfig = EdgeLightingConfig()
+    private var hasResumedOnce = false
 
     private val themeEdgeAdapter by lazy {
         ThemeEdgePreviewAdapter(::onThemeEdgeClicked)
@@ -75,6 +77,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     override fun initView() {
         setupSwitches()
         setupPreviewLists()
+        binding.tvHomeTitle.setTextColorGradient()
 
         binding.btnCustomize.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_customize)
@@ -143,8 +146,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 HomeUiEvent.OpenPreviewEdge -> {
                     safeNav(com.example.superlighting.R.id.action_home_to_preview_edge)
                 }
+                HomeUiEvent.OpenPreviewEdgeWallpaper -> {
+                    safeNav(com.example.superlighting.R.id.action_home_to_preview_edge_wallpaper)
+                }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (hasResumedOnce) {
+            viewModel.refreshPreviewSections()
+            return
+        }
+        hasResumedOnce = true
     }
 
     private fun setupPreviewLists() {
@@ -174,9 +189,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         viewModel.onThemeEdgeSelected(item)
     }
 
-    @Suppress("UNUSED_PARAMETER")
     private fun onEdgeWallpaperClicked(item: HomePreviewItemUi) {
-        // Reserve click for next logic
+        viewModel.onEdgeWallpaperSelected(item)
     }
 
     @Suppress("UNUSED_PARAMETER")

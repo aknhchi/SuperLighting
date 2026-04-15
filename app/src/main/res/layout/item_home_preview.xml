@@ -36,21 +36,15 @@
             android:scaleType="fitXY"
             android:visibility="gone" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/tvLiveBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_16sdp"
             android:layout_gravity="top|end"
             android:layout_marginTop="@dimen/_6sdp"
             android:layout_marginEnd="@dimen/_6sdp"
-            android:background="@drawable/bg_home_preview_live_badge"
-            android:fontFamily="@font/sf_pro_display"
-            android:paddingHorizontal="@dimen/_6sdp"
-            android:paddingVertical="@dimen/_2sdp"
-            android:text="@string/home_live_label"
-            android:textAllCaps="true"
-            android:textColor="@color/highlight_green_start"
-            android:textSize="@dimen/_7ssp"
+            android:src="@drawable/ic_video"
+            android:contentDescription="@string/home_live_label"
             android:visibility="gone" />
     </FrameLayout>
 
@@ -67,10 +61,6 @@
         app:shimmer_base_alpha="0.62"
         app:shimmer_duration="900">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/background_placeholder" />
     </com.facebook.shimmer.ShimmerFrameLayout>
 
 </FrameLayout>

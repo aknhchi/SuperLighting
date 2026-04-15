@@ -52,8 +52,14 @@ class EdgeWallpaperLibraryFragment : BaseFragment<FragmentEdgeWallpaperLibraryBi
         }
 
         collectFlowSafely(viewModel.events) { event ->
-            if (event is EdgeWallpaperLibraryUiEvent.Close) {
-                findNavController().popBackStack()
+            when (event) {
+                EdgeWallpaperLibraryUiEvent.Close -> {
+                    findNavController().popBackStack()
+                }
+
+                EdgeWallpaperLibraryUiEvent.OpenPreviewEdgeWallpaper -> {
+                    safeNav(com.example.superlighting.R.id.action_edge_wallpaper_library_to_preview_edge_wallpaper)
+                }
             }
         }
 

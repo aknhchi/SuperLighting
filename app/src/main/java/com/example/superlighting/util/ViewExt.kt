@@ -1,7 +1,12 @@
 package com.example.superlighting.util
 
 import android.content.res.Resources
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.text.TextPaint
 import android.view.View
+import android.widget.TextView
 
 /**
  * Extension chống double-click / spam click — chặn mọi lượt chạm liên tiếp < 500ms.
@@ -16,6 +21,19 @@ fun View.setOnSingleClickListener(debounceTime: Long = 500L, action: (View) -> U
             action(view)
         }
     }
+}
+
+fun TextView.setTextColorGradient() {
+    val paint: TextPaint = paint
+
+    val textShader: Shader = LinearGradient(
+        0f, 0f, 0f, textSize,
+        intArrayOf(
+            Color.parseColor("#76D77F"),
+            Color.parseColor("#CAE57C")
+        ), null, Shader.TileMode.CLAMP
+    )
+    paint.shader = textShader
 }
 
 fun View.visible() {

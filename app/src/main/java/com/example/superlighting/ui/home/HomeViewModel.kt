@@ -14,13 +14,13 @@ import com.example.superlighting.ui.home.model.HomePreviewSectionsUiState
 import com.example.superlighting.ui.home.model.HomeSectionType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -31,6 +31,11 @@ class HomeViewModel @Inject constructor(
     companion object {
         private const val HOME_LIST_COUNT = 20
         private const val REMOTE_TYPE_IMAGE = 1
+        private val FALLBACK_PRESET = EdgePreset(
+            id = -1,
+            name = "Fallback",
+            colors = listOf(0xFFFF00FF.toInt(), 0xFF00E5FF.toInt())
+        )
     }
 
     private val _configState = MutableStateFlow(EdgeLightingConfig())
@@ -55,6 +60,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private var lastServiceState: Boolean? = null
+    private var loadPreviewJob: Job? = null
 
     init {
         observeConfig()
@@ -109,6 +115,31 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onEdgeWallpaperSelected(item: HomePreviewItemUi) {
+        viewModelScope.launch {
+            val selectedBackground = item.background
+            val current = _configState.value
+
+            EdgeLightingLiveConfigBus.publish(
+                current.copy(
+                    colorPresetIndex = item.presetId,
+                    colors = item.presetColors,
+                    borderStyleCategory = item.borderStyleCategory,
+                    borderStyleId = item.borderStyleId,
+                    borderStyleDrawableResId = item.borderStyleResId,
+                    backgroundId = selectedBackground?.id ?: current.backgroundId
+                )
+            )
+
+            edgeConfigRepository.saveColorPreset(item.presetId)
+            edgeConfigRepository.saveBorderStyleCategory(item.borderStyleCategory)
+            edgeConfigRepository.saveBorderStyleId(item.borderStyleId)
+            selectedBackground?.let { edgeConfigRepository.saveBackgroundId(it.id) }
+
+            _events.emit(HomeUiEvent.OpenPreviewEdgeWallpaper)
+        }
+    }
+
     private fun observeConfig() {
         viewModelScope.launch {
             edgeConfigRepository.getEdgeConfig().collect { config ->
@@ -128,7 +159,8 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun loadPreviewSections() {
-        viewModelScope.launch {
+        loadPreviewJob?.cancel()
+        loadPreviewJob = viewModelScope.launch {
             _previewState.value = _previewState.value.copy(isLoading = true)
 
             edgeConfigRepository.syncBackgrounds()
@@ -142,18 +174,19 @@ class HomeViewModel @Inject constructor(
                 types = setOf(REMOTE_TYPE_IMAGE)
             )
 
-            val random = Random(System.currentTimeMillis())
-            val themeEdgeItems = buildThemeEdgeItems(HOME_LIST_COUNT, random)
+            val themeEdgeSeeds = buildUniqueThemeSeeds(HOME_LIST_COUNT)
+            val edgeWallpaperSeeds = buildUniqueThemeSeeds(HOME_LIST_COUNT)
+            val liveWallpaperSeeds = buildUniqueThemeSeeds(HOME_LIST_COUNT)
+
+            val themeEdgeItems = buildThemeEdgeItems(themeEdgeSeeds)
             val edgeWallpaperItems = buildWallpaperItems(
-                count = HOME_LIST_COUNT,
-                random = random,
+                themeSeeds = edgeWallpaperSeeds,
                 backgrounds = imageBackgrounds,
                 sectionType = HomeSectionType.EDGE_LIGHT_WALLPAPER,
                 isLive = false
             )
             val liveItems = buildWallpaperItems(
-                count = HOME_LIST_COUNT,
-                random = random,
+                themeSeeds = liveWallpaperSeeds,
                 backgrounds = if (liveBackgrounds.isNotEmpty()) liveBackgrounds else imageBackgrounds,
                 sectionType = HomeSectionType.LIVE_WALLPAPER,
                 isLive = true
@@ -168,17 +201,15 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun buildThemeEdgeItems(count: Int, random: Random): List<HomePreviewItemUi> {
-        return List(count) { index ->
-            val preset = nextPreset(random)
-            val borderStyleEntry = nextBorderStyle(random)
-            val borderStyle = borderStyleEntry.item
+    private fun buildThemeEdgeItems(themeSeeds: List<ThemeSeed>): List<HomePreviewItemUi> {
+        return themeSeeds.mapIndexed { index, seed ->
+            val borderStyle = seed.borderStyle.item
             HomePreviewItemUi(
                 itemId = index.toLong(),
                 sectionType = HomeSectionType.THEME_EDGE,
-                presetId = preset.id,
-                presetColors = preset.colors,
-                borderStyleCategory = borderStyleEntry.category,
+                presetId = seed.preset.id,
+                presetColors = seed.preset.colors,
+                borderStyleCategory = seed.borderStyle.category,
                 borderStyleId = borderStyle.id,
                 borderStyleResId = borderStyle.iconResId
             )
@@ -186,23 +217,32 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun buildWallpaperItems(
-        count: Int,
-        random: Random,
+        themeSeeds: List<ThemeSeed>,
         backgrounds: List<BackgroundItem>,
         sectionType: HomeSectionType,
         isLive: Boolean
     ): List<HomePreviewItemUi> {
-        return List(count) { index ->
-            val preset = nextPreset(random)
-            val borderStyleEntry = nextBorderStyle(random)
-            val borderStyle = borderStyleEntry.item
-            val selectedBackground = backgrounds.randomOrNull(random)
+        val shuffledBackgrounds = backgrounds.distinctBy { it.id }.shuffled()
+        val hasBackgrounds = shuffledBackgrounds.isNotEmpty()
+        val seedsToUse = if (hasBackgrounds) {
+            themeSeeds.take(shuffledBackgrounds.size)
+        } else {
+            themeSeeds
+        }
+
+        return seedsToUse.mapIndexed { index, seed ->
+            val borderStyle = seed.borderStyle.item
+            val selectedBackground = if (hasBackgrounds) {
+                shuffledBackgrounds[index]
+            } else {
+                null
+            }
             HomePreviewItemUi(
                 itemId = index.toLong(),
                 sectionType = sectionType,
-                presetId = preset.id,
-                presetColors = preset.colors,
-                borderStyleCategory = borderStyleEntry.category,
+                presetId = seed.preset.id,
+                presetColors = seed.preset.colors,
+                borderStyleCategory = seed.borderStyle.category,
                 borderStyleId = borderStyle.id,
                 borderStyleResId = if (isLive) 0 else borderStyle.iconResId,
                 background = selectedBackground,
@@ -211,30 +251,40 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun nextPreset(random: Random): EdgePreset {
-        if (colorPresetPool.isEmpty()) {
-            return EdgePreset(id = -1, name = "Fallback", colors = listOf(0xFFFF00FF.toInt(), 0xFF00E5FF.toInt()))
+    private fun buildUniqueThemeSeeds(count: Int): List<ThemeSeed> {
+        if (count <= 0) return emptyList()
+
+        val presets = colorPresetPool.ifEmpty { listOf(FALLBACK_PRESET) }
+        val styles = borderStylePool.ifEmpty { listOf(FALLBACK_BORDER_STYLE) }
+
+        val allCombinations = ArrayList<ThemeSeed>(presets.size * styles.size)
+        val seenVisualSignatures = HashSet<String>(presets.size * styles.size)
+        presets.forEach { preset ->
+            styles.forEach { style ->
+                val visualSignature = "${preset.colors.joinToString(",")}|${style.item.id}"
+                if (seenVisualSignatures.add(visualSignature)) {
+                    allCombinations += ThemeSeed(preset = preset, borderStyle = style)
+                }
+            }
         }
-        return colorPresetPool[random.nextInt(colorPresetPool.size)]
+
+        return allCombinations
+            .shuffled()
+            .take(count)
     }
 
-    private fun nextBorderStyle(random: Random): BorderStyleEntry {
-        if (borderStylePool.isEmpty()) {
-            return BorderStyleEntry(
-                category = "animal",
-                item = BorderStyleItem(id = 0, iconResId = 0, name = "Default")
-            )
-        }
-        return borderStylePool[random.nextInt(borderStylePool.size)]
-    }
-
-    private fun List<BackgroundItem>.randomOrNull(random: Random): BackgroundItem? {
-        if (isEmpty()) return null
-        return this[random.nextInt(size)]
-    }
+    private data class ThemeSeed(
+        val preset: EdgePreset,
+        val borderStyle: BorderStyleEntry
+    )
 
     private data class BorderStyleEntry(
         val category: String,
         val item: BorderStyleItem
+    )
+
+    private val FALLBACK_BORDER_STYLE = BorderStyleEntry(
+        category = "animal",
+        item = BorderStyleItem(id = 0, iconResId = 0, name = "Default")
     )
 }
