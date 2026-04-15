@@ -44,6 +44,7 @@ class CustomizeViewModel @Inject constructor(
 
     private var sliderDebounceJob: Job? = null
     private var allRemoteBackgrounds: List<BackgroundItem> = emptyList()
+    private var lastEnabledBorderStyleId: Int = 0
 
     init {
         loadInitialData()
@@ -68,6 +69,9 @@ class CustomizeViewModel @Inject constructor(
     private fun observeConfig() {
         viewModelScope.launch {
             repository.getEdgeConfig().collect { config ->
+                if (config.borderStyleId > 0) {
+                    lastEnabledBorderStyleId = config.borderStyleId
+                }
                 val categoryDisplay = config.borderStyleCategory.replaceFirstChar {
                     it.uppercaseChar()
                 }
@@ -171,6 +175,7 @@ class CustomizeViewModel @Inject constructor(
             is CustomizeAction.SelectBorderStyle -> saveAction {
                 repository.saveBorderStyleId(action.id)
             }
+            is CustomizeAction.ToggleBorderStyle -> handleBorderStyleToggle(action.enabled)
             is CustomizeAction.ToggleNotch -> saveAction {
                 repository.saveNotchEnabled(action.enabled)
             }
@@ -285,6 +290,31 @@ class CustomizeViewModel @Inject constructor(
                     allRemoteBackgrounds.firstOrNull()?.id ?: EdgeLightingConfig.BACKGROUND_NONE_ID
                 )
             }
+        }
+    }
+
+    private fun handleBorderStyleToggle(enabled: Boolean) {
+        saveAction {
+            val currentState = _uiState.value
+            val currentId = currentState.config.borderStyleId
+            if (!enabled) {
+                if (currentId > 0) {
+                    lastEnabledBorderStyleId = currentId
+                }
+                repository.saveBorderStyleId(0)
+                return@saveAction
+            }
+
+            val preferredId = when {
+                currentId > 0 -> currentId
+                lastEnabledBorderStyleId > 0 &&
+                    currentState.borderStyleItems.any { it.id == lastEnabledBorderStyleId } ->
+                    lastEnabledBorderStyleId
+                currentState.borderStyleItems.isNotEmpty() ->
+                    currentState.borderStyleItems.first().id
+                else -> 0
+            }
+            repository.saveBorderStyleId(preferredId)
         }
     }
 

@@ -16,7 +16,6 @@
         android:textColor="@color/neutral_200"
         android:textSize="@dimen/_12ssp" />
 
-    <!-- Color Mode Radio Group: 3 trên, 2 dưới -->
     <LinearLayout
         android:id="@+id/rgColorMode"
         android:layout_width="match_parent"
@@ -24,73 +23,162 @@
         android:layout_marginTop="@dimen/_6sdp"
         android:orientation="vertical">
 
-        <RadioGroup
+        <LinearLayout
             android:id="@+id/rgColorModeTop"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbOneColor"
-                style="@style/CustomizeRadioButton"
+            <LinearLayout
+                android:id="@+id/optionOneColor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/one_color" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbTwoColor"
-                style="@style/CustomizeRadioButton"
+                <ImageView
+                    android:id="@+id/rbOneColor"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@string/one_color"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="@string/one_color"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/optionTwoColor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/two_color" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbThreeColor"
-                style="@style/CustomizeRadioButton"
+                <ImageView
+                    android:id="@+id/rbTwoColor"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@string/two_color"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="@string/two_color"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/optionThreeColor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/three_color" />
-        </RadioGroup>
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
 
-        <RadioGroup
+                <ImageView
+                    android:id="@+id/rbThreeColor"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@string/three_color"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="@string/three_color"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/rgColorModeBottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
             android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbFourColor"
-                style="@style/CustomizeRadioButton"
+            <LinearLayout
+                android:id="@+id/optionFourColor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/four_color" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbCustomColor"
-                style="@style/CustomizeRadioButton"
+                <ImageView
+                    android:id="@+id/rbFourColor"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@string/four_color"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="@string/four_color"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/optionCustomColor"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/custom" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/rbCustomColor"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="@string/custom"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="@string/custom"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
 
             <Space
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1" />
-        </RadioGroup>
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Color Preset Grid -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvColorPresets"
         android:layout_width="match_parent"

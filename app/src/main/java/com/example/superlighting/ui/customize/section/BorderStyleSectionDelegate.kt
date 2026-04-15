@@ -110,12 +110,6 @@ class BorderStyleGridAdapter(
     fun setSelectedId(selected: Int) {
         if (this.selectedId != selected) {
             this.selectedId = selected
-            // We use notifyDataSetChanged here because we do not want to iterate and find position.
-            // Wait, actually relying on DiffUtil requires us to force bind the change. A clean trick:
-            // submitList with a mapped list, BUT since we hold items state externally, we can just trigger a partial rebind.
-            // Since we passed `itemAnimator = null`, a quick notifyDataSetChanged for highlighting is cheap,
-            // OR even better: just notify the specific items. 
-            // For optimal performance:
             notifyDataSetChanged()
         }
     }

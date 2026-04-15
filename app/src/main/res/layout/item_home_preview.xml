@@ -46,21 +46,25 @@
             android:src="@drawable/ic_video"
             android:contentDescription="@string/home_live_label"
             android:visibility="gone" />
+
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmerLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:shimmer_auto_start="false"
+            app:shimmer_base_alpha="0.62"
+            app:shimmer_duration="900">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/background_placeholder" />
+        </com.facebook.shimmer.ShimmerFrameLayout>
     </FrameLayout>
 
     <com.example.superlighting.ui.home.view.StaticEdgePreviewView
         android:id="@+id/vOuterGradient"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
-    <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmerLayout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:shimmer_auto_start="false"
-        app:shimmer_base_alpha="0.62"
-        app:shimmer_duration="900">
-
-    </com.facebook.shimmer.ShimmerFrameLayout>
 
 </FrameLayout>

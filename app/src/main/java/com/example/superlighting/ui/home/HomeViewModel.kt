@@ -31,6 +31,7 @@ class HomeViewModel @Inject constructor(
     companion object {
         private const val HOME_LIST_COUNT = 20
         private const val REMOTE_TYPE_IMAGE = 1
+        private const val REMOTE_TYPE_LIVE = 3
         private val FALLBACK_PRESET = EdgePreset(
             id = -1,
             name = "Fallback",
@@ -171,7 +172,7 @@ class HomeViewModel @Inject constructor(
             )
             val liveBackgrounds = edgeConfigRepository.getRandomBackgrounds(
                 limit = HOME_LIST_COUNT * 2,
-                types = setOf(REMOTE_TYPE_IMAGE)
+                types = setOf(REMOTE_TYPE_LIVE)
             )
 
             val themeEdgeSeeds = buildUniqueThemeSeeds(HOME_LIST_COUNT)

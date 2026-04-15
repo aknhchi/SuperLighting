@@ -55,5 +55,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/viewAnchor" />
 
+    <ImageView
+        android:id="@+id/ivLiveBadge"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:layout_marginEnd="@dimen/_6sdp"
+        android:contentDescription="@string/home_live_label"
+        android:padding="@dimen/_2sdp"
+        android:src="@drawable/ic_video"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/viewAnchor"
+        app:layout_constraintTop_toTopOf="@id/viewAnchor" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

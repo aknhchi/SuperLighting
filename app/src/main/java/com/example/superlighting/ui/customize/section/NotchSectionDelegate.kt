@@ -4,8 +4,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -25,7 +23,7 @@ class NotchSectionDelegate(
     private val onAction: (CustomizeAction) -> Unit
 ) {
     // Toggle switch
-    private val switchNotch: com.google.android.material.switchmaterial.SwitchMaterial =
+    private val switchNotch: ImageView =
         itemView.findViewById(R.id.switchNotch)
 
     // Type cards
@@ -41,9 +39,10 @@ class NotchSectionDelegate(
 
     // Hole / Infinity sliders
     private val groupHole: View = itemView.findViewById(R.id.groupHoleSliders)
-    private val rgHoleShape: RadioGroup = itemView.findViewById(R.id.rgHoleShape)
-    private val rbCircle: RadioButton = itemView.findViewById(R.id.rbCircle)
-    private val rbRound: RadioButton = itemView.findViewById(R.id.rbRound)
+    private val optionCircle: View = itemView.findViewById(R.id.optionCircle)
+    private val optionRound: View = itemView.findViewById(R.id.optionRound)
+    private val rbCircle: ImageView = itemView.findViewById(R.id.rbCircle)
+    private val rbRound: ImageView = itemView.findViewById(R.id.rbRound)
     private val seekHolePosH: SeekBar = itemView.findViewById(R.id.seekHolePosH)
     private val seekHolePosV: SeekBar = itemView.findViewById(R.id.seekHolePosV)
     // Circle-only
@@ -64,6 +63,12 @@ class NotchSectionDelegate(
             NotchType.HOLE to R.drawable.icon_enable_hole,
             NotchType.INFINITY to R.drawable.icon_enable_infinity
         )
+        val NOTCH_TYPE_ICONS_SELECTED = mapOf(
+            NotchType.FULL to R.drawable.icon_enable_full_true,
+            NotchType.NOTCH to R.drawable.icon_enable_notch_true,
+            NotchType.HOLE to R.drawable.icon_enable_hole_true,
+            NotchType.INFINITY to R.drawable.icon_enable_infinity_true
+        )
     }
 
     fun bind(config: EdgeLightingConfig) {
@@ -77,10 +82,16 @@ class NotchSectionDelegate(
     // ======================== Interactions ========================
 
     private fun bindSwitch(config: EdgeLightingConfig) {
-        switchNotch.setOnCheckedChangeListener(null)
-        switchNotch.isChecked = config.notchEnabled
-        switchNotch.setOnCheckedChangeListener { _, isChecked ->
-            onAction(CustomizeAction.ToggleNotch(isChecked))
+        val isEnabled = config.notchEnabled
+        switchNotch.setImageResource(
+            if (isEnabled) {
+                R.drawable.ic_swich_true
+            } else {
+                R.drawable.ic_swich_false
+            }
+        )
+        switchNotch.setOnClickListener {
+            onAction(CustomizeAction.ToggleNotch(!isEnabled))
         }
     }
 
@@ -98,6 +109,8 @@ class NotchSectionDelegate(
             child.setBackgroundResource(
                 if (isSelected) R.drawable.bg_item_selected else R.drawable.bg_item_default
             )
+            val iconView = (child as? LinearLayout)?.getChildAt(0) as? ImageView
+            iconView?.setImageResource(getNotchTypeIconRes(type, isSelected))
         }
     }
 
@@ -202,19 +215,15 @@ class NotchSectionDelegate(
     }
 
     private fun bindHoleSliders(config: EdgeLightingConfig) {
-        // Radio group
-        rgHoleShape.setOnCheckedChangeListener(null)
-        if (config.holeShape == EdgeLightingConfig.HOLE_SHAPE_CIRCLE) {
-            rbCircle.isChecked = true
-        } else {
-            rbRound.isChecked = true
+        val isCircle = config.holeShape == EdgeLightingConfig.HOLE_SHAPE_CIRCLE
+        setRadioIcon(rbCircle, isCircle)
+        setRadioIcon(rbRound, !isCircle)
+
+        optionCircle.setOnClickListener {
+            onAction(CustomizeAction.SelectHoleShape(EdgeLightingConfig.HOLE_SHAPE_CIRCLE))
         }
-        rgHoleShape.setOnCheckedChangeListener { _, checkedId ->
-            val shape = if (checkedId == R.id.rbCircle)
-                EdgeLightingConfig.HOLE_SHAPE_CIRCLE
-            else
-                EdgeLightingConfig.HOLE_SHAPE_ROUND
-            onAction(CustomizeAction.SelectHoleShape(shape))
+        optionRound.setOnClickListener {
+            onAction(CustomizeAction.SelectHoleShape(EdgeLightingConfig.HOLE_SHAPE_ROUND))
         }
 
         bindSeekBar(seekHolePosH, config.holePosH,
@@ -261,5 +270,23 @@ class NotchSectionDelegate(
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
+    }
+
+    private fun setRadioIcon(view: ImageView, isSelected: Boolean) {
+        view.setImageResource(
+            if (isSelected) {
+                R.drawable.radio_true
+            } else {
+                R.drawable.radio_false
+            }
+        )
+    }
+
+    private fun getNotchTypeIconRes(type: NotchType, isSelected: Boolean): Int {
+        return if (isSelected) {
+            NOTCH_TYPE_ICONS_SELECTED[type] ?: (NOTCH_TYPE_ICONS[type] ?: R.drawable.icon_enable_full)
+        } else {
+            NOTCH_TYPE_ICONS[type] ?: R.drawable.icon_enable_full
+        }
     }
 }

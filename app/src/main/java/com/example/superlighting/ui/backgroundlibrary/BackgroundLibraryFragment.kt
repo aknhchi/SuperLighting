@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentBackgroundLibraryBinding
 import com.example.superlighting.ui.backgroundlibrary.adapter.BackgroundLibraryAdapter
+import com.example.superlighting.util.setTextColorGradient
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -26,7 +27,7 @@ class BackgroundLibraryFragment : BaseFragment<FragmentBackgroundLibraryBinding>
 
     override fun initView() {
         initAdapter()
-
+        binding.tvAppName.setTextColorGradient()
         binding.btnBack.setOnClickListener {
             findNavController().popBackStack()
         }

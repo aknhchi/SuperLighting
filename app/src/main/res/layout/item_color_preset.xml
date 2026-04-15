@@ -13,11 +13,10 @@
         android:padding="@dimen/_5sdp">
 
         <!-- Color dots will be added programmatically -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/layoutColors"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="horizontal" />
+            android:layout_gravity="center" />
     </FrameLayout>
 </FrameLayout>

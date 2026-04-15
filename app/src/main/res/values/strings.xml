@@ -86,6 +86,9 @@
     <string name="background_library_title">Background</string>
     <string name="theme_edge_library_title">Theme Edge</string>
     <string name="edge_wallpaper_library_title">Edge light wallpaper</string>
+    <string name="wallpaper_library_title">Wallpaper</string>
+    <string name="wallpaper_tab_live">Live</string>
+    <string name="wallpaper_tab_image">Image</string>
     <string name="loading">Loading</string>
     <string name="video">Video</string>
     <string name="please_wait_a_moment">Please wait a moment</string>

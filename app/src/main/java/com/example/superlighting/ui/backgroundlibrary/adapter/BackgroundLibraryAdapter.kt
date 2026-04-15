@@ -14,8 +14,13 @@ import com.example.superlighting.domain.model.BackgroundItem
 import timber.log.Timber
 
 class BackgroundLibraryAdapter(
-    private val onClick: (BackgroundItem) -> Unit
+    private val onClick: (BackgroundItem) -> Unit,
+    private val showLiveBadge: Boolean = false
 ) : PagingDataAdapter<BackgroundItem, BackgroundLibraryAdapter.BackgroundViewHolder>(DiffCallback()) {
+
+    companion object {
+        private const val REMOTE_TYPE_LIVE = 3
+    }
 
 
     private var selectedBackgroundId: Int = -1
@@ -54,12 +59,15 @@ class BackgroundLibraryAdapter(
             if (item == null) {
                 showLoading(true)
                 binding.vSelectedBorder.visibility = View.GONE
+                binding.ivLiveBadge.visibility = View.GONE
                 binding.root.setOnClickListener(null)
                 return
             }
 
             binding.vSelectedBorder.visibility =
                 if (item.id == selectedBackgroundId) View.VISIBLE else View.GONE
+            binding.ivLiveBadge.visibility =
+                if (showLiveBadge && item.remoteType == REMOTE_TYPE_LIVE) View.VISIBLE else View.GONE
 
 
             binding.imgBg.load(item.displayThumb) {

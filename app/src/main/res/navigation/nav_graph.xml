@@ -34,6 +34,14 @@
             app:popExitAnim="@anim/nav_default_pop_exit_anim" />
 
         <action
+            android:id="@+id/action_home_to_wallpaper_library"
+            app:destination="@id/wallpaperFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+
+        <action
             android:id="@+id/action_home_to_preview_edge"
             app:destination="@id/previewEdgeFragment"
             app:enterAnim="@anim/nav_default_enter_anim"
@@ -143,6 +151,11 @@
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
             app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
+
+    <fragment
+        android:id="@+id/wallpaperFragment"
+        android:name="com.example.superlighting.ui.wallpaper.WallpaperFragment"
+        android:label="@string/wallpaper_library_title" />
     <fragment
         android:id="@+id/liveWallpaperResultPlaceholderFragment"
         android:name="com.example.superlighting.ui.livewallpaperresult.LiveWallpaperResultPlaceholderFragment"

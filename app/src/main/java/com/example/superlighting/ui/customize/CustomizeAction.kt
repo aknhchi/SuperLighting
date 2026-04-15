@@ -18,6 +18,7 @@ sealed interface CustomizeAction {
 
     data class SelectBorderStyleCategory(val category: String) : CustomizeAction
     data class SelectBorderStyle(val id: Int) : CustomizeAction
+    data class ToggleBorderStyle(val enabled: Boolean) : CustomizeAction
 
     data class ToggleNotch(val enabled: Boolean) : CustomizeAction
     data class SelectNotchType(val type: NotchType) : CustomizeAction

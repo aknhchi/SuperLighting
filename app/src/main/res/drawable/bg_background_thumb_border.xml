@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="#00000000" />
-    <corners android:radius="@dimen/_12sdp" />
+    <corners android:radius="@dimen/_4sdp" />
     <stroke
         android:width="2dp"
         android:color="@color/background_selected_border" />

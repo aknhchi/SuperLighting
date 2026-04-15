@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentHomeBinding
 import com.example.superlighting.engine.EdgeLightingConfig
@@ -27,6 +28,7 @@ import com.example.superlighting.util.invisible
 import com.example.superlighting.util.setOnSingleClickListener
 import com.example.superlighting.util.setTextColorGradient
 import com.example.superlighting.util.visible
+import com.facebook.shimmer.ShimmerFrameLayout
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -91,6 +93,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         binding.ivEdgeWallpaperMore.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_edge_wallpaper_library)
         }
+        binding.ivLiveWallpaperMore.setOnSingleClickListener {
+            safeNav(com.example.superlighting.R.id.action_home_to_wallpaper_library)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
@@ -112,32 +117,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             edgeWallpaperAdapter.submitList(state.edgeWallpaperItems)
             liveWallpaperAdapter.submitList(state.liveWallpaperItems)
 
-            val isInitialLoading = state.isLoading &&
-                state.themeEdgeItems.isEmpty() &&
-                state.edgeWallpaperItems.isEmpty() &&
-                state.liveWallpaperItems.isEmpty()
+            val showThemeSkeleton = state.isLoading && state.themeEdgeItems.isEmpty()
+            val showEdgeSkeleton = state.isLoading && state.edgeWallpaperItems.isEmpty()
+            val showLiveSkeleton = state.isLoading && state.liveWallpaperItems.isEmpty()
 
-            if (isInitialLoading) {
-                binding.rvThemeSkeleton.shimmerContainer.visible()
-                binding.rvThemeSkeleton.shimmerContainer.startShimmer()
-                binding.rvThemeEdge.invisible()
-                binding.rvEdgeWallpaperSkeleton.shimmerContainer.visible()
-                binding.rvEdgeWallpaperSkeleton.shimmerContainer.startShimmer()
-                binding.rvEdgeWallpaper.invisible()
-                binding.rvLiveWallpaperSkeleton.shimmerContainer.visible()
-                binding.rvLiveWallpaperSkeleton.shimmerContainer.startShimmer()
-                binding.rvLiveWallpaper.invisible()
-            } else {
-                binding.rvThemeSkeleton.shimmerContainer.stopShimmer()
-                binding.rvThemeSkeleton.shimmerContainer.gone()
-                binding.rvThemeEdge.visible()
-                binding.rvEdgeWallpaperSkeleton.shimmerContainer.stopShimmer()
-                binding.rvEdgeWallpaperSkeleton.shimmerContainer.gone()
-                binding.rvEdgeWallpaper.visible()
-                binding.rvLiveWallpaperSkeleton.shimmerContainer.stopShimmer()
-                binding.rvLiveWallpaperSkeleton.shimmerContainer.gone()
-                binding.rvLiveWallpaper.visible()
-            }
+            updateSectionSkeleton(
+                shouldShowSkeleton = showThemeSkeleton,
+                skeleton = binding.rvThemeSkeleton.shimmerContainer,
+                listView = binding.rvThemeEdge
+            )
+            updateSectionSkeleton(
+                shouldShowSkeleton = showEdgeSkeleton,
+                skeleton = binding.rvEdgeWallpaperSkeleton.shimmerContainer,
+                listView = binding.rvEdgeWallpaper
+            )
+            updateSectionSkeleton(
+                shouldShowSkeleton = showLiveSkeleton,
+                skeleton = binding.rvLiveWallpaperSkeleton.shimmerContainer,
+                listView = binding.rvLiveWallpaper
+            )
         }
 
         collectFlowSafely(viewModel.events) { event ->
@@ -303,5 +301,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 com.example.superlighting.R.drawable.ic_swich_false
             }
         )
+    }
+
+    private fun updateSectionSkeleton(
+        shouldShowSkeleton: Boolean,
+        skeleton: ShimmerFrameLayout,
+        listView: RecyclerView
+    ) {
+        if (shouldShowSkeleton) {
+            skeleton.visible()
+            skeleton.startShimmer()
+            listView.invisible()
+        } else {
+            skeleton.stopShimmer()
+            skeleton.gone()
+            listView.visible()
+        }
     }
 }
