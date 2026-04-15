@@ -52,8 +52,8 @@ class ColorPresetAdapter(
         if (colors.isEmpty()) return
 
         val density = dotContainer.context.resources.displayMetrics.density
-        val dotSize = (8f * density).toInt().coerceAtLeast(1)
-        val inset = (2f * density).toInt()
+        val dotSize = (9f * density).toInt().coerceAtLeast(1)
+        val inset = (1f * density).toInt().coerceAtLeast(1)
         val visibleColors = colors.take(4)
 
         when (visibleColors.size) {

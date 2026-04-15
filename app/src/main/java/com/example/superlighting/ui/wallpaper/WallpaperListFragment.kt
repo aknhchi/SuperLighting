@@ -1,7 +1,6 @@
 package com.example.superlighting.ui.wallpaper
 
 import android.view.View
-import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -10,7 +9,9 @@ import androidx.paging.LoadState
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentWallpaperListBinding
+import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.ui.backgroundlibrary.adapter.BackgroundLibraryAdapter
+import com.example.superlighting.ui.previewwallpaper.PreviewWallpaperNav
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -25,7 +26,9 @@ class WallpaperListFragment : BaseFragment<FragmentWallpaperListBinding>(
 
         fun newInstance(remoteType: Int): WallpaperListFragment {
             return WallpaperListFragment().apply {
-                arguments = bundleOf(ARG_REMOTE_TYPE to remoteType)
+                arguments = android.os.Bundle().apply {
+                    putInt(ARG_REMOTE_TYPE, remoteType)
+                }
             }
         }
     }
@@ -35,7 +38,7 @@ class WallpaperListFragment : BaseFragment<FragmentWallpaperListBinding>(
 
     override fun initView() {
         wallpaperAdapter = BackgroundLibraryAdapter(
-            onClick = viewModel::onWallpaperSelected,
+            onClick = ::onWallpaperClicked,
             showLiveBadge = true
         )
         binding.rvWallpaper.apply {
@@ -53,6 +56,18 @@ class WallpaperListFragment : BaseFragment<FragmentWallpaperListBinding>(
             binding.tvWait.visibility = if (isInitialLoading) View.VISIBLE else View.GONE
             binding.rvWallpaper.visibility = if (isInitialLoading) View.INVISIBLE else View.VISIBLE
         }
+    }
+
+    private fun onWallpaperClicked(item: BackgroundItem) {
+        safeNav(
+            com.example.superlighting.R.id.action_wallpaper_to_preview_wallpaper,
+            PreviewWallpaperNav.bundle(
+                wallpaperId = item.id,
+                wallpaperSource = item.imageUrl,
+                wallpaperThumb = item.displayThumb,
+                wallpaperType = item.remoteType
+            )
+        )
     }
 
     override fun observeData() {

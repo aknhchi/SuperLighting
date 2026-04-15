@@ -22,6 +22,7 @@ import com.example.superlighting.ui.home.adapter.EdgeWallpaperPreviewAdapter
 import com.example.superlighting.ui.home.adapter.LiveWallpaperPreviewAdapter
 import com.example.superlighting.ui.home.adapter.ThemeEdgePreviewAdapter
 import com.example.superlighting.ui.home.model.HomePreviewItemUi
+import com.example.superlighting.ui.previewwallpaper.PreviewWallpaperNav
 import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.invisible
@@ -191,9 +192,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         viewModel.onEdgeWallpaperSelected(item)
     }
 
-    @Suppress("UNUSED_PARAMETER")
     private fun onLiveWallpaperClicked(item: HomePreviewItemUi) {
-        // Reserve click for next logic
+        val background = item.background ?: return
+        safeNav(
+            com.example.superlighting.R.id.action_home_to_preview_wallpaper,
+            PreviewWallpaperNav.bundle(
+                wallpaperId = background.id,
+                wallpaperSource = background.imageUrl,
+                wallpaperThumb = background.displayThumb,
+                wallpaperType = background.remoteType
+            )
+        )
     }
 
     private fun setupSwitches() {

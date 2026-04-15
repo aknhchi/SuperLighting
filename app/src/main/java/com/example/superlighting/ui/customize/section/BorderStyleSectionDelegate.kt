@@ -145,7 +145,6 @@ class BorderStyleDiffCallback : DiffUtil.ItemCallback<BorderStyleItem>() {
     }
 
     override fun areContentsTheSame(oldItem: BorderStyleItem, newItem: BorderStyleItem): Boolean {
-        // Only icon and id really matter, UI state is handled externally by selectedId
         return oldItem.iconResId == newItem.iconResId
     }
 }
