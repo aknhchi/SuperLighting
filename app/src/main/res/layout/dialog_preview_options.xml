@@ -9,63 +9,6 @@
     android:padding="@dimen/_12sdp">
 
     <LinearLayout
-        android:id="@+id/rowAll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/_24sdp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/sf_pro_display"
-            android:text="@string/preview_mode_all"
-            android:textColor="@color/neutral_200"
-            android:textSize="@dimen/_11ssp" />
-
-        <FrameLayout
-            android:layout_width="@dimen/_12sdp"
-            android:layout_height="@dimen/_12sdp"
-            android:background="@drawable/bg_preview_all_indicator_ring"
-            android:padding="@dimen/_2sdp">
-
-            <View
-                android:id="@+id/vAllDot"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_preview_all_indicator_dot"
-                android:visibility="invisible" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/rowEnable"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/_24sdp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/sf_pro_display"
-            android:text="@string/preview_mode_enable"
-            android:textColor="@color/neutral_200"
-            android:textSize="@dimen/_11ssp" />
-
-        <ImageView
-            android:id="@+id/switchEnable"
-            android:layout_width="@dimen/_30sdp"
-            android:layout_height="@dimen/_16sdp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@null"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_swich_false" />
-    </LinearLayout>
-
-    <LinearLayout
         android:id="@+id/rowOverApps"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

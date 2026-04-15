@@ -6,6 +6,8 @@ import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.domain.model.BorderStyleItem
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.repository.EdgeConfigRepository
+import com.example.superlighting.engine.EdgeLightingConfig
+import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import com.example.superlighting.ui.themeedgelibrary.model.ThemeEdgeLibraryItemUi
 import com.example.superlighting.ui.themeedgelibrary.model.ThemeEdgeLibraryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,6 +44,7 @@ class ThemeEdgeLibraryViewModel @Inject constructor(
 
     private val _events = MutableSharedFlow<ThemeEdgeLibraryUiEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<ThemeEdgeLibraryUiEvent> = _events.asSharedFlow()
+    private var latestConfig: EdgeLightingConfig = EdgeLightingConfig()
 
     private val presetPool: List<EdgePreset> by lazy {
         repository.getColorPresets()
@@ -63,16 +66,26 @@ class ThemeEdgeLibraryViewModel @Inject constructor(
 
     fun onEdgeSelected(item: ThemeEdgeLibraryItemUi) {
         viewModelScope.launch {
+            EdgeLightingLiveConfigBus.publish(
+                latestConfig.copy(
+                    colorPresetIndex = item.presetId,
+                    colors = item.colors,
+                    borderStyleCategory = item.borderStyleCategory,
+                    borderStyleId = item.borderStyleId,
+                    borderStyleDrawableResId = item.borderStyleResId
+                )
+            )
             repository.saveColorPreset(item.presetId)
             repository.saveBorderStyleCategory(item.borderStyleCategory)
             repository.saveBorderStyleId(item.borderStyleId)
-            _events.emit(ThemeEdgeLibraryUiEvent.Close)
+            _events.emit(ThemeEdgeLibraryUiEvent.OpenPreviewEdge)
         }
     }
 
     private fun observeSelectedConfig() {
         viewModelScope.launch {
             repository.getEdgeConfig().collect { config ->
+                latestConfig = config
                 _uiState.update { state ->
                     state.copy(
                         selectedItemId = createItemId(

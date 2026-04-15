@@ -8,6 +8,7 @@ import com.example.superlighting.domain.model.BorderStyleItem
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
+import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import com.example.superlighting.ui.home.model.HomePreviewItemUi
 import com.example.superlighting.ui.home.model.HomePreviewSectionsUiState
 import com.example.superlighting.ui.home.model.HomeSectionType
@@ -44,8 +45,13 @@ class HomeViewModel @Inject constructor(
     private val colorPresetPool: List<EdgePreset> by lazy {
         edgeConfigRepository.getColorPresets()
     }
-    private val borderStylePool: List<BorderStyleItem> by lazy {
-        BorderStyleData.getCategories().flatMap { BorderStyleData.getItemsByCategory(it) }
+    private val borderStylePool: List<BorderStyleEntry> by lazy {
+        BorderStyleData.getCategories()
+            .map { it.lowercase() }
+            .flatMap { category ->
+                BorderStyleData.getItemsByCategory(category)
+                    .map { style -> BorderStyleEntry(category = category, item = style) }
+            }
     }
 
     private var lastServiceState: Boolean? = null
@@ -80,6 +86,26 @@ class HomeViewModel @Inject constructor(
     fun setHomeScreenEnabled(enabled: Boolean) {
         viewModelScope.launch {
             edgeConfigRepository.setHomeScreenEnabled(enabled)
+        }
+    }
+
+    fun onThemeEdgeSelected(item: HomePreviewItemUi) {
+        viewModelScope.launch {
+            val current = _configState.value
+            EdgeLightingLiveConfigBus.publish(
+                current.copy(
+                    colorPresetIndex = item.presetId,
+                    colors = item.presetColors,
+                    borderStyleCategory = item.borderStyleCategory,
+                    borderStyleId = item.borderStyleId,
+                    borderStyleDrawableResId = item.borderStyleResId
+                )
+            )
+
+            edgeConfigRepository.saveColorPreset(item.presetId)
+            edgeConfigRepository.saveBorderStyleCategory(item.borderStyleCategory)
+            edgeConfigRepository.saveBorderStyleId(item.borderStyleId)
+            _events.emit(HomeUiEvent.OpenPreviewEdge)
         }
     }
 
@@ -145,11 +171,15 @@ class HomeViewModel @Inject constructor(
     private fun buildThemeEdgeItems(count: Int, random: Random): List<HomePreviewItemUi> {
         return List(count) { index ->
             val preset = nextPreset(random)
-            val borderStyle = nextBorderStyle(random)
+            val borderStyleEntry = nextBorderStyle(random)
+            val borderStyle = borderStyleEntry.item
             HomePreviewItemUi(
                 itemId = index.toLong(),
                 sectionType = HomeSectionType.THEME_EDGE,
+                presetId = preset.id,
                 presetColors = preset.colors,
+                borderStyleCategory = borderStyleEntry.category,
+                borderStyleId = borderStyle.id,
                 borderStyleResId = borderStyle.iconResId
             )
         }
@@ -164,12 +194,16 @@ class HomeViewModel @Inject constructor(
     ): List<HomePreviewItemUi> {
         return List(count) { index ->
             val preset = nextPreset(random)
-            val borderStyle = nextBorderStyle(random)
+            val borderStyleEntry = nextBorderStyle(random)
+            val borderStyle = borderStyleEntry.item
             val selectedBackground = backgrounds.randomOrNull(random)
             HomePreviewItemUi(
                 itemId = index.toLong(),
                 sectionType = sectionType,
+                presetId = preset.id,
                 presetColors = preset.colors,
+                borderStyleCategory = borderStyleEntry.category,
+                borderStyleId = borderStyle.id,
                 borderStyleResId = if (isLive) 0 else borderStyle.iconResId,
                 background = selectedBackground,
                 isLive = isLive
@@ -184,9 +218,12 @@ class HomeViewModel @Inject constructor(
         return colorPresetPool[random.nextInt(colorPresetPool.size)]
     }
 
-    private fun nextBorderStyle(random: Random): BorderStyleItem {
+    private fun nextBorderStyle(random: Random): BorderStyleEntry {
         if (borderStylePool.isEmpty()) {
-            return BorderStyleItem(id = -1, iconResId = 0, name = "Default")
+            return BorderStyleEntry(
+                category = "animal",
+                item = BorderStyleItem(id = 0, iconResId = 0, name = "Default")
+            )
         }
         return borderStylePool[random.nextInt(borderStylePool.size)]
     }
@@ -195,4 +232,9 @@ class HomeViewModel @Inject constructor(
         if (isEmpty()) return null
         return this[random.nextInt(size)]
     }
+
+    private data class BorderStyleEntry(
+        val category: String,
+        val item: BorderStyleItem
+    )
 }

@@ -70,8 +70,14 @@ class ThemeEdgeLibraryFragment : BaseFragment<FragmentThemeEdgeLibraryBinding>(
         }
 
         collectFlowSafely(viewModel.events) { event ->
-            if (event is ThemeEdgeLibraryUiEvent.Close) {
-                findNavController().popBackStack()
+            when (event) {
+                ThemeEdgeLibraryUiEvent.Close -> {
+                    findNavController().popBackStack()
+                }
+
+                ThemeEdgeLibraryUiEvent.OpenPreviewEdge -> {
+                    safeNav(com.example.superlighting.R.id.action_theme_edge_library_to_preview_edge)
+                }
             }
         }
     }

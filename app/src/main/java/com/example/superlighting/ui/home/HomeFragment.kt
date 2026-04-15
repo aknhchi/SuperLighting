@@ -140,6 +140,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         collectFlowSafely(viewModel.events) { event ->
             when (event) {
                 is HomeUiEvent.SyncServiceState -> syncServiceState(event.shouldRun)
+                HomeUiEvent.OpenPreviewEdge -> {
+                    safeNav(com.example.superlighting.R.id.action_home_to_preview_edge)
+                }
             }
         }
     }
@@ -167,9 +170,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
     }
 
-    @Suppress("UNUSED_PARAMETER")
     private fun onThemeEdgeClicked(item: HomePreviewItemUi) {
-        // Reserve click for next logic
+        viewModel.onThemeEdgeSelected(item)
     }
 
     @Suppress("UNUSED_PARAMETER")

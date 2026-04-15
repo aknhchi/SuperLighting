@@ -12,7 +12,10 @@ enum class HomeSectionType {
 data class HomePreviewItemUi(
     val itemId: Long,
     val sectionType: HomeSectionType,
+    val presetId: Int = 0,
     val presetColors: List<Int>,
+    val borderStyleCategory: String = "animal",
+    val borderStyleId: Int = 0,
     @DrawableRes val borderStyleResId: Int = 0,
     val background: BackgroundItem? = null,
     val isLive: Boolean = false

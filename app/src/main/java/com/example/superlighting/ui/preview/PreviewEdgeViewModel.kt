@@ -2,9 +2,7 @@ package com.example.superlighting.ui.preview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.superlighting.domain.repository.DeviceWallpaperManager
 import com.example.superlighting.domain.repository.EdgeConfigRepository
-import com.example.superlighting.domain.repository.WallpaperTarget
 import com.example.superlighting.engine.EdgeLightingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,14 +29,12 @@ data class PreviewEdgeUiState(
 
 sealed interface PreviewEdgeUiEvent {
     data class SyncServiceState(val shouldRun: Boolean) : PreviewEdgeUiEvent
-    data class ApplyCompleted(val wallpaperApplied: Boolean) : PreviewEdgeUiEvent
-    data object WallpaperApplyFailed : PreviewEdgeUiEvent
+    data object ApplyCompleted : PreviewEdgeUiEvent
 }
 
 @HiltViewModel
 class PreviewEdgeViewModel @Inject constructor(
-    private val repository: EdgeConfigRepository,
-    private val wallpaperManager: DeviceWallpaperManager
+    private val repository: EdgeConfigRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PreviewEdgeUiState())
@@ -60,10 +56,7 @@ class PreviewEdgeViewModel @Inject constructor(
         }
     }
 
-    fun apply(
-        wallpaperTarget: WallpaperTarget?,
-        selectionOverride: PreviewModeSelection? = null
-    ) {
+    fun apply(selectionOverride: PreviewModeSelection? = null) {
         val currentState = _uiState.value
         if (currentState.isApplying) return
 
@@ -76,27 +69,7 @@ class PreviewEdgeViewModel @Inject constructor(
 
                 val shouldRunService = normalizedSelection.enabled && normalizedSelection.hasAnyMode
                 _events.emit(PreviewEdgeUiEvent.SyncServiceState(shouldRunService))
-
-                val shouldApplyWallpaper = currentState.config.hasBackground
-                if (!shouldApplyWallpaper) {
-                    _events.emit(PreviewEdgeUiEvent.ApplyCompleted(wallpaperApplied = false))
-                    return@launch
-                }
-
-                val source = currentState.config.backgroundUri
-                val target = wallpaperTarget
-
-                val success = if (source.isBlank() || target == null) {
-                    false
-                } else {
-                    wallpaperManager.setWallpaper(source, target)
-                }
-
-                if (success) {
-                    _events.emit(PreviewEdgeUiEvent.ApplyCompleted(wallpaperApplied = true))
-                } else {
-                    _events.emit(PreviewEdgeUiEvent.WallpaperApplyFailed)
-                }
+                _events.emit(PreviewEdgeUiEvent.ApplyCompleted)
             } finally {
                 _uiState.update { it.copy(isApplying = false) }
                 modeSelectionDirty = false

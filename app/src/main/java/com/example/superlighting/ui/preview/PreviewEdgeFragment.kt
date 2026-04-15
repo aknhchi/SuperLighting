@@ -16,7 +16,6 @@ import androidx.navigation.fragment.findNavController
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeBinding
-import com.example.superlighting.domain.repository.WallpaperTarget
 import com.example.superlighting.service.ServiceController
 import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.setOnSingleClickListener
@@ -94,16 +93,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     }
                 }
 
-                is PreviewEdgeUiEvent.ApplyCompleted -> {
-                    showApplySuccessDialog(event.wallpaperApplied)
-                }
-
-                PreviewEdgeUiEvent.WallpaperApplyFailed -> {
-                    Toast.makeText(
-                        requireContext(),
-                        R.string.wallpaper_apply_failed,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                PreviewEdgeUiEvent.ApplyCompleted -> {
+                    showApplySuccessDialog()
                 }
             }
         }
@@ -125,72 +116,29 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         fun bindSelectionUi() {
             popupSelection = selection
             with(binding.layoutApplyOptions) {
-                updateToggleIcon(switchEnable, selection.enabled)
                 updateToggleIcon(switchOverApps, selection.overApps)
                 updateToggleIcon(switchCallerId, selection.callerId)
                 updateToggleIcon(switchNotify, selection.notify)
                 updateToggleIcon(switchHomeScreen, selection.homeScreen)
+                rowOverApps.alpha = 1f
+                rowCallerId.alpha = 1f
+                rowNotify.alpha = 1f
+                rowHomeScreen.alpha = 1f
 
-                vAllDot.visibility = if (selection.overApps) View.VISIBLE else View.INVISIBLE
+                rowOverApps.isEnabled = true
+                rowCallerId.isEnabled = true
+                rowNotify.isEnabled = true
+                rowHomeScreen.isEnabled = true
 
-                val alpha = if (selection.enabled) 1f else 0.45f
-                rowOverApps.alpha = alpha
-                rowCallerId.alpha = alpha
-                rowNotify.alpha = alpha
-                rowHomeScreen.alpha = alpha
+                switchOverApps.isEnabled = true
+                switchCallerId.isEnabled = true
+                switchNotify.isEnabled = true
+                switchHomeScreen.isEnabled = true
 
-                rowOverApps.isEnabled = selection.enabled
-                rowCallerId.isEnabled = selection.enabled
-                rowNotify.isEnabled = selection.enabled
-                rowHomeScreen.isEnabled = selection.enabled
-
-                switchEnable.isEnabled = true
-                switchOverApps.isEnabled = selection.enabled
-                switchCallerId.isEnabled = selection.enabled
-                switchNotify.isEnabled = selection.enabled
-                switchHomeScreen.isEnabled = selection.enabled
-
-                rowAll.setOnClickListener {
-                    selection = normalizeForUi(
-                        selection.copy(
-                            enabled = true,
-                            overApps = true,
-                            callerId = false,
-                            homeScreen = false
-                        )
-                    )
-                    bindSelectionUi()
-                }
-
-                rowEnable.setOnClickListener { switchEnable.performClick() }
-                rowOverApps.setOnClickListener { if (selection.enabled) switchOverApps.performClick() }
-                rowCallerId.setOnClickListener { if (selection.enabled) switchCallerId.performClick() }
-                rowNotify.setOnClickListener { if (selection.enabled) switchNotify.performClick() }
-                rowHomeScreen.setOnClickListener { if (selection.enabled) switchHomeScreen.performClick() }
-
-                switchEnable.setOnSingleClickListener {
-                    val checked = !selection.enabled
-                    selection = if (checked) {
-                        val hasAnyMode = selection.hasAnyMode
-                        normalizeForUi(
-                            selection.copy(
-                                enabled = true,
-                                overApps = if (hasAnyMode) selection.overApps else true
-                            )
-                        )
-                    } else {
-                        normalizeForUi(
-                            selection.copy(
-                                enabled = false,
-                                overApps = false,
-                                callerId = false,
-                                notify = false,
-                                homeScreen = false
-                            )
-                        )
-                    }
-                    bindSelectionUi()
-                }
+                rowOverApps.setOnClickListener { switchOverApps.performClick() }
+                rowCallerId.setOnClickListener { switchCallerId.performClick() }
+                rowNotify.setOnClickListener { switchNotify.performClick() }
+                rowHomeScreen.setOnClickListener { switchHomeScreen.performClick() }
 
                 switchOverApps.setOnSingleClickListener {
                     val checked = !selection.overApps
@@ -273,15 +221,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         }
 
         viewModel.onModeSelectionChanged(normalizedSelection)
-        val state = viewModel.uiState.value
-
-        if (state.config.hasBackground) {
-            showSetWallpaperTargetDialog { target ->
-                viewModel.apply(target, normalizedSelection)
-            }
-        } else {
-            viewModel.apply(null, normalizedSelection)
-        }
+        viewModel.apply(selectionOverride = normalizedSelection)
     }
 
     private fun checkAndRequestPermissions(selection: PreviewModeSelection): Boolean {
@@ -333,37 +273,10 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         return true
     }
 
-    private fun showSetWallpaperTargetDialog(onSelected: (WallpaperTarget) -> Unit) {
-        val items = arrayOf(
-            getString(R.string.home_screen),
-            getString(R.string.lock_screen),
-            getString(R.string.home_lock_screen)
-        )
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.set_wallpaper)
-            .setItems(items) { _, which ->
-                val target = when (which) {
-                    0 -> WallpaperTarget.HOME
-                    1 -> WallpaperTarget.LOCK
-                    else -> WallpaperTarget.BOTH
-                }
-                onSelected(target)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun showApplySuccessDialog(wallpaperApplied: Boolean) {
-        val messageRes = if (wallpaperApplied) {
-            R.string.apply_success_with_wallpaper
-        } else {
-            R.string.apply_success_without_wallpaper
-        }
-
+    private fun showApplySuccessDialog() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.apply_success_title)
-            .setMessage(messageRes)
+            .setMessage(R.string.apply_success_without_wallpaper)
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
