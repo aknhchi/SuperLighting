@@ -24,17 +24,11 @@ class BackgroundLibraryViewModel @Inject constructor(
 
     companion object {
         private const val REMOTE_TYPE_IMAGE = 1
-        private const val REMOTE_TYPE_GIF = 2
-        private const val REMOTE_TYPE_VIDEO = 3
     }
 
     val backgroundsPagingFlow: Flow<PagingData<BackgroundItem>> =
         repository.getBackgroundsPagingRandom(
-            types = setOf(
-                REMOTE_TYPE_IMAGE,
-                REMOTE_TYPE_GIF,
-                REMOTE_TYPE_VIDEO
-            )
+            types = setOf(REMOTE_TYPE_IMAGE)
         ).cachedIn(viewModelScope)
 
     val selectedBackgroundId = repository.getEdgeConfig()

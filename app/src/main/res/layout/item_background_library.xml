@@ -55,21 +55,5 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/viewAnchor" />
 
-    <TextView
-        android:id="@+id/tvTypeBadge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/_6sdp"
-        android:layout_marginBottom="@dimen/_6sdp"
-        android:background="@drawable/bg_preview_top_chip"
-        android:fontFamily="@font/nunito_bold"
-        android:paddingHorizontal="@dimen/_6sdp"
-        android:paddingVertical="2dp"
-        android:text="@string/video"
-        android:textColor="@color/neutral_200"
-        android:textSize="@dimen/_8ssp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/viewAnchor"
-        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

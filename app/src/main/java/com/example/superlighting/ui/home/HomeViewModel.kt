@@ -30,8 +30,6 @@ class HomeViewModel @Inject constructor(
     companion object {
         private const val HOME_LIST_COUNT = 20
         private const val REMOTE_TYPE_IMAGE = 1
-        private const val REMOTE_TYPE_GIF = 2
-        private const val REMOTE_TYPE_VIDEO = 3
     }
 
     private val _configState = MutableStateFlow(EdgeLightingConfig())
@@ -115,7 +113,7 @@ class HomeViewModel @Inject constructor(
             )
             val liveBackgrounds = edgeConfigRepository.getRandomBackgrounds(
                 limit = HOME_LIST_COUNT * 2,
-                types = setOf(REMOTE_TYPE_GIF, REMOTE_TYPE_VIDEO)
+                types = setOf(REMOTE_TYPE_IMAGE)
             )
 
             val random = Random(System.currentTimeMillis())

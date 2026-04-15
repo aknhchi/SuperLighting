@@ -10,9 +10,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil3.load
@@ -37,8 +34,6 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
 ) {
 
     private val viewModel: PreviewEdgeWallpaperViewModel by viewModels()
-    private var player: ExoPlayer? = null
-    private var currentVideoSource: String? = null
 
     private val liveWallpaperResultLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -98,7 +93,7 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
             wallpaperAdapter.submitList(state.wallpaperOptions)
             wallpaperAdapter.updateSelection(state.selectedWallpaperId)
 
-            renderPreviewTheme(state.previewBackgroundSource, state.previewBackgroundIsVideo)
+            renderPreviewTheme(state.previewBackgroundSource)
 
             renderTabState(state.selectedTab)
             binding.btnApply.isEnabled = !state.isApplying
@@ -166,13 +161,7 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
         }
     }
 
-    override fun onStop() {
-        releasePlayer()
-        super.onStop()
-    }
-
     override fun onDestroyView() {
-        releasePlayer()
         super.onDestroyView()
     }
 
@@ -193,48 +182,15 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
         }
     }
 
-    private fun renderPreviewTheme(source: String, isVideo: Boolean) {
+    private fun renderPreviewTheme(source: String) {
+        binding.ivPreviewBackground.visible()
+
         if (source.isBlank()) {
-            releasePlayer()
-            binding.pvPreviewVideo.gone()
-            binding.ivPreviewBackground.visible()
             binding.ivPreviewBackground.setImageDrawable(null)
             return
         }
 
-        if (!isVideo) {
-            releasePlayer()
-            binding.pvPreviewVideo.gone()
-            binding.ivPreviewBackground.visible()
-            binding.ivPreviewBackground.load(source)
-            return
-        }
-
-        binding.ivPreviewBackground.gone()
-        binding.pvPreviewVideo.visible()
-        startVideoPreview(source)
-    }
-
-    private fun startVideoPreview(source: String) {
-        val exoPlayer = player ?: ExoPlayer.Builder(requireContext()).build().also { created ->
-            created.repeatMode = Player.REPEAT_MODE_ONE
-            binding.pvPreviewVideo.player = created
-            player = created
-        }
-
-        if (currentVideoSource != source) {
-            exoPlayer.setMediaItem(MediaItem.fromUri(source))
-            exoPlayer.prepare()
-            currentVideoSource = source
-        }
-        exoPlayer.playWhenReady = true
-    }
-
-    private fun releasePlayer() {
-        binding.pvPreviewVideo.player = null
-        player?.release()
-        player = null
-        currentVideoSource = null
+        binding.ivPreviewBackground.load(source)
     }
 
     private fun canSetLiveWallpaper(): Boolean {

@@ -30,6 +30,7 @@ class CustomizeViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     companion object {
+        private const val REMOTE_TYPE_IMAGE = 1
         private const val BACKGROUND_PREVIEW_LIMIT = 5
         private const val GALLERY_ITEM_ID = -1000
         private const val MORE_ITEM_ID = -1001
@@ -107,8 +108,8 @@ class CustomizeViewModel @Inject constructor(
     private fun observeBackgrounds() {
         viewModelScope.launch {
             repository.getBackgrounds().collect { backgrounds ->
-                allRemoteBackgrounds = backgrounds
-                if (backgrounds.isNotEmpty()) {
+                allRemoteBackgrounds = backgrounds.filter { it.remoteType == REMOTE_TYPE_IMAGE }
+                if (allRemoteBackgrounds.isNotEmpty()) {
                     _uiState.update { it.copy(isBackgroundLoading = false) }
                 }
                 updateBackgroundPreviewItems(_uiState.value.config)

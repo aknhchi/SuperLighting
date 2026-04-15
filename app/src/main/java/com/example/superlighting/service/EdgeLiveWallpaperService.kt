@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ComposeShader
 import android.graphics.Matrix
-import android.graphics.Movie
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
@@ -22,13 +21,6 @@ import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
-import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
-import androidx.media3.common.util.Size
-import androidx.media3.effect.BitmapOverlay
-import androidx.media3.effect.OverlayEffect
-import androidx.media3.exoplayer.ExoPlayer
 import com.example.superlighting.domain.model.LiveWallpaperSource
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.domain.repository.LiveWallpaperSourceRepository
@@ -70,14 +62,8 @@ class EdgeLiveWallpaperService : WallpaperService() {
         private val mainHandler = Handler(Looper.getMainLooper())
 
         private val surfaceEdgePainter = EdgeLightingFramePainter(this@EdgeLiveWallpaperService)
-        private val videoEdgePainter = EdgeLightingFramePainter(this@EdgeLiveWallpaperService)
-
-        private var exoPlayer: ExoPlayer? = null
-        private var videoOverlay: EdgeLightingBitmapOverlay? = null
 
         private var backgroundBitmap: Bitmap? = null
-        private var gifMovie: Movie? = null
-        private var gifStartTimeMs: Long = 0L
 
         private var sourceObserveJob: Job? = null
         private var edgeConfigJob: Job? = null
@@ -87,10 +73,10 @@ class EdgeLiveWallpaperService : WallpaperService() {
         private var surfaceWidth = 0
         private var surfaceHeight = 0
 
-        private val nonVideoFrameRunnable = object : Runnable {
+        private val frameRunnable = object : Runnable {
             override fun run() {
-                drawNonVideoFrame()
-                if (isVisibleToUser && !currentSource.isVideoSource()) {
+                drawFrame()
+                if (isVisibleToUser) {
                     mainHandler.postDelayed(this, FRAME_DELAY_MS)
                 }
             }
@@ -112,27 +98,20 @@ class EdgeLiveWallpaperService : WallpaperService() {
             surfaceWidth = width
             surfaceHeight = height
             surfaceEdgePainter.onSizeChanged(width, height)
-            videoEdgePainter.onSizeChanged(width, height)
             renderCurrentSource()
         }
 
         override fun onVisibilityChanged(visible: Boolean) {
             isVisibleToUser = visible
             if (visible) {
-                if (currentSource.isVideoSource()) {
-                    exoPlayer?.playWhenReady = true
-                } else {
-                    startNonVideoLoop()
-                }
+                startFrameLoop()
             } else {
-                exoPlayer?.playWhenReady = false
-                stopNonVideoLoop()
+                stopFrameLoop()
             }
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
-            stopNonVideoLoop()
-            exoPlayer?.setVideoSurface(null)
+            stopFrameLoop()
             super.onSurfaceDestroyed(holder)
         }
 
@@ -141,12 +120,9 @@ class EdgeLiveWallpaperService : WallpaperService() {
             sourceObserveJob = null
             edgeConfigJob?.cancel()
             edgeConfigJob = null
-            stopNonVideoLoop()
-            releasePlayer()
+            stopFrameLoop()
             surfaceEdgePainter.release()
-            videoEdgePainter.release()
             backgroundBitmap = null
-            gifMovie = null
             scope.cancel()
             super.onDestroy()
         }
@@ -166,9 +142,8 @@ class EdgeLiveWallpaperService : WallpaperService() {
             edgeConfigJob = scope.launch {
                 edgeConfigRepository.getEdgeConfig().collectLatest { config ->
                     surfaceEdgePainter.updateConfig(config)
-                    videoEdgePainter.updateConfig(config)
-                    if (isVisibleToUser && !currentSource.isVideoSource()) {
-                        drawNonVideoFrame()
+                    if (isVisibleToUser) {
+                        drawFrame()
                     }
                 }
             }
@@ -178,63 +153,35 @@ class EdgeLiveWallpaperService : WallpaperService() {
             val source = currentSource.source
             if (source.isBlank()) {
                 clearSurface()
-                stopNonVideoLoop()
-                releasePlayer()
+                stopFrameLoop()
                 backgroundBitmap = null
-                gifMovie = null
                 return
             }
 
-            if (currentSource.isVideoSource()) {
-                stopNonVideoLoop()
-                backgroundBitmap = null
-                gifMovie = null
-                playVideoSource(source)
-                return
-            }
-
-            releasePlayer()
             scope.launch {
-                val (movie, bitmap) = loadGifOrBitmap(source, currentSource.isGifSource())
-                gifMovie = movie
-                backgroundBitmap = bitmap
+                backgroundBitmap = loadBitmap(source)
                 if (isVisibleToUser) {
-                    startNonVideoLoop()
+                    startFrameLoop()
                 }
             }
         }
 
-        private suspend fun loadGifOrBitmap(
-            source: String,
-            preferGif: Boolean
-        ): Pair<Movie?, Bitmap?> = withContext(Dispatchers.IO) {
-            val bytes = loadBytes(source) ?: return@withContext null to null
-
-            if (preferGif) {
-                val decodedMovie = Movie.decodeByteArray(bytes, 0, bytes.size)
-                if (decodedMovie != null) {
-                    return@withContext decodedMovie to null
-                }
-            }
-
-            val decodedBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            null to decodedBitmap
+        private suspend fun loadBitmap(source: String): Bitmap? = withContext(Dispatchers.IO) {
+            val bytes = loadBytes(source) ?: return@withContext null
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         }
 
-        private fun startNonVideoLoop() {
-            if (currentSource.isVideoSource() || !isVisibleToUser) return
-            stopNonVideoLoop()
-            if (gifMovie != null) {
-                gifStartTimeMs = SystemClock.uptimeMillis()
-            }
-            mainHandler.post(nonVideoFrameRunnable)
+        private fun startFrameLoop() {
+            if (!isVisibleToUser) return
+            stopFrameLoop()
+            mainHandler.post(frameRunnable)
         }
 
-        private fun stopNonVideoLoop() {
-            mainHandler.removeCallbacks(nonVideoFrameRunnable)
+        private fun stopFrameLoop() {
+            mainHandler.removeCallbacks(frameRunnable)
         }
 
-        private fun drawNonVideoFrame() {
+        private fun drawFrame() {
             val holder = surfaceHolder ?: return
             val width = surfaceWidth
             val height = surfaceHeight
@@ -246,51 +193,18 @@ class EdgeLiveWallpaperService : WallpaperService() {
                 if (canvas == null) return
                 canvas.drawColor(Color.BLACK)
 
-                val movie = gifMovie
-                if (movie != null) {
-                    drawGifContent(canvas, movie, width, height)
-                } else {
-                    backgroundBitmap?.let { bitmap ->
-                        drawBitmapContent(canvas, bitmap, width, height)
-                    }
+                backgroundBitmap?.let { bitmap ->
+                    drawBitmapContent(canvas, bitmap, width, height)
                 }
 
                 surfaceEdgePainter.draw(canvas, SystemClock.uptimeMillis())
             } catch (throwable: Throwable) {
-                Timber.e(throwable, "Failed to draw non-video live wallpaper frame")
+                Timber.e(throwable, "Failed to draw live wallpaper frame")
             } finally {
                 canvas?.let {
                     runCatching { holder.unlockCanvasAndPost(it) }
                 }
             }
-        }
-
-        private fun drawGifContent(
-            canvas: Canvas,
-            movie: Movie,
-            width: Int,
-            height: Int
-        ) {
-            val movieWidth = movie.width().takeIf { it > 0 } ?: return
-            val movieHeight = movie.height().takeIf { it > 0 } ?: return
-            val duration = movie.duration().takeIf { it > 0 } ?: DEFAULT_GIF_DURATION_MS
-            val elapsed = ((SystemClock.uptimeMillis() - gifStartTimeMs) % duration).toInt()
-            movie.setTime(elapsed)
-
-            val scale = maxOf(
-                width.toFloat() / movieWidth.toFloat(),
-                height.toFloat() / movieHeight.toFloat()
-            )
-            val drawWidth = movieWidth * scale
-            val drawHeight = movieHeight * scale
-            val left = (width - drawWidth) / 2f
-            val top = (height - drawHeight) / 2f
-
-            canvas.save()
-            canvas.translate(left, top)
-            canvas.scale(scale, scale)
-            movie.draw(canvas, 0f, 0f)
-            canvas.restore()
         }
 
         private fun drawBitmapContent(
@@ -330,68 +244,6 @@ class EdgeLiveWallpaperService : WallpaperService() {
             }
         }
 
-        private fun playVideoSource(source: String) {
-            val overlay = videoOverlay ?: EdgeLightingBitmapOverlay(videoEdgePainter).also {
-                if (surfaceWidth > 0 && surfaceHeight > 0) {
-                    it.configure(Size(surfaceWidth, surfaceHeight))
-                }
-                videoOverlay = it
-            }
-
-            val player = exoPlayer ?: ExoPlayer.Builder(this@EdgeLiveWallpaperService)
-                .build()
-                .also { created ->
-                    created.repeatMode = Player.REPEAT_MODE_ONE
-                    created.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
-                    created.volume = 0f
-                    created.setVideoEffects(
-                        listOf(
-                            OverlayEffect(listOf(overlay))
-                        )
-                    )
-                    exoPlayer = created
-                }
-
-            runCatching {
-                player.setVideoSurface(surfaceHolder.surface)
-                player.setMediaItem(MediaItem.fromUri(source.toUri()))
-                player.prepare()
-                player.playWhenReady = isVisibleToUser
-            }.onFailure { throwable ->
-                Timber.e(throwable, "Failed to play live wallpaper video source: %s", source)
-                releasePlayer()
-            }
-        }
-
-        private fun releasePlayer() {
-            exoPlayer?.let { player ->
-                runCatching {
-                    player.stop()
-                    player.clearMediaItems()
-                    player.release()
-                }
-            }
-            exoPlayer = null
-            videoOverlay?.releaseSafely()
-            videoOverlay = null
-        }
-
-        private fun LiveWallpaperSource.isVideoSource(): Boolean {
-            if (remoteType == LiveWallpaperSource.REMOTE_TYPE_VIDEO) return true
-            return source.hasVideoExtension()
-        }
-
-        private fun LiveWallpaperSource.isGifSource(): Boolean {
-            if (remoteType == LiveWallpaperSource.REMOTE_TYPE_GIF) return true
-            return source.substringBefore('?').substringBefore('#').lowercase().endsWith(".gif")
-        }
-
-        private fun String.hasVideoExtension(): Boolean {
-            val clean = substringBefore('?').substringBefore('#')
-            val extension = clean.substringAfterLast('.', "").lowercase()
-            return extension in VIDEO_EXTENSIONS
-        }
-
         private suspend fun loadBytes(source: String): ByteArray? = withContext(Dispatchers.IO) {
             val uri = source.toUri()
             val stream: InputStream? = when {
@@ -421,55 +273,6 @@ class EdgeLiveWallpaperService : WallpaperService() {
             } else {
                 parsed
             }
-        }
-    }
-
-    private class EdgeLightingBitmapOverlay(
-        private val painter: EdgeLightingFramePainter
-    ) : BitmapOverlay() {
-        private var width: Int = 0
-        private var height: Int = 0
-        private var bitmap: Bitmap? = null
-        private var canvas: Canvas? = null
-
-        override fun configure(videoSize: Size) {
-            ensureBitmap(videoSize.width, videoSize.height)
-        }
-
-        override fun getBitmap(presentationTimeUs: Long): Bitmap {
-            ensureBitmap(width, height)
-            val targetBitmap = bitmap ?: Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).also {
-                bitmap = it
-                canvas = Canvas(it)
-            }
-            val targetCanvas = canvas ?: Canvas(targetBitmap).also { canvas = it }
-
-            targetCanvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-            painter.draw(targetCanvas, presentationTimeUs / 1000L)
-            return targetBitmap
-        }
-
-        override fun release() {
-            bitmap?.recycle()
-            bitmap = null
-            canvas = null
-            super.release()
-        }
-
-        fun releaseSafely() {
-            runCatching { release() }
-        }
-
-        private fun ensureBitmap(newWidth: Int, newHeight: Int) {
-            if (newWidth <= 0 || newHeight <= 0) return
-            if (newWidth == width && newHeight == height && bitmap != null && canvas != null) return
-
-            width = newWidth
-            height = newHeight
-            bitmap?.recycle()
-            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            canvas = Canvas(bitmap!!)
-            painter.onSizeChanged(width, height)
         }
     }
 
@@ -827,11 +630,6 @@ class EdgeLiveWallpaperService : WallpaperService() {
     }
     companion object {
         private const val FRAME_DELAY_MS = 16L
-        private const val DEFAULT_GIF_DURATION_MS = 1000
-
-        private val VIDEO_EXTENSIONS = setOf(
-            "mp4", "mkv", "webm", "3gp", "mov", "m4v", "avi", "m3u8"
-        )
     }
 }
 

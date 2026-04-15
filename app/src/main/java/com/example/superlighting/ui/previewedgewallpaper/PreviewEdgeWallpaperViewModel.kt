@@ -27,24 +27,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val REMOTE_TYPE_IMAGE = LiveWallpaperSource.REMOTE_TYPE_IMAGE
-private const val REMOTE_TYPE_GIF = LiveWallpaperSource.REMOTE_TYPE_GIF
-private const val REMOTE_TYPE_VIDEO = LiveWallpaperSource.REMOTE_TYPE_VIDEO
-private val VIDEO_EXTENSIONS = setOf(
-    "mp4", "mkv", "webm", "3gp", "mov", "m4v", "avi", "m3u8"
-)
-
-private fun isVideoSource(source: String): Boolean {
-    if (source.isBlank()) return false
-    val clean = source.substringBefore('?').substringBefore('#')
-    val extension = clean.substringAfterLast('.', "").lowercase()
-    return extension in VIDEO_EXTENSIONS
-}
-
-private fun isGifSource(source: String): Boolean {
-    if (source.isBlank()) return false
-    val clean = source.substringBefore('?').substringBefore('#')
-    return clean.lowercase().endsWith(".gif")
-}
 
 enum class PreviewOptionTab {
     EDGE,
@@ -64,16 +46,7 @@ data class PreviewWallpaperOptionUi(
     val thumbSource: String,
     val imageSource: String,
     val remoteType: Int
-) {
-    val isVideo: Boolean
-        get() = remoteType == REMOTE_TYPE_VIDEO || isVideoSource(imageSource)
-
-    val isLiveSource: Boolean
-        get() = remoteType == REMOTE_TYPE_GIF ||
-            remoteType == REMOTE_TYPE_VIDEO ||
-            isGifSource(imageSource) ||
-            isVideoSource(imageSource)
-}
+)
 
 data class PreviewEdgeWallpaperUiState(
     val isLoading: Boolean = true,
@@ -83,8 +56,7 @@ data class PreviewEdgeWallpaperUiState(
     val wallpaperOptions: List<PreviewWallpaperOptionUi> = emptyList(),
     val selectedEdgeItemId: Long? = null,
     val selectedWallpaperId: Int? = null,
-    val previewBackgroundSource: String = "",
-    val previewBackgroundIsVideo: Boolean = false
+    val previewBackgroundSource: String = ""
 )
 
 sealed interface PreviewEdgeWallpaperUiEvent {
@@ -180,8 +152,7 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
             val selected = state.wallpaperOptions.firstOrNull { it.id == wallpaperId } ?: return@update state
             state.copy(
                 selectedWallpaperId = selected.id,
-                previewBackgroundSource = selected.imageSource,
-                previewBackgroundIsVideo = selected.isVideo
+                previewBackgroundSource = selected.imageSource
             )
         }
     }
@@ -196,20 +167,11 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
         pendingApplySource = PendingApplySource(
             source = selectedWallpaper.imageSource,
             remoteType = selectedWallpaper.remoteType,
-            isLiveSource = selectedWallpaper.isLiveSource,
+            isLiveSource = false,
             canSetLiveWallpaper = canSetLiveWallpaper
         )
 
-        if (canSetLiveWallpaper) {
-            emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
-            return
-        }
-
-        if (selectedWallpaper.isLiveSource) {
-            emitEvent(PreviewEdgeWallpaperUiEvent.ShowLiveWallpaperUnsupportedDialog)
-        } else {
-            emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
-        }
+        emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
     }
 
     fun onWallpaperTargetSelected(target: WallpaperTarget) {
@@ -325,8 +287,7 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
                             wallpaperOptions = wallpaperOptions,
                             selectedEdgeItemId = selectedEdge?.itemId,
                             selectedWallpaperId = selectedWallpaper?.id,
-                            previewBackgroundSource = selectedWallpaper?.imageSource.orEmpty(),
-                            previewBackgroundIsVideo = selectedWallpaper?.isVideo ?: false
+                            previewBackgroundSource = selectedWallpaper?.imageSource.orEmpty()
                         )
                     }
                 }
@@ -372,7 +333,8 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
         config: EdgeLightingConfig,
         backgrounds: List<BackgroundItem>
     ): List<PreviewWallpaperOptionUi> {
-        val result = ArrayList<PreviewWallpaperOptionUi>(backgrounds.size + 1)
+        val imageBackgrounds = backgrounds.filter { it.remoteType == REMOTE_TYPE_IMAGE }
+        val result = ArrayList<PreviewWallpaperOptionUi>(imageBackgrounds.size + 1)
 
         if (config.backgroundId == EdgeLightingConfig.BACKGROUND_CUSTOM_ID &&
             config.backgroundUri.isNotBlank()
@@ -381,15 +343,11 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
                 id = EdgeLightingConfig.BACKGROUND_CUSTOM_ID,
                 thumbSource = config.backgroundUri,
                 imageSource = config.backgroundUri,
-                remoteType = when {
-                    isVideoSource(config.backgroundUri) -> REMOTE_TYPE_VIDEO
-                    isGifSource(config.backgroundUri) -> REMOTE_TYPE_GIF
-                    else -> REMOTE_TYPE_IMAGE
-                }
+                remoteType = REMOTE_TYPE_IMAGE
             )
         }
 
-        result += backgrounds.map {
+        result += imageBackgrounds.map {
             PreviewWallpaperOptionUi(
                 id = it.id,
                 thumbSource = it.displayThumb,

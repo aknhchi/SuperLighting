@@ -7,8 +7,6 @@ data class LiveWallpaperSource(
 ) {
     companion object {
         const val REMOTE_TYPE_IMAGE = 1
-        const val REMOTE_TYPE_GIF = 2
-        const val REMOTE_TYPE_VIDEO = 3
 
         const val TARGET_HOME = "home"
         const val TARGET_LOCK = "lock"

@@ -17,9 +17,6 @@ class BackgroundLibraryAdapter(
     private val onClick: (BackgroundItem) -> Unit
 ) : PagingDataAdapter<BackgroundItem, BackgroundLibraryAdapter.BackgroundViewHolder>(DiffCallback()) {
 
-    companion object {
-        private const val REMOTE_TYPE_VIDEO = 3
-    }
 
     private var selectedBackgroundId: Int = -1
 
@@ -63,8 +60,7 @@ class BackgroundLibraryAdapter(
 
             binding.vSelectedBorder.visibility =
                 if (item.id == selectedBackgroundId) View.VISIBLE else View.GONE
-            binding.tvTypeBadge.visibility =
-                if (item.remoteType == REMOTE_TYPE_VIDEO) View.VISIBLE else View.GONE
+
 
             binding.imgBg.load(item.displayThumb) {
                 crossfade(true)

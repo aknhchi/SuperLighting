@@ -17,19 +17,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.media3.ui.PlayerView
-        android:id="@+id/pvPreviewVideo"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:resize_mode="zoom"
-        app:surface_type="texture_view"
-        app:use_controller="false" />
-
     <RelativeLayout
         android:id="@+id/rlToolbar"
         android:layout_width="0dp"
