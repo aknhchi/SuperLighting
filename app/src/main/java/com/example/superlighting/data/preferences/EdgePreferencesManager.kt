@@ -68,6 +68,8 @@ class EdgePreferencesManager @Inject constructor(
         // Background key
         private val KEY_BACKGROUND_ID = intPreferencesKey("background_id")
         private val KEY_BACKGROUND_URI = stringPreferencesKey("background_uri")
+        // Custom colors
+        private val KEY_CUSTOM_COLORS = stringPreferencesKey("custom_colors")
     }
 
     /**
@@ -76,7 +78,13 @@ class EdgePreferencesManager @Inject constructor(
      */
     val edgeConfig: Flow<EdgeLightingConfig> = dataStore.data.map { prefs ->
         val presetIndex = prefs[KEY_COLOR_PRESET] ?: 0
-        val colors = EdgePresetData.getPresetColors(presetIndex)
+        val customColorsString = prefs[KEY_CUSTOM_COLORS] ?: ""
+        val customColors = customColorsString.split(",").mapNotNull { it.toIntOrNull() }
+        val colors = if (presetIndex == EdgeLightingConfig.COLOR_PRESET_CUSTOM && customColors.isNotEmpty()) {
+            customColors
+        } else {
+            EdgePresetData.getPresetColors(presetIndex)
+        }
         val directionName = prefs[KEY_ANIM_DIRECTION] ?: AnimDirection.CLOCKWISE.name
 
         EdgeLightingConfig(
@@ -118,6 +126,13 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun saveColorPreset(index: Int) {
         dataStore.edit { prefs ->
             prefs[KEY_COLOR_PRESET] = index
+        }
+    }
+
+    suspend fun saveCustomColors(colors: List<Int>) {
+        dataStore.edit { prefs ->
+            prefs[KEY_CUSTOM_COLORS] = colors.joinToString(",")
+            prefs[KEY_COLOR_PRESET] = EdgeLightingConfig.COLOR_PRESET_CUSTOM
         }
     }
 

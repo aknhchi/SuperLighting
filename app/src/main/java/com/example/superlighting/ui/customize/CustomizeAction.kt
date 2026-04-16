@@ -7,6 +7,8 @@ import com.example.superlighting.engine.AnimDirection
 sealed interface CustomizeAction {
     data class SelectColorMode(val mode: ColorMode) : CustomizeAction
     data class SelectColorPreset(val index: Int) : CustomizeAction
+    data class AddCustomColor(val color: Int) : CustomizeAction
+    data class RemoveCustomColor(val index: Int) : CustomizeAction
 
     data class ChangeAnimSpeed(val value: Float) : CustomizeAction
     data class ChangeBorderSize(val value: Float) : CustomizeAction

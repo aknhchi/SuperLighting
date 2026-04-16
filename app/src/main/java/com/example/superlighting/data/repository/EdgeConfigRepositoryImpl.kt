@@ -88,6 +88,10 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         preferencesManager.saveColorPreset(index)
     }
 
+    override suspend fun saveCustomColors(colors: List<Int>) {
+        preferencesManager.saveCustomColors(colors)
+    }
+
     override suspend fun saveBorderWidth(width: Float) {
         preferencesManager.saveBorderWidth(width)
     }

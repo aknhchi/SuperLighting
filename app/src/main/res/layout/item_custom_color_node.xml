@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/_4sdp">
+
+    <!-- Color Item -->
+    <FrameLayout
+        android:id="@+id/flColorItem"
+        android:layout_width="@dimen/_36sdp"
+        android:layout_height="@dimen/_36sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Outer black border for visibility -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_circle_outline_dark"
+            android:layout_margin="@dimen/_2sdp"/>
+
+        <!-- The actual color -->
+        <View
+            android:id="@+id/vColor"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="@dimen/_4sdp"
+            android:background="@drawable/bg_circle_solid" />
+
+    </FrameLayout>
+
+    <!-- Delete Badge -->
+    <ImageView
+        android:id="@+id/ivDeleteBadge"
+        android:layout_width="@dimen/_12sdp"
+        android:layout_height="@dimen/_12sdp"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:background="@drawable/bg_circle_red"
+        app:tint="@color/white"
+        android:padding="@dimen/_2sdp"
+        app:layout_constraintEnd_toEndOf="@+id/flColorItem"
+        app:layout_constraintTop_toTopOf="@+id/flColorItem" />
+
+    <!-- Add Button Variant -->
+    <ImageView
+        android:id="@+id/ivAddColor"
+        android:layout_width="@dimen/_32sdp"
+        android:layout_height="@dimen/_32sdp"
+        android:src="@drawable/color_click"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

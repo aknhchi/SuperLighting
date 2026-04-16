@@ -7,6 +7,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentCustomizeBinding
 import com.example.superlighting.ui.customize.adapter.CustomizeSectionAdapter
+import com.example.superlighting.ui.customize.dialog.CustomColorPickerDialog
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -26,7 +27,11 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
 
     override fun initView() {
         sectionAdapter = CustomizeSectionAdapter { action ->
-            viewModel.onAction(action)
+            if (action is CustomizeAction.AddCustomColor && action.color == -1) {
+                showCustomColorDialog()
+            } else {
+                viewModel.onAction(action)
+            }
         }
 
         binding.rvSections.apply {
@@ -50,6 +55,13 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
         binding.btnPreview.setOnClickListener {
             viewModel.onPreviewClicked()
         }
+    }
+
+    private fun showCustomColorDialog() {
+        val dialog = CustomColorPickerDialog { color ->
+            viewModel.onAction(CustomizeAction.AddCustomColor(color))
+        }
+        dialog.show(childFragmentManager, "CustomColorPickerDialog")
     }
 
     override fun observeData() {

@@ -186,4 +186,12 @@
         android:layout_marginTop="@dimen/_6sdp"
         android:overScrollMode="never" />
 
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCustomColors"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:visibility="gone"
+        android:overScrollMode="never" />
+
 </LinearLayout>

@@ -111,5 +111,7 @@ data class EdgeLightingConfig(
             Color.parseColor("#0080FF"),  // Xanh dương
             Color.parseColor("#00FF80")   // Xanh lá neon
         )
+
+        const val COLOR_PRESET_CUSTOM = 1000
     }
 }

@@ -20,6 +20,7 @@ interface EdgeConfigRepository {
     suspend fun syncBackgrounds()
 
     suspend fun saveColorPreset(index: Int)
+    suspend fun saveCustomColors(colors: List<Int>)
     suspend fun saveBorderWidth(width: Float)
     suspend fun saveEdgeInset(inset: Float)
     suspend fun saveAnimationDuration(duration: Long)

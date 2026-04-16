@@ -89,6 +89,7 @@ class CustomizeViewModel @Inject constructor(
                             config = config,
                             colorMode = mode,
                             presets = EdgePresetData.getPresetsByMode(mode),
+                            customColors = if (mode == ColorMode.CUSTOM) config.colors else emptyList(),
                             selectedBorderStyleCategory = categoryDisplay,
                             borderStyleItems = newItems
                         )
@@ -100,6 +101,7 @@ class CustomizeViewModel @Inject constructor(
                             config = config,
                             colorMode = mode,
                             presets = EdgePresetData.getPresetsByMode(mode),
+                            customColors = if (mode == ColorMode.CUSTOM) config.colors else emptyList(),
                             selectedBorderStyleCategory = categoryDisplay
                         )
                     }
@@ -132,6 +134,8 @@ class CustomizeViewModel @Inject constructor(
         when (action) {
             is CustomizeAction.SelectColorMode -> handleColorMode(action.mode)
             is CustomizeAction.SelectColorPreset -> saveAction { repository.saveColorPreset(action.index) }
+            is CustomizeAction.AddCustomColor -> handleAddCustomColor(action.color)
+            is CustomizeAction.RemoveCustomColor -> handleRemoveCustomColor(action.index)
             is CustomizeAction.ChangeAnimSpeed -> {
                 updateLocalConfig { it.copy(animationDuration = action.value.toLong()) }
                 debounceSave { repository.saveAnimationDuration(action.value.toLong()) }
@@ -258,6 +262,30 @@ class CustomizeViewModel @Inject constructor(
                 colorMode = mode,
                 presets = EdgePresetData.getPresetsByMode(mode)
             )
+        }
+        if (mode == ColorMode.CUSTOM) {
+            val customColors = _uiState.value.customColors
+            if (customColors.isNotEmpty()) {
+                saveAction { repository.saveCustomColors(customColors) }
+            } else {
+                saveAction { repository.saveColorPreset(EdgeLightingConfig.COLOR_PRESET_CUSTOM) }
+            }
+        }
+    }
+
+    private fun handleAddCustomColor(color: Int) {
+        val currentColors = _uiState.value.customColors.toMutableList()
+        currentColors.add(color)
+        _uiState.update { it.copy(customColors = currentColors) }
+        saveAction { repository.saveCustomColors(currentColors) }
+    }
+
+    private fun handleRemoveCustomColor(index: Int) {
+        val currentColors = _uiState.value.customColors.toMutableList()
+        if (index in currentColors.indices) {
+            currentColors.removeAt(index)
+            _uiState.update { it.copy(customColors = currentColors) }
+            saveAction { repository.saveCustomColors(currentColors) }
         }
     }
 
@@ -410,6 +438,7 @@ class CustomizeViewModel @Inject constructor(
     }
 
     private fun deriveColorMode(config: EdgeLightingConfig): ColorMode {
+        if (config.colorPresetIndex == EdgeLightingConfig.COLOR_PRESET_CUSTOM) return ColorMode.CUSTOM
         return EdgePresetData.resolveColorMode(config.colorPresetIndex, config.colors)
     }
 }

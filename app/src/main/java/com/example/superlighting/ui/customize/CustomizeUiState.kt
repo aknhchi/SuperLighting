@@ -10,6 +10,7 @@ data class CustomizeUiState(
     val config: EdgeLightingConfig = EdgeLightingConfig(),
     val colorMode: ColorMode = ColorMode.FOUR_COLOR,
     val presets: List<EdgePreset> = emptyList(),
+    val customColors: List<Int> = emptyList(),
     val borderStyleCategories: List<String> = listOf("Animal", "Emoji", "Flower", "Love"),
     val selectedBorderStyleCategory: String = "Animal",
     val borderStyleItems: List<BorderStyleItem> = emptyList(),

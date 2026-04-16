@@ -9,6 +9,8 @@ import com.example.superlighting.domain.model.ColorMode
 import com.example.superlighting.ui.customize.CustomizeAction
 import com.example.superlighting.ui.customize.CustomizeUiState
 import com.example.superlighting.ui.customize.adapter.ColorPresetAdapter
+import com.example.superlighting.ui.customize.adapter.CustomColorAdapter
+import androidx.recyclerview.widget.LinearLayoutManager
 
 class BorderColorSectionDelegate(
     private val itemView: View,
@@ -28,7 +30,9 @@ class BorderColorSectionDelegate(
     private val rbCustomColor: ImageView = itemView.findViewById(R.id.rbCustomColor)
 
     private val rvPresets: RecyclerView = itemView.findViewById(R.id.rvColorPresets)
+    private val rvCustomColors: RecyclerView = itemView.findViewById(R.id.rvCustomColors)
     private var presetAdapter: ColorPresetAdapter? = null
+    private var customColorAdapter: CustomColorAdapter? = null
 
     fun bind(state: CustomizeUiState) {
         bindColorMode(state.colorMode)
@@ -57,7 +61,26 @@ class BorderColorSectionDelegate(
             rvPresets.setHasFixedSize(true)
             rvPresets.itemAnimator = null
         }
-        presetAdapter?.update(state.presets, state.config.colorPresetIndex)
+        if (customColorAdapter == null) {
+            customColorAdapter = CustomColorAdapter(
+                onAddClicked = { onAction(CustomizeAction.AddCustomColor(-1)) }, // We will catch -1 to open dialog in Fragment
+                onRemoveClicked = { index -> onAction(CustomizeAction.RemoveCustomColor(index)) }
+            )
+            rvCustomColors.layoutManager = GridLayoutManager(rvCustomColors.context, 6)
+            rvCustomColors.adapter = customColorAdapter
+            rvCustomColors.setHasFixedSize(false)
+            rvCustomColors.itemAnimator = null
+        }
+
+        if (state.colorMode == ColorMode.CUSTOM) {
+            rvPresets.visibility = View.GONE
+            rvCustomColors.visibility = View.VISIBLE
+            customColorAdapter?.updateList(state.customColors)
+        } else {
+            rvPresets.visibility = View.VISIBLE
+            rvCustomColors.visibility = View.GONE
+            presetAdapter?.update(state.presets, state.config.colorPresetIndex)
+        }
     }
 
     private fun setRadioIcon(view: ImageView, isSelected: Boolean) {
