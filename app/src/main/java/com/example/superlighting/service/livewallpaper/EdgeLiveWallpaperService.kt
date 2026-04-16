@@ -21,6 +21,10 @@ import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
+import coil3.asDrawable
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import com.example.superlighting.domain.model.LiveWallpaperSource
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.domain.repository.LiveWallpaperSourceRepository
@@ -32,7 +36,6 @@ import com.example.superlighting.engine.path.BorderShapeParams
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.InputStream
-import java.net.URL
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -167,6 +170,24 @@ class EdgeLiveWallpaperService : WallpaperService() {
         }
 
         private suspend fun loadBitmap(source: String): Bitmap? = withContext(Dispatchers.IO) {
+            if (source.startsWith("http://", ignoreCase = true) ||
+                source.startsWith("https://", ignoreCase = true)
+            ) {
+                val request = ImageRequest.Builder(applicationContext)
+                    .data(source)
+                    .build()
+                val result = applicationContext.imageLoader.execute(request)
+                if (result is SuccessResult) {
+                    val bmp = result.image.asDrawable(applicationContext.resources).toBitmap()
+                    if (bmp.config == Bitmap.Config.HARDWARE) {
+                        return@withContext bmp.copy(Bitmap.Config.ARGB_8888, false)
+                    }
+                    return@withContext bmp
+                } else if (result is coil3.request.ErrorResult) {
+                    Timber.e(result.throwable, "Coil failed to load: $source")
+                }
+                return@withContext null
+            }
             val bytes = loadBytes(source) ?: return@withContext null
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         }
@@ -247,11 +268,6 @@ class EdgeLiveWallpaperService : WallpaperService() {
         private suspend fun loadBytes(source: String): ByteArray? = withContext(Dispatchers.IO) {
             val uri = source.toUri()
             val stream: InputStream? = when {
-                source.startsWith("http://", ignoreCase = true) ||
-                    source.startsWith("https://", ignoreCase = true) -> {
-                    URL(source).openStream()
-                }
-
                 uri.scheme.equals("content", ignoreCase = true) ||
                     uri.scheme.equals("file", ignoreCase = true) -> {
                     applicationContext.contentResolver.openInputStream(uri)

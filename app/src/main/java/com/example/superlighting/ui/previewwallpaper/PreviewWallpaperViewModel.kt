@@ -136,12 +136,7 @@ class PreviewWallpaperViewModel @Inject constructor(
     }
 
     fun onLiveWallpaperPickerResult(resultCode: Int) {
-        val wallpaperInfo = android.app.WallpaperManager.getInstance(appContext).wallpaperInfo
-        val isOurLiveWallpaper = wallpaperInfo != null && wallpaperInfo.packageName == appContext.packageName
-
-        // Some OEM devices return RESULT_CANCELED instead of RESULT_OK even when successful.
-        // So we check if our live wallpaper service is currently active.
-        if (isOurLiveWallpaper || resultCode == android.app.Activity.RESULT_OK) {
+        if (resultCode == android.app.Activity.RESULT_OK) {
             emitEvent(PreviewWallpaperEvent.ApplySuccess)
         }
     }

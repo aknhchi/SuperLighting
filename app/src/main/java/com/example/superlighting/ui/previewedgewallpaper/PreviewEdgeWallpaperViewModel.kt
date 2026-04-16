@@ -60,7 +60,6 @@ data class PreviewEdgeWallpaperUiState(
 )
 
 sealed interface PreviewEdgeWallpaperUiEvent {
-    data object ShowSetWallpaperTargetDialog : PreviewEdgeWallpaperUiEvent
     data object LaunchLiveWallpaperPicker : PreviewEdgeWallpaperUiEvent
     data object ShowLiveWallpaperUnsupportedDialog : PreviewEdgeWallpaperUiEvent
     data object StaticApplySuccess : PreviewEdgeWallpaperUiEvent
@@ -68,13 +67,6 @@ sealed interface PreviewEdgeWallpaperUiEvent {
     data class SyncServiceState(val shouldRun: Boolean) : PreviewEdgeWallpaperUiEvent
     data object NavigateToLiveResultPlaceholder : PreviewEdgeWallpaperUiEvent
 }
-
-private data class PendingApplySource(
-    val source: String,
-    val remoteType: Int,
-    val isLiveSource: Boolean,
-    val canSetLiveWallpaper: Boolean
-)
 
 @HiltViewModel
 class PreviewEdgeWallpaperViewModel @Inject constructor(
@@ -94,7 +86,6 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
     val events: Flow<PreviewEdgeWallpaperUiEvent> = _events.receiveAsFlow()
 
     private var latestConfig: EdgeLightingConfig = EdgeLightingConfig()
-    private var pendingApplySource: PendingApplySource? = null
 
     private val colorPresetPool: List<EdgePreset> by lazy {
         repository.getColorPresets().ifEmpty {
@@ -164,27 +155,15 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
             return
         }
 
-        pendingApplySource = PendingApplySource(
-            source = selectedWallpaper.imageSource,
-            remoteType = selectedWallpaper.remoteType,
-            isLiveSource = false,
-            canSetLiveWallpaper = canSetLiveWallpaper
-        )
-
-        emitEvent(PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog)
-    }
-
-    fun onWallpaperTargetSelected(target: WallpaperTarget) {
-        val pendingSource = pendingApplySource ?: return
-        if (!pendingSource.canSetLiveWallpaper) {
-            applyStaticWallpaper(pendingSource.source, target)
-            return
+        if (!canSetLiveWallpaper) {
+            applyStaticWallpaper(selectedWallpaper.imageSource, WallpaperTarget.BOTH)
+        } else {
+            applyLiveWallpaper(
+                source = selectedWallpaper.imageSource,
+                remoteType = selectedWallpaper.remoteType,
+                target = WallpaperTarget.BOTH
+            )
         }
-        applyLiveWallpaper(
-            source = pendingSource.source,
-            remoteType = pendingSource.remoteType,
-            target = target
-        )
     }
 
     private fun applyLiveWallpaper(
@@ -223,10 +202,11 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
 
     fun onLiveWallpaperPickerResult(resultCode: Int) {
         viewModelScope.launch {
-            // Devices can return RESULT_CANCELED (0) unexpectedly. We assume success as user interacted with the picker.
-            enableEdgeLightingAllApps()
-            _events.send(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
-            _events.send(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
+            if (resultCode == Activity.RESULT_OK) {
+                enableEdgeLightingAllApps()
+                _events.send(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
+                _events.send(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
+            }
         }
     }
 

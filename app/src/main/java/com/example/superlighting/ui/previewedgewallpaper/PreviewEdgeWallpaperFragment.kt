@@ -16,18 +16,15 @@ import coil3.load
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeWallpaperBinding
-import com.example.superlighting.domain.repository.WallpaperTarget
 import com.example.superlighting.service.livewallpaper.EdgeLiveWallpaperService
 import com.example.superlighting.service.ServiceController
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewEdgeOptionAdapter
 import com.example.superlighting.ui.previewedgewallpaper.adapter.PreviewWallpaperOptionAdapter
-import com.example.superlighting.util.DialogUtils.showDialogSet
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.setOnSingleClickListener
 import com.example.superlighting.util.visible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import com.example.superlighting.ui.previewedgewallpaper.PreviewEdgeWallpaperFragmentDirections
 
 @AndroidEntryPoint
 class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBinding>(
@@ -104,21 +101,6 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
 
         collectFlowSafely(viewModel.events) { event ->
             when (event) {
-                PreviewEdgeWallpaperUiEvent.ShowSetWallpaperTargetDialog -> {
-                    requireContext().showDialogSet(
-                        lifecycle = viewLifecycleOwner.lifecycle,
-                        onSetHomeScreen = {
-                            viewModel.onWallpaperTargetSelected(WallpaperTarget.HOME)
-                        },
-                        onSetLockScreen = {
-                            viewModel.onWallpaperTargetSelected(WallpaperTarget.LOCK)
-                        },
-                        onSetHomeAndLockScreen = {
-                            viewModel.onWallpaperTargetSelected(WallpaperTarget.BOTH)
-                        }
-                    )
-                }
-
                 PreviewEdgeWallpaperUiEvent.LaunchLiveWallpaperPicker -> {
                     launchLiveWallpaperPicker()
                 }
