@@ -16,11 +16,11 @@ import java.io.File
 import java.net.URL
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,8 +77,8 @@ class PreviewWallpaperViewModel @Inject constructor(
     private val _isApplying = MutableStateFlow(false)
     val isApplying: StateFlow<Boolean> = _isApplying.asStateFlow()
 
-    private val _events = MutableSharedFlow<PreviewWallpaperEvent>()
-    val events: SharedFlow<PreviewWallpaperEvent> = _events.asSharedFlow()
+    private val _events = Channel<PreviewWallpaperEvent>()
+    val events: Flow<PreviewWallpaperEvent> = _events.receiveAsFlow()
 
     fun applyImageWallpaper(target: WallpaperTarget) {
         if (_isApplying.value) return
@@ -136,8 +136,14 @@ class PreviewWallpaperViewModel @Inject constructor(
     }
 
     fun onLiveWallpaperPickerResult(resultCode: Int) {
-        if (resultCode != Activity.RESULT_OK) return
-        emitEvent(PreviewWallpaperEvent.ApplySuccess)
+        val wallpaperInfo = android.app.WallpaperManager.getInstance(appContext).wallpaperInfo
+        val isOurLiveWallpaper = wallpaperInfo != null && wallpaperInfo.packageName == appContext.packageName
+
+        // Some OEM devices return RESULT_CANCELED instead of RESULT_OK even when successful.
+        // So we check if our live wallpaper service is currently active.
+        if (isOurLiveWallpaper || resultCode == android.app.Activity.RESULT_OK) {
+            emitEvent(PreviewWallpaperEvent.ApplySuccess)
+        }
     }
 
     fun onLiveWallpaperPickerLaunchFailed() {
@@ -216,7 +222,7 @@ class PreviewWallpaperViewModel @Inject constructor(
 
     private fun emitEvent(event: PreviewWallpaperEvent) {
         viewModelScope.launch {
-            _events.emit(event)
+            _events.send(event)
         }
     }
 }

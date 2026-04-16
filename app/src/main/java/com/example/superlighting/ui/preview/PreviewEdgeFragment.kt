@@ -22,6 +22,7 @@ import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.superlighting.ui.preview.PreviewEdgeFragmentDirections
 
 @AndroidEntryPoint
 class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
@@ -275,11 +276,11 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     }
 
     private fun showApplySuccessDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.apply_success_title)
-            .setMessage(R.string.apply_success_without_wallpaper)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        val action = PreviewEdgeFragmentDirections.actionPreviewEdgeToApplySuccess(
+            previewSource = "",
+            isEdgeMode = true
+        )
+        safeNav(action)
     }
 
     override fun onDestroyView() {

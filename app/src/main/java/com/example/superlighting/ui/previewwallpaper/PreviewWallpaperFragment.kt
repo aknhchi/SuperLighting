@@ -21,6 +21,10 @@ import com.example.superlighting.util.DialogUtils.showDialogSet
 import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.superlighting.ui.previewwallpaper.PreviewWallpaperFragmentDirections
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 
 @AndroidEntryPoint
 class PreviewWallpaperFragment : BaseFragment<FragmentPreviewWallpaperBinding>(
@@ -62,7 +66,11 @@ class PreviewWallpaperFragment : BaseFragment<FragmentPreviewWallpaperBinding>(
             when (event) {
                 PreviewWallpaperEvent.LaunchLiveWallpaperPicker -> launchLiveWallpaperPicker()
                 PreviewWallpaperEvent.ApplySuccess -> {
-                    safeNav(R.id.action_preview_wallpaper_to_live_wallpaper_result_placeholder)
+                    val action = PreviewWallpaperFragmentDirections.actionPreviewWallpaperToApplySuccess(
+                        previewSource = viewModel.uiState.value.imagePreviewSource,
+                        isEdgeMode = false
+                    )
+                    safeNav(action)
                 }
                 PreviewWallpaperEvent.ApplyFailed -> {
                     Toast.makeText(
@@ -76,26 +84,31 @@ class PreviewWallpaperFragment : BaseFragment<FragmentPreviewWallpaperBinding>(
     }
 
     override fun onStop() {
-        binding.videoBackground.stopPlayback()
+        exoPlayer?.pause()
         super.onStop()
     }
 
     override fun onDestroyView() {
+        exoPlayer?.release()
+        exoPlayer = null
         dismissLoadingDialog()
         currentVideoSource = null
         super.onDestroyView()
     }
 
     private fun renderPreview(state: PreviewWallpaperUiState) {
-        binding.ivBackground.load(state.imagePreviewSource)
-
-        if (state.isLiveWallpaper && state.wallpaperSource.isNotBlank()) {
-            binding.videoBackground.visibility = View.VISIBLE
-            playVideo(state.wallpaperSource)
+        if (state.isLiveWallpaper) {
+            binding.ivBackground.visibility = View.GONE
+            if (state.wallpaperSource.isNotBlank()) {
+                binding.videoBackground.visibility = View.VISIBLE
+                playVideo(state.wallpaperSource)
+            }
         } else {
+            binding.ivBackground.visibility = View.VISIBLE
             binding.videoBackground.visibility = View.GONE
-            binding.videoBackground.stopPlayback()
+            exoPlayer?.pause()
             currentVideoSource = null
+            binding.ivBackground.load(state.imagePreviewSource)
         }
     }
 
@@ -129,21 +142,22 @@ class PreviewWallpaperFragment : BaseFragment<FragmentPreviewWallpaperBinding>(
         )
     }
 
+    private var exoPlayer: ExoPlayer? = null
+
     private fun playVideo(source: String) {
         if (currentVideoSource == source) return
         currentVideoSource = source
 
-        binding.videoBackground.stopPlayback()
-        binding.videoBackground.setVideoURI(Uri.parse(source))
-        binding.videoBackground.setOnPreparedListener { mediaPlayer ->
-            mediaPlayer.isLooping = true
-            mediaPlayer.setVolume(0f, 0f)
-            binding.videoBackground.start()
+        exoPlayer?.release()
+        val player = ExoPlayer.Builder(requireContext()).build().apply {
+            repeatMode = Player.REPEAT_MODE_ONE
+            volume = 0f
+            setMediaItem(MediaItem.fromUri(source))
+            prepare()
+            playWhenReady = true
         }
-        binding.videoBackground.setOnErrorListener { _, _, _ ->
-            binding.videoBackground.visibility = View.GONE
-            true
-        }
+        exoPlayer = player
+        binding.videoBackground.player = player
     }
 
     private fun canSetLiveWallpaper(): Boolean {

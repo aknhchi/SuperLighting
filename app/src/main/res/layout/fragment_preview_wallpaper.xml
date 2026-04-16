@@ -16,11 +16,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <VideoView
+    <androidx.media3.ui.PlayerView
         android:id="@+id/videoBackground"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
+        app:resize_mode="zoom"
+        app:use_controller="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

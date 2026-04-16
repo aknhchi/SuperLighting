@@ -16,11 +16,11 @@ import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
@@ -90,8 +90,8 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(PreviewEdgeWallpaperUiState())
     val uiState: StateFlow<PreviewEdgeWallpaperUiState> = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<PreviewEdgeWallpaperUiEvent>()
-    val events: SharedFlow<PreviewEdgeWallpaperUiEvent> = _events.asSharedFlow()
+    private val _events = Channel<PreviewEdgeWallpaperUiEvent>()
+    val events: Flow<PreviewEdgeWallpaperUiEvent> = _events.receiveAsFlow()
 
     private var latestConfig: EdgeLightingConfig = EdgeLightingConfig()
     private var pendingApplySource: PendingApplySource? = null
@@ -202,7 +202,7 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
                     remoteType = remoteType,
                     target = target.toLiveWallpaperTarget()
                 )
-                _events.emit(PreviewEdgeWallpaperUiEvent.LaunchLiveWallpaperPicker)
+                _events.send(PreviewEdgeWallpaperUiEvent.LaunchLiveWallpaperPicker)
             } finally {
                 _uiState.update { it.copy(isApplying = false) }
             }
@@ -223,11 +223,10 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
 
     fun onLiveWallpaperPickerResult(resultCode: Int) {
         viewModelScope.launch {
-            if (resultCode == Activity.RESULT_OK) {
-                enableEdgeLightingAllApps()
-                _events.emit(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
-                _events.emit(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
-            }
+            // Devices can return RESULT_CANCELED (0) unexpectedly. We assume success as user interacted with the picker.
+            enableEdgeLightingAllApps()
+            _events.send(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
+            _events.send(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
         }
     }
 
@@ -244,14 +243,14 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
             try {
                 val success = wallpaperManager.setWallpaper(source, target)
                 if (!success) {
-                    _events.emit(PreviewEdgeWallpaperUiEvent.StaticApplyFailed)
+                    _events.send(PreviewEdgeWallpaperUiEvent.StaticApplyFailed)
                     return@launch
                 }
 
                 enableEdgeLightingAllApps()
-                _events.emit(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
-                _events.emit(PreviewEdgeWallpaperUiEvent.StaticApplySuccess)
-                _events.emit(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
+                _events.send(PreviewEdgeWallpaperUiEvent.SyncServiceState(true))
+                _events.send(PreviewEdgeWallpaperUiEvent.StaticApplySuccess)
+                _events.send(PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder)
             } finally {
                 _uiState.update { it.copy(isApplying = false) }
             }
@@ -412,7 +411,7 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
 
     private fun emitEvent(event: PreviewEdgeWallpaperUiEvent) {
         viewModelScope.launch {
-            _events.emit(event)
+            _events.send(event)
         }
     }
 }

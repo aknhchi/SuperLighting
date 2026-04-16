@@ -27,6 +27,7 @@ import com.example.superlighting.util.setOnSingleClickListener
 import com.example.superlighting.util.visible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.superlighting.ui.previewedgewallpaper.PreviewEdgeWallpaperFragmentDirections
 
 @AndroidEntryPoint
 class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBinding>(
@@ -155,7 +156,11 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
                 }
 
                 PreviewEdgeWallpaperUiEvent.NavigateToLiveResultPlaceholder -> {
-                    safeNav(R.id.action_preview_edge_wallpaper_to_live_wallpaper_result_placeholder)
+                    val action = PreviewEdgeWallpaperFragmentDirections.actionPreviewEdgeWallpaperToApplySuccess(
+                        previewSource = viewModel.uiState.value.previewBackgroundSource,
+                        isEdgeMode = true
+                    )
+                    safeNav(action)
                 }
             }
         }
