@@ -111,4 +111,6 @@
     <string name="notch_notch">Notch</string>
     <string name="notch_hole">Hole</string>
     <string name="notch_infinity">Infinity</string>
+    <string name="loading_wallpaper">Loading wallpaper...</string>
+    <string name="this_process_may_take_a_little_time">This process may take a little time</string>
 </resources>

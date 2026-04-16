@@ -4,9 +4,8 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.request.RequestOptions
+import coil3.load
+import coil3.request.crossfade
 import com.example.superlighting.databinding.ItemGalleryPickerImageBinding
 
 class GalleryPickerAdapter(
@@ -40,15 +39,10 @@ class GalleryPickerAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(uri: Uri) {
-            Glide.with(binding.root.context)
-                .load(uri)
-                .apply(
-                    RequestOptions()
-                        .centerCrop()
-                        .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                        .override(300, 300)
-                )
-                .into(binding.ivPhoto)
+            binding.ivPhoto.load(uri) {
+                crossfade(true)
+                size(300, 300)
+            }
 
             binding.root.setOnClickListener {
                 onImageClick(uri)

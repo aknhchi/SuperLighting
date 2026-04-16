@@ -24,8 +24,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+import android.content.Context
+import com.example.superlighting.util.DownloadAssetHelper
+import dagger.hilt.android.qualifiers.ApplicationContext
+
 @HiltViewModel
 class CustomizeViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val downloadAssetHelper: DownloadAssetHelper,
     private val repository: EdgeConfigRepository
 ) : ViewModel() {
 
@@ -249,11 +255,36 @@ class CustomizeViewModel @Inject constructor(
     }
 
     fun onPreviewClicked() {
-        emitEvent(
-            CustomizeUiEvent.OpenPreview(
-                hasBackground = _uiState.value.config.hasBackground
-            )
-        )
+        val config = _uiState.value.config
+        val hasBackground = config.hasBackground
+
+        if (!hasBackground) {
+            emitEvent(CustomizeUiEvent.OpenPreview(hasBackground = false))
+            return
+        }
+
+        // Has background → preload the image before navigating
+        viewModelScope.launch {
+            emitEvent(CustomizeUiEvent.ShowLoading)
+
+            // Find the background URL to preload
+            val backgroundUrl = resolveBackgroundUrl(config)
+            if (backgroundUrl.isNotBlank() && backgroundUrl.startsWith("http")) {
+                downloadAssetHelper.preloadAsset(context, backgroundUrl, isVideo = false)
+            }
+
+            emitEvent(CustomizeUiEvent.DismissLoading)
+            emitEvent(CustomizeUiEvent.OpenPreview(hasBackground = true))
+        }
+    }
+
+    private fun resolveBackgroundUrl(config: EdgeLightingConfig): String {
+        // Gallery/custom background → local URI, no need to preload
+        if (config.backgroundId == EdgeLightingConfig.BACKGROUND_CUSTOM_ID) {
+            return config.backgroundUri
+        }
+        // Remote background → find imageUrl from cached list
+        return allRemoteBackgrounds.firstOrNull { it.id == config.backgroundId }?.imageUrl.orEmpty()
     }
 
     private fun handleColorMode(mode: ColorMode) {

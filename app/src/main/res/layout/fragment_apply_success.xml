@@ -6,172 +6,138 @@
     android:layout_height="match_parent"
     android:background="@color/black">
 
-    <!-- Lottie Confetti (nếu app có sử dụng lottie, sẽ setup later hoặc chỉ là FrameLayout trống) -->
     <FrameLayout
         android:id="@+id/flConfetti"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:elevation="2dp"
         android:clickable="false"
-        android:focusable="false"/>
+        android:elevation="@dimen/_2sdp"
+        android:focusable="false" />
 
-    <!-- Toolbar -->
-    <RelativeLayout
-        android:id="@+id/rlToolbar"
-        android:layout_width="0dp"
-        android:layout_height="?attr/actionBarSize"
-        android:layout_marginTop="24dp"
+    <ImageView
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/_36sdp"
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginStart="@dimen/_16sdp"
+        android:layout_marginTop="@dimen/_24sdp"
+        android:background="@drawable/bg_select_background"
+        android:contentDescription="@string/back"
+        android:padding="@dimen/_6sdp"
+        android:src="@drawable/ic_arrow_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/neutral_200" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="@dimen/_6sdp"
+        android:fontFamily="@font/sf_pro_display"
+        android:text="Successfully"
+        android:textColor="@color/highlight_green_start"
+        android:textSize="@dimen/_16ssp"
+        android:textStyle="bold"
+        app:drawableStartCompat="@drawable/ic_done"
+        app:drawableTint="@color/highlight_green_start"
+        app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="@id/btnBack" />
 
-        <ImageView
-            android:id="@+id/btnBack"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="18dp"
-            android:background="@drawable/bg_select_background"
-            android:contentDescription="@string/back"
-            android:padding="6dp"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/neutral_200" />
+    <ImageView
+        android:id="@+id/btnHomeTop"
+        android:layout_width="@dimen/_36sdp"
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginEnd="@dimen/_16sdp"
+        android:background="@drawable/bg_select_background"
+        android:padding="@dimen/_8sdp"
+        android:src="@drawable/ic_home"
+        app:layout_constraintBottom_toBottomOf="@id/btnBack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnBack"
+        app:tint="@color/highlight_green_start" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center"
-            android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_done"
-                app:tint="@color/highlight_green_start"
-                android:layout_marginEnd="6dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/sf_pro_display"
-                android:text="Successfully"
-                android:textColor="@color/highlight_green_start"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/btnHomeTop"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:layout_marginEnd="18dp"
-            android:background="@drawable/bg_select_background"
-            android:padding="8dp"
-            android:src="@drawable/ic_home"
-            app:tint="@color/highlight_green_start" />
-    </RelativeLayout>
-
-    <!-- Center Phone Display -->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.cardview.widget.CardView
         android:id="@+id/layoutDevicePreview"
-        android:layout_width="150dp"
-        android:layout_height="300dp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/_16sdp"
+        android:layout_marginBottom="@dimen/_16sdp"
+        app:cardBackgroundColor="@android:color/transparent"
+        app:cardCornerRadius="@dimen/_12sdp"
+        app:cardElevation="0dp"
+        app:layout_constraintDimensionRatio="9:19.5"
         app:layout_constraintBottom_toTopOf="@id/btnDisplaySettings"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/rlToolbar">
+        app:layout_constraintTop_toBottomOf="@id/tvTitle">
 
-        <!-- Background Image bound tightly inside the phone borders -->
-        <androidx.cardview.widget.CardView
+        <ImageView
+            android:id="@+id/ivPreviewBackground"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_margin="10dp"
-            app:cardBackgroundColor="@android:color/transparent"
-            app:cardCornerRadius="10dp"
-            app:cardElevation="0dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-            
-            <ImageView
-                android:id="@+id/ivPreviewBackground"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:visibility="gone" />
-        </androidx.cardview.widget.CardView>
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
 
         <com.example.superlighting.ui.home.view.StaticEdgePreviewView
             android:id="@+id/edgePreviewView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="match_parent" />
+    </androidx.cardview.widget.CardView>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Display Settings Button -->
     <TextView
         android:id="@+id/btnDisplaySettings"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="@dimen/_24sdp"
         android:background="@drawable/bg_preview_button"
+        android:drawableEnd="@drawable/ic_setting"
+        android:drawablePadding="@dimen/_8sdp"
         android:gravity="center"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="10dp"
+        android:paddingHorizontal="@dimen/_24sdp"
+        android:paddingVertical="@dimen/_10sdp"
         android:text="Display Settings"
         android:textColor="@color/highlight_green_start"
-        android:textSize="14sp"
-        android:drawableEnd="@drawable/ic_setting"
-        android:drawablePadding="8dp"
+        android:textSize="@dimen/_14ssp"
         app:drawableTint="@color/highlight_green_start"
         app:layout_constraintBottom_toTopOf="@id/tvLabelList"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Label -->
     <TextView
         android:id="@+id/tvLabelList"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginStart="@dimen/_16sdp"
+        android:layout_marginBottom="@dimen/_12sdp"
         android:text="Edge light wallpaper"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="@dimen/_14ssp"
         app:layout_constraintBottom_toTopOf="@id/rvRecommended"
         app:layout_constraintStart_toStartOf="parent" />
 
     <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:layout_marginEnd="16dp"
+        android:id="@+id/ivArrowList"
+        android:layout_width="@dimen/_20sdp"
+        android:layout_height="@dimen/_20sdp"
+        android:layout_marginEnd="@dimen/_16sdp"
         android:src="@drawable/ic_home_arrow_right"
-        app:tint="@color/neutral_200"
         app:layout_constraintBottom_toBottomOf="@id/tvLabelList"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvLabelList" />
+        app:layout_constraintTop_toTopOf="@id/tvLabelList"
+        app:tint="@color/neutral_200" />
 
-    <!-- Horizontal List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRecommended"
         android:layout_width="match_parent"
-        android:layout_height="140dp"
-        android:layout_marginBottom="24dp"
+        android:layout_height="@dimen/_120sdp"
+        android:layout_marginBottom="@dimen/_24sdp"
         android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
         android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/_16sdp"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:listitem="@layout/item_success_recommended" />
 

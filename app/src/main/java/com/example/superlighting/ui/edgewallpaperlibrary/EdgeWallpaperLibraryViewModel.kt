@@ -22,8 +22,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+import android.content.Context
+import com.example.superlighting.util.DownloadAssetHelper
+import dagger.hilt.android.qualifiers.ApplicationContext
+
 @HiltViewModel
 class EdgeWallpaperLibraryViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val downloadAssetHelper: DownloadAssetHelper,
     private val repository: EdgeConfigRepository
 ) : ViewModel() {
 
@@ -111,6 +117,11 @@ class EdgeWallpaperLibraryViewModel @Inject constructor(
 
     fun onBackgroundSelected(item: BackgroundItem) {
         viewModelScope.launch {
+            _events.emit(EdgeWallpaperLibraryUiEvent.ShowLoading)
+            val isVideo = item.remoteType == com.example.superlighting.ui.wallpaper.model.WallpaperTabType.LIVE
+            downloadAssetHelper.preloadAsset(context, item.imageUrl, isVideo)
+            _events.emit(EdgeWallpaperLibraryUiEvent.DismissLoading)
+
             val selectedStyle = resolveStyle(item.id)
 
             EdgeLightingLiveConfigBus.publish(

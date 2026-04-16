@@ -24,6 +24,7 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
 
     private val viewModel: CustomizeViewModel by viewModels()
     private lateinit var sectionAdapter: CustomizeSectionAdapter
+    private var loadingDialog: com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog? = null
 
     override fun initView() {
         sectionAdapter = CustomizeSectionAdapter { action ->
@@ -79,6 +80,16 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
                     } else {
                         safeNav(R.id.action_customize_to_preview_edge)
                     }
+                }
+                CustomizeUiEvent.ShowLoading -> {
+                    if (loadingDialog?.isAdded != true) {
+                        loadingDialog = com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog()
+                        loadingDialog?.show(parentFragmentManager, com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog.TAG)
+                    }
+                }
+                CustomizeUiEvent.DismissLoading -> {
+                    loadingDialog?.dismissAllowingStateLoss()
+                    loadingDialog = null
                 }
             }
         }

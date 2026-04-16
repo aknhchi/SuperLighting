@@ -109,7 +109,7 @@ dependencies {
     implementation("com.airbnb.android:lottie:6.3.0")
 
     // Local image grid
-    implementation("com.github.bumptech.glide:glide:4.16.0")
+    // implementation("com.github.bumptech.glide:glide:4.16.0")
 
     // Test
     testImplementation(libs.junit)

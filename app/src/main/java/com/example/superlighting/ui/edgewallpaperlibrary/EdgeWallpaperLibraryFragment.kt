@@ -46,6 +46,8 @@ class EdgeWallpaperLibraryFragment : BaseFragment<FragmentEdgeWallpaperLibraryBi
         })
     }
 
+    private var loadingDialog: com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog? = null
+
     override fun observeData() {
         collectFlowSafely(viewModel.selectedBackgroundId) { selectedId ->
             edgeWallpaperAdapter.updateSelectedBackground(selectedId)
@@ -59,6 +61,18 @@ class EdgeWallpaperLibraryFragment : BaseFragment<FragmentEdgeWallpaperLibraryBi
 
                 EdgeWallpaperLibraryUiEvent.OpenPreviewEdgeWallpaper -> {
                     safeNav(com.example.superlighting.R.id.action_edge_wallpaper_library_to_preview_edge_wallpaper)
+                }
+
+                EdgeWallpaperLibraryUiEvent.ShowLoading -> {
+                    if (loadingDialog?.isAdded != true) {
+                        loadingDialog = com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog()
+                        loadingDialog?.show(parentFragmentManager, com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog.TAG)
+                    }
+                }
+
+                EdgeWallpaperLibraryUiEvent.DismissLoading -> {
+                    loadingDialog?.dismissAllowingStateLoss()
+                    loadingDialog = null
                 }
             }
         }

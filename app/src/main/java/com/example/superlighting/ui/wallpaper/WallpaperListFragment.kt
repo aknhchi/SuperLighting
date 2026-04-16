@@ -58,16 +58,10 @@ class WallpaperListFragment : BaseFragment<FragmentWallpaperListBinding>(
         }
     }
 
+    private var loadingDialog: com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog? = null
+
     private fun onWallpaperClicked(item: BackgroundItem) {
-        safeNav(
-            com.example.superlighting.R.id.action_wallpaper_to_preview_wallpaper,
-            PreviewWallpaperNav.bundle(
-                wallpaperId = item.id,
-                wallpaperSource = item.imageUrl,
-                wallpaperThumb = item.displayThumb,
-                wallpaperType = item.remoteType
-            )
-        )
+        viewModel.onWallpaperClicked(item)
     }
 
     override fun observeData() {
@@ -77,7 +71,36 @@ class WallpaperListFragment : BaseFragment<FragmentWallpaperListBinding>(
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.backgroundsPagingFlow.collectLatest(wallpaperAdapter::submitData)
+                launch {
+                    viewModel.backgroundsPagingFlow.collectLatest(wallpaperAdapter::submitData)
+                }
+                launch {
+                    viewModel.uiEvent.collect { event ->
+                        when (event) {
+                            is WallpaperListUiEvent.ShowLoading -> {
+                                if (loadingDialog?.isAdded != true) {
+                                    loadingDialog = com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog()
+                                    loadingDialog?.show(parentFragmentManager, com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog.TAG)
+                                }
+                            }
+                            is WallpaperListUiEvent.DismissLoading -> {
+                                loadingDialog?.dismissAllowingStateLoss()
+                                loadingDialog = null
+                            }
+                            is WallpaperListUiEvent.NavigateToPreview -> {
+                                safeNav(
+                                    com.example.superlighting.R.id.action_wallpaper_to_preview_wallpaper,
+                                    PreviewWallpaperNav.bundle(
+                                        wallpaperId = event.wallpaperId,
+                                        wallpaperSource = event.wallpaperSource,
+                                        wallpaperThumb = event.wallpaperThumb,
+                                        wallpaperType = event.wallpaperType
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

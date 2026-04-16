@@ -23,8 +23,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
+import android.content.Context
+import com.example.superlighting.util.DownloadAssetHelper
+import dagger.hilt.android.qualifiers.ApplicationContext
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val downloadAssetHelper: DownloadAssetHelper,
     private val edgeConfigRepository: EdgeConfigRepository
 ) : ViewModel() {
 
@@ -118,7 +124,14 @@ class HomeViewModel @Inject constructor(
 
     fun onEdgeWallpaperSelected(item: HomePreviewItemUi) {
         viewModelScope.launch {
+            _events.emit(HomeUiEvent.ShowLoading)
             val selectedBackground = item.background
+            if (selectedBackground != null) {
+                 val isVideo = selectedBackground.remoteType == 3
+                 downloadAssetHelper.preloadAsset(context, selectedBackground.imageUrl, isVideo)
+            }
+            _events.emit(HomeUiEvent.DismissLoading)
+
             val current = _configState.value
 
             EdgeLightingLiveConfigBus.publish(
@@ -138,6 +151,23 @@ class HomeViewModel @Inject constructor(
             selectedBackground?.let { edgeConfigRepository.saveBackgroundId(it.id) }
 
             _events.emit(HomeUiEvent.OpenPreviewEdgeWallpaper)
+        }
+    }
+
+    fun onLiveWallpaperSelected(item: HomePreviewItemUi) {
+        val background = item.background ?: return
+        viewModelScope.launch {
+            _events.emit(HomeUiEvent.ShowLoading)
+            val isVideo = background.remoteType == 3
+            val localPathOrUrl = downloadAssetHelper.preloadAsset(context, background.imageUrl, isVideo)
+            _events.emit(HomeUiEvent.DismissLoading)
+
+            _events.emit(HomeUiEvent.NavigateToPreviewWallpaper(
+                wallpaperId = background.id,
+                wallpaperSource = localPathOrUrl ?: background.imageUrl,
+                wallpaperThumb = background.displayThumb,
+                wallpaperType = background.remoteType
+            ))
         }
     }
 

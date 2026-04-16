@@ -145,6 +145,27 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 HomeUiEvent.OpenPreviewEdge -> {
                     safeNav(com.example.superlighting.R.id.action_home_to_preview_edge)
                 }
+                is HomeUiEvent.ShowLoading -> {
+                    if (loadingDialog?.isAdded != true) {
+                        loadingDialog = com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog()
+                        loadingDialog?.show(parentFragmentManager, com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog.TAG)
+                    }
+                }
+                is HomeUiEvent.DismissLoading -> {
+                    loadingDialog?.dismissAllowingStateLoss()
+                    loadingDialog = null
+                }
+                is HomeUiEvent.NavigateToPreviewWallpaper -> {
+                    safeNav(
+                        com.example.superlighting.R.id.action_home_to_preview_wallpaper,
+                        PreviewWallpaperNav.bundle(
+                            wallpaperId = event.wallpaperId,
+                            wallpaperSource = event.wallpaperSource,
+                            wallpaperThumb = event.wallpaperThumb,
+                            wallpaperType = event.wallpaperType
+                        )
+                    )
+                }
                 HomeUiEvent.OpenPreviewEdgeWallpaper -> {
                     safeNav(com.example.superlighting.R.id.action_home_to_preview_edge_wallpaper)
                 }
@@ -192,17 +213,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         viewModel.onEdgeWallpaperSelected(item)
     }
 
+    private var loadingDialog: com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog? = null
+
     private fun onLiveWallpaperClicked(item: HomePreviewItemUi) {
-        val background = item.background ?: return
-        safeNav(
-            com.example.superlighting.R.id.action_home_to_preview_wallpaper,
-            PreviewWallpaperNav.bundle(
-                wallpaperId = background.id,
-                wallpaperSource = background.imageUrl,
-                wallpaperThumb = background.displayThumb,
-                wallpaperType = background.remoteType
-            )
-        )
+        viewModel.onLiveWallpaperSelected(item)
     }
 
     private fun setupSwitches() {
