@@ -1,6 +1,8 @@
 package com.example.superlighting.ui.customize
 
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.superlighting.R
@@ -39,7 +41,7 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
             // Prefetch chỉ 2 sections đầu (BorderColor, AnimSlider)
             // Sections ngoài màn (BorderStyle, Notch, Background) inflate khi user scroll tới
             val lm = LinearLayoutManager(requireContext()).apply {
-                initialPrefetchItemCount = 2
+                initialPrefetchItemCount = 1
             }
             layoutManager = lm
             adapter = sectionAdapter
@@ -66,8 +68,11 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
     }
 
     override fun observeData() {
-        collectFlowSafely(viewModel.uiState) { state ->
-            sectionAdapter.updateState(state)
+        viewLifecycleOwner.lifecycleScope.launch {
+            kotlinx.coroutines.delay(250)
+            collectFlowSafely(viewModel.uiState) { state ->
+                sectionAdapter.updateState(state)
+            }
         }
 
         collectFlowSafely(viewModel.events) { event ->
@@ -95,3 +100,4 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
         }
     }
 }
+

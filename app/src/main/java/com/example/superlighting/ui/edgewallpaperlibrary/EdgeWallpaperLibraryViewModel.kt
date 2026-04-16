@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 import android.content.Context
@@ -64,47 +67,36 @@ class EdgeWallpaperLibraryViewModel @Inject constructor(
             initialValue = EdgeLightingConfig.BACKGROUND_NONE_ID
         )
 
-    private val colorPresetPool: List<EdgePreset> by lazy {
-        repository.getColorPresets().ifEmpty {
-            listOf(
-                EdgePreset(
-                    id = 0,
-                    name = "Fallback",
-                    colors = EdgeLightingConfig.DEFAULT_COLORS
-                )
-            )
-        }
-    }
+    private var colorPresetPool: List<EdgePreset> = emptyList()
+    private var borderStylePool: List<BorderStyleEntry> = emptyList()
 
-    private val borderStylePool: List<BorderStyleEntry> by lazy {
-        BorderStyleData.getCategories()
-            .map { it.lowercase() }
-            .flatMap { category ->
-                BorderStyleData.getItemsByCategory(category)
-                    .map { style -> BorderStyleEntry(category = category, item = style) }
-            }
-            .ifEmpty {
-                listOf(
-                    BorderStyleEntry(
-                        category = "animal",
-                        item = BorderStyleItem(id = 0, iconResId = 0, name = "Default")
-                    )
-                )
-            }
-    }
-
-    val edgeStylePools: EdgeStylePools by lazy {
-        EdgeStylePools(
-            colorPools = colorPresetPool.map { it.colors }.ifEmpty { listOf(EdgeLightingConfig().colors) },
-            borderStyleResIds = borderStylePool.map { it.item.iconResId }.ifEmpty { listOf(0) }
-        )
-    }
+    private val _edgeStylePoolsState = MutableStateFlow<EdgeStylePools?>(null)
+    val edgeStylePoolsState: StateFlow<EdgeStylePools?> = _edgeStylePoolsState.asStateFlow()
 
     private val _events = MutableSharedFlow<EdgeWallpaperLibraryUiEvent>()
     val events: SharedFlow<EdgeWallpaperLibraryUiEvent> = _events.asSharedFlow()
     private var latestConfig: EdgeLightingConfig = EdgeLightingConfig()
 
     init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val colorPresets = repository.getColorPresets().ifEmpty {
+                listOf(EdgePreset(id = 0, name = "Fallback", colors = EdgeLightingConfig.DEFAULT_COLORS))
+            }
+            val borderStyles = BorderStyleData.getCategories()
+                .map { it.lowercase() }
+                .flatMap { category -> BorderStyleData.getItemsByCategory(category).map { style -> BorderStyleEntry(category = category, item = style) } }
+                .ifEmpty { listOf(BorderStyleEntry(category = "animal", item = BorderStyleItem(id = 0, iconResId = 0, name = "Default"))) }
+
+            colorPresetPool = colorPresets
+            borderStylePool = borderStyles
+
+            val pools = EdgeStylePools(
+                colorPools = colorPresets.map { it.colors }.ifEmpty { listOf(EdgeLightingConfig().colors) },
+                borderStyleResIds = borderStyles.map { it.item.iconResId }.ifEmpty { listOf(0) }
+            )
+            _edgeStylePoolsState.value = pools
+        }
+
         viewModelScope.launch {
             repository.syncBackgrounds()
         }

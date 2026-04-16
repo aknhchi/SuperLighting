@@ -191,7 +191,7 @@ class HomeViewModel @Inject constructor(
 
     private fun loadPreviewSections() {
         loadPreviewJob?.cancel()
-        loadPreviewJob = viewModelScope.launch {
+        loadPreviewJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
             _previewState.value = _previewState.value.copy(isLoading = true)
 
             edgeConfigRepository.syncBackgrounds()

@@ -60,15 +60,17 @@ class CustomizeViewModel @Inject constructor(
     }
 
     private fun loadInitialData() {
-        val mode = deriveColorMode(_uiState.value.config)
-        val presets = EdgePresetData.getPresetsByMode(mode)
-        val defaultBorderStyles = BorderStyleData.getItemsByCategory("animal")
-        _uiState.update { state ->
-            state.copy(
-                colorMode = mode,
-                presets = presets,
-                borderStyleItems = defaultBorderStyles
-            )
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val mode = deriveColorMode(_uiState.value.config)
+            val presets = EdgePresetData.getPresetsByMode(mode)
+            val defaultBorderStyles = BorderStyleData.getItemsByCategory("animal")
+            _uiState.update { state ->
+                state.copy(
+                    colorMode = mode,
+                    presets = presets,
+                    borderStyleItems = defaultBorderStyles
+                )
+            }
         }
     }
 

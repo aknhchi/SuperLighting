@@ -82,14 +82,19 @@ class EdgeWallpaperLibraryFragment : BaseFragment<FragmentEdgeWallpaperLibraryBi
                 viewModel.backgroundsPagingFlow.collectLatest(edgeWallpaperAdapter::submitData)
             }
         }
+
+        collectFlowSafely(viewModel.edgeStylePoolsState) { pools ->
+            if (pools != null) {
+                edgeWallpaperAdapter.updateStylePools(
+                    colorPools = pools.colorPools,
+                    borderStyleResIds = pools.borderStyleResIds
+                )
+            }
+        }
     }
 
     private fun initAdapter() {
         edgeWallpaperAdapter = EdgeWallpaperLibraryAdapter(viewModel::onBackgroundSelected)
-        edgeWallpaperAdapter.updateStylePools(
-            colorPools = viewModel.edgeStylePools.colorPools,
-            borderStyleResIds = viewModel.edgeStylePools.borderStyleResIds
-        )
 
         binding.rvTheme.apply {
             layoutManager = GridLayoutManager(context, 3, GridLayoutManager.VERTICAL, false)
