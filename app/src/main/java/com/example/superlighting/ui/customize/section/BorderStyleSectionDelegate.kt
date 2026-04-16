@@ -28,10 +28,12 @@ class BorderStyleSectionDelegate(
     private val viewPool: RecyclerView.RecycledViewPool? = null
 ) {
 
+    private var layoutManagerTabs: androidx.recyclerview.widget.LinearLayoutManager? = null
+    private var tabsAdapter: BorderStyleTabsAdapter? = null
     private var styleAdapter: BorderStyleGridAdapter? = null
 
     fun bind(
-        layoutTabs: LinearLayout,
+        layoutTabs: RecyclerView,
         rvStyles: RecyclerView,
         state: CustomizeUiState
     ) {
@@ -39,39 +41,18 @@ class BorderStyleSectionDelegate(
         bindGrid(rvStyles, state)
     }
 
-    private fun bindTabs(layoutTabs: LinearLayout, state: CustomizeUiState) {
-        if (layoutTabs.childCount == 0) {
-            state.borderStyleCategories.forEach { cat ->
-                val tv = TextView(layoutTabs.context).apply {
-                    text = cat
-                    textSize = 10f
-                    setPadding(24, 6, 24, 6)
-                    setOnClickListener {
-                        onAction(CustomizeAction.SelectBorderStyleCategory(cat))
-                    }
-                }
-                val params = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = 12 }
-                layoutTabs.addView(tv, params)
-            }
+    private fun bindTabs(layoutTabs: RecyclerView, state: CustomizeUiState) {
+        if (layoutManagerTabs == null) {
+            layoutManagerTabs = androidx.recyclerview.widget.LinearLayoutManager(layoutTabs.context, RecyclerView.HORIZONTAL, false)
+            layoutTabs.layoutManager = layoutManagerTabs
         }
-
-        layoutTabs.children.forEachIndexed { i, child ->
-            val tv = child as? TextView ?: return@forEachIndexed
-            val isActive =
-                state.borderStyleCategories.getOrNull(i) == state.selectedBorderStyleCategory
-            tv.setBackgroundResource(
-                if (isActive) R.drawable.bg_tab_active else R.drawable.bg_tab_inactive
-            )
-            tv.setTextColor(
-                ContextCompat.getColor(
-                    tv.context,
-                    if (isActive) R.color.neutral_900 else R.color.neutral_200
-                )
-            )
+        if (tabsAdapter == null) {
+            tabsAdapter = BorderStyleTabsAdapter(onAction)
+            layoutTabs.adapter = tabsAdapter
+            layoutTabs.itemAnimator = null
         }
+        tabsAdapter?.setSelectedCategory(state.selectedBorderStyleCategory)
+        tabsAdapter?.submitList(state.borderStyleCategories)
     }
 
     private fun bindGrid(rvStyles: RecyclerView, state: CustomizeUiState) {
@@ -147,4 +128,53 @@ class BorderStyleDiffCallback : DiffUtil.ItemCallback<BorderStyleItem>() {
     override fun areContentsTheSame(oldItem: BorderStyleItem, newItem: BorderStyleItem): Boolean {
         return oldItem.iconResId == newItem.iconResId
     }
+}
+
+class BorderStyleTabsAdapter(
+    private val onAction: (CustomizeAction) -> Unit
+) : ListAdapter<String, BorderStyleTabsAdapter.TabVH>(object : DiffUtil.ItemCallback<String>() {
+    override fun areItemsTheSame(oldItem: String, newItem: String) = oldItem == newItem
+    override fun areContentsTheSame(oldItem: String, newItem: String) = oldItem == newItem
+}) {
+
+    private var selectedCategory: String = ""
+
+    fun setSelectedCategory(cat: String) {
+        if (selectedCategory != cat) {
+            selectedCategory = cat
+            notifyDataSetChanged()
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TabVH {
+        val tv = TextView(parent.context).apply {
+            layoutParams = ViewGroup.MarginLayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = 12 }
+            textSize = 10f
+            setPadding(24, 6, 24, 6)
+        }
+        return TabVH(tv)
+    }
+
+    override fun onBindViewHolder(holder: TabVH, position: Int) {
+        val cat = getItem(position)
+        val isActive = cat == selectedCategory
+        holder.tv.text = cat
+        holder.tv.setBackgroundResource(
+            if (isActive) R.drawable.bg_tab_active else R.drawable.bg_tab_inactive
+        )
+        holder.tv.setTextColor(
+            ContextCompat.getColor(
+                holder.tv.context,
+                if (isActive) R.color.neutral_900 else R.color.neutral_200
+            )
+        )
+        holder.tv.setOnClickListener {
+            onAction(CustomizeAction.SelectBorderStyleCategory(cat))
+        }
+    }
+
+    class TabVH(val tv: TextView) : RecyclerView.ViewHolder(tv)
 }

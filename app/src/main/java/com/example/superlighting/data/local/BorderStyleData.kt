@@ -14,11 +14,13 @@ object BorderStyleData {
             "animal" to animalItems(),
             "emoji" to emojiItems(),
             "flower" to flowerItems(),
-            "love" to loveItems()
+            "love" to loveItems(),
+            "game" to gameItems(),
+            "trend" to trendItems()
         )
     }
 
-    fun getCategories(): List<String> = listOf("Animal", "Emoji", "Flower", "Love")
+    fun getCategories(): List<String> = listOf("Animal", "Emoji", "Flower", "Love", "Game", "Trend")
 
     fun getItemsByCategory(category: String): List<BorderStyleItem> {
         return categories[category.lowercase()] ?: emptyList()
@@ -129,6 +131,70 @@ object BorderStyleData {
         BorderStyleItem(id = 425, iconResId = R.drawable.love26, name = "Love 25"),
         BorderStyleItem(id = 426, iconResId = R.drawable.love27, name = "Love 26"),
         BorderStyleItem(id = 427, iconResId = R.drawable.love28, name = "Love 27")
+    )
+
+    private fun gameItems(): List<BorderStyleItem> = listOf(
+        BorderStyleItem(id = 500, iconResId = R.drawable.game1, name = "Game 1"),
+        BorderStyleItem(id = 501, iconResId = R.drawable.game2, name = "Game 2"),
+        BorderStyleItem(id = 502, iconResId = R.drawable.game3, name = "Game 3"),
+        BorderStyleItem(id = 503, iconResId = R.drawable.game4, name = "Game 4"),
+        BorderStyleItem(id = 504, iconResId = R.drawable.game5, name = "Game 5"),
+        BorderStyleItem(id = 505, iconResId = R.drawable.game6, name = "Game 6"),
+        BorderStyleItem(id = 506, iconResId = R.drawable.game7, name = "Game 7"),
+        BorderStyleItem(id = 507, iconResId = R.drawable.game8, name = "Game 8"),
+        BorderStyleItem(id = 508, iconResId = R.drawable.game9, name = "Game 9"),
+        BorderStyleItem(id = 509, iconResId = R.drawable.game10, name = "Game 10"),
+        BorderStyleItem(id = 510, iconResId = R.drawable.game11, name = "Game 11"),
+        BorderStyleItem(id = 511, iconResId = R.drawable.game12, name = "Game 12"),
+        BorderStyleItem(id = 512, iconResId = R.drawable.game13, name = "Game 13"),
+        BorderStyleItem(id = 513, iconResId = R.drawable.game14, name = "Game 14"),
+        BorderStyleItem(id = 514, iconResId = R.drawable.game15, name = "Game 15"),
+        BorderStyleItem(id = 515, iconResId = R.drawable.game16, name = "Game 16"),
+        BorderStyleItem(id = 516, iconResId = R.drawable.game17, name = "Game 17"),
+        BorderStyleItem(id = 517, iconResId = R.drawable.game18, name = "Game 18"),
+        BorderStyleItem(id = 518, iconResId = R.drawable.game19, name = "Game 19"),
+        BorderStyleItem(id = 519, iconResId = R.drawable.game20, name = "Game 20"),
+        BorderStyleItem(id = 520, iconResId = R.drawable.game21, name = "Game 21"),
+        BorderStyleItem(id = 521, iconResId = R.drawable.game22, name = "Game 22"),
+        BorderStyleItem(id = 522, iconResId = R.drawable.game23, name = "Game 23"),
+        BorderStyleItem(id = 523, iconResId = R.drawable.game24, name = "Game 24"),
+        BorderStyleItem(id = 524, iconResId = R.drawable.game25, name = "Game 25"),
+        BorderStyleItem(id = 525, iconResId = R.drawable.game26, name = "Game 26"),
+        BorderStyleItem(id = 526, iconResId = R.drawable.game27, name = "Game 27"),
+        BorderStyleItem(id = 527, iconResId = R.drawable.game28, name = "Game 28"),
+        BorderStyleItem(id = 528, iconResId = R.drawable.game29, name = "Game 29"),
+        BorderStyleItem(id = 529, iconResId = R.drawable.game30, name = "Game 30"),
+        BorderStyleItem(id = 530, iconResId = R.drawable.game31, name = "Game 31"),
+        BorderStyleItem(id = 531, iconResId = R.drawable.game32, name = "Game 32"),
+        BorderStyleItem(id = 532, iconResId = R.drawable.game33, name = "Game 33"),
+        BorderStyleItem(id = 533, iconResId = R.drawable.game34, name = "Game 34"),
+        BorderStyleItem(id = 534, iconResId = R.drawable.game35, name = "Game 35"),
+        BorderStyleItem(id = 535, iconResId = R.drawable.game36, name = "Game 36"),
+        BorderStyleItem(id = 536, iconResId = R.drawable.game37, name = "Game 37")
+    )
+
+    private fun trendItems(): List<BorderStyleItem> = listOf(
+        BorderStyleItem(id = 600, iconResId = R.drawable.trend1, name = "Trend 1"),
+        BorderStyleItem(id = 601, iconResId = R.drawable.trend2, name = "Trend 2"),
+        BorderStyleItem(id = 602, iconResId = R.drawable.trend3, name = "Trend 3"),
+        BorderStyleItem(id = 603, iconResId = R.drawable.trend4, name = "Trend 4"),
+        BorderStyleItem(id = 604, iconResId = R.drawable.trend5, name = "Trend 5"),
+        BorderStyleItem(id = 605, iconResId = R.drawable.trend6, name = "Trend 6"),
+        BorderStyleItem(id = 606, iconResId = R.drawable.trend7, name = "Trend 7"),
+        BorderStyleItem(id = 607, iconResId = R.drawable.trend8, name = "Trend 8"),
+        BorderStyleItem(id = 608, iconResId = R.drawable.trend9, name = "Trend 9"),
+        BorderStyleItem(id = 609, iconResId = R.drawable.trend10, name = "Trend 10"),
+        BorderStyleItem(id = 610, iconResId = R.drawable.trend11, name = "Trend 11"),
+        BorderStyleItem(id = 611, iconResId = R.drawable.trend12, name = "Trend 12"),
+        BorderStyleItem(id = 612, iconResId = R.drawable.trend13, name = "Trend 13"),
+        BorderStyleItem(id = 613, iconResId = R.drawable.trend14, name = "Trend 14"),
+        BorderStyleItem(id = 614, iconResId = R.drawable.trend15, name = "Trend 15"),
+        BorderStyleItem(id = 615, iconResId = R.drawable.trend16, name = "Trend 16"),
+        BorderStyleItem(id = 616, iconResId = R.drawable.trend17, name = "Trend 17"),
+        BorderStyleItem(id = 617, iconResId = R.drawable.trend18, name = "Trend 18"),
+        BorderStyleItem(id = 618, iconResId = R.drawable.trend19, name = "Trend 19"),
+        BorderStyleItem(id = 619, iconResId = R.drawable.trend20, name = "Trend 20"),
+        BorderStyleItem(id = 620, iconResId = R.drawable.trend21, name = "Trend 21")
     )
 
     fun findItemById(id: Int): BorderStyleItem? {

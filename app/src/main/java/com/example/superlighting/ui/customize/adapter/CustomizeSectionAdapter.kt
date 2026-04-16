@@ -149,7 +149,7 @@ class CustomizeSectionAdapter(
     ) : RecyclerView.ViewHolder(view) {
 
         private val switchBorderStyle: ImageView = view.findViewById(R.id.switchBorderStyle)
-        private val layoutTabs: LinearLayout = view.findViewById(R.id.layoutTabs)
+        private val layoutTabs: RecyclerView = view.findViewById(R.id.layoutTabs)
         private val rvStyles: RecyclerView = view.findViewById(R.id.rvBorderStyles)
 
         private val delegate = BorderStyleSectionDelegate(onAction, viewPool)
