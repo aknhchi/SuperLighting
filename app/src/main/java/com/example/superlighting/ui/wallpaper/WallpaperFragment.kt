@@ -9,6 +9,7 @@ import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentWallpaperBinding
 import com.example.superlighting.databinding.ItemWallpaperTabBinding
 import com.example.superlighting.ui.wallpaper.adapter.WallpaperPagerAdapter
+import com.example.superlighting.util.setTextColorGradient
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
@@ -27,6 +28,7 @@ class WallpaperFragment : BaseFragment<FragmentWallpaperBinding>(FragmentWallpap
         binding.btnBack.setOnClickListener {
             findNavController().popBackStack()
         }
+        binding.tvTitle.setTextColorGradient()
         setupViewPager()
     }
 

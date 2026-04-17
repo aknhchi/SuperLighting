@@ -10,6 +10,7 @@ import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentCustomizeBinding
 import com.example.superlighting.ui.customize.adapter.CustomizeSectionAdapter
 import com.example.superlighting.ui.customize.dialog.CustomColorPickerDialog
+import com.example.superlighting.util.setTextColorGradient
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -29,6 +30,8 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
     private var loadingDialog: com.example.superlighting.ui.previewwallpaper.LoadingWallpaperDialog? = null
 
     override fun initView() {
+
+        binding.tvTitle.setTextColorGradient()
         sectionAdapter = CustomizeSectionAdapter { action ->
             if (action is CustomizeAction.AddCustomColor && action.color == -1) {
                 showCustomColorDialog()

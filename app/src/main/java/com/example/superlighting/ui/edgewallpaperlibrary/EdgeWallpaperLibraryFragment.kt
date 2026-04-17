@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentEdgeWallpaperLibraryBinding
 import com.example.superlighting.ui.edgewallpaperlibrary.adapter.EdgeWallpaperLibraryAdapter
+import com.example.superlighting.util.setTextColorGradient
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -26,7 +27,7 @@ class EdgeWallpaperLibraryFragment : BaseFragment<FragmentEdgeWallpaperLibraryBi
 
     override fun initView() {
         initAdapter()
-
+        binding.tvAppName.setTextColorGradient()
         binding.btnBack.setOnClickListener {
             findNavController().popBackStack()
         }

@@ -61,6 +61,12 @@ class EdgeLightingView @JvmOverloads constructor(
     private var holeWidthPx = EdgeLightingConfig.DEFAULT_HOLE_WIDTH.dp()
     private var holeLengthPx = EdgeLightingConfig.DEFAULT_HOLE_LENGTH.dp()
     private var holeCornerPx = EdgeLightingConfig.DEFAULT_HOLE_CORNER.dp()
+    // Infinity config cache
+    private var infinityShape = EdgeLightingConfig.INFINITY_SHAPE_U
+    private var infinityWidthPx = EdgeLightingConfig.DEFAULT_INFINITY_WIDTH.dp()
+    private var infinityHeightPx = EdgeLightingConfig.DEFAULT_INFINITY_HEIGHT.dp()
+    private var infinityRadiusTopPx = EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_TOP.dp()
+    private var infinityRadiusBottomPx = EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_BOTTOM.dp()
 
     private val borderRect = RectF()
     private val borderPath = Path()
@@ -205,6 +211,10 @@ class EdgeLightingView @JvmOverloads constructor(
         val newHoleWidthPx = config.holeWidth.dp()
         val newHoleLengthPx = config.holeLength.dp()
         val newHoleCornerPx = config.holeCorner.dp()
+        val newInfinityWidthPx = config.infinityWidth.dp()
+        val newInfinityHeightPx = config.infinityHeight.dp()
+        val newInfinityRadiusTopPx = config.infinityRadiusTop.dp()
+        val newInfinityRadiusBottomPx = config.infinityRadiusBottom.dp()
 
         if (notchEnabled != config.notchEnabled || notchType != config.notchType ||
             notchWidthTopPx != newNotchWidthTopPx || notchWidthBottomPx != newNotchWidthBottomPx ||
@@ -213,7 +223,11 @@ class EdgeLightingView @JvmOverloads constructor(
             holeShape != config.holeShape || holePosH != config.holePosH ||
             holePosV != config.holePosV || holeRadiusPx != newHoleRadiusPx ||
             holeWidthPx != newHoleWidthPx || holeLengthPx != newHoleLengthPx ||
-            holeCornerPx != newHoleCornerPx) {
+            holeCornerPx != newHoleCornerPx ||
+            infinityShape != config.infinityShape ||
+            infinityWidthPx != newInfinityWidthPx || infinityHeightPx != newInfinityHeightPx ||
+            infinityRadiusTopPx != newInfinityRadiusTopPx ||
+            infinityRadiusBottomPx != newInfinityRadiusBottomPx) {
             pathDirty = true
         }
 
@@ -231,6 +245,11 @@ class EdgeLightingView @JvmOverloads constructor(
         holeWidthPx = newHoleWidthPx
         holeLengthPx = newHoleLengthPx
         holeCornerPx = newHoleCornerPx
+        infinityShape = config.infinityShape
+        infinityWidthPx = newInfinityWidthPx
+        infinityHeightPx = newInfinityHeightPx
+        infinityRadiusTopPx = newInfinityRadiusTopPx
+        infinityRadiusBottomPx = newInfinityRadiusBottomPx
 
         // Update border style drawable
         val oldHasBorderStyle = hasBorderStyle
@@ -338,7 +357,12 @@ class EdgeLightingView @JvmOverloads constructor(
             holeRadiusPx = holeRadiusPx,
             holeWidthPx = holeWidthPx,
             holeLengthPx = holeLengthPx,
-            holeCornerPx = holeCornerPx
+            holeCornerPx = holeCornerPx,
+            infinityShape = infinityShape,
+            infinityWidthPx = infinityWidthPx,
+            infinityHeightPx = infinityHeightPx,
+            infinityRadiusTopPx = infinityRadiusTopPx,
+            infinityRadiusBottomPx = infinityRadiusBottomPx
         )
 
         borderPath.reset()
@@ -474,7 +498,6 @@ class EdgeLightingView @JvmOverloads constructor(
         val iCacheBitmap = iconCacheBitmap ?: return
         val iCacheCanvas = iconCacheCanvas ?: return
 
-        // Step 1: Rebuild icon cache NẾU path thay đổi
         if (iconCacheDirty) {
             iCacheBitmap.eraseColor(0)
             pathMeasure.setPath(borderPath, true)
@@ -500,18 +523,15 @@ class EdgeLightingView @JvmOverloads constructor(
                 distance += spacingPx
             }
             iconCacheDirty = false
-            // Rebuild BitmapShader khi icon cache thay đổi
+
             iconBitmapShader = BitmapShader(
                 iCacheBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP
             )
         }
 
-        // Step 2: Single draw call — ComposeShader kết hợp 2 shader trên GPU
         val gradientShader = borderPaint.shader ?: return
         val alphaShader = iconBitmapShader ?: return
 
-        // DST = icon alpha shapes, SRC = gradient animation
-        // SRC_IN: giữ gradient chỉ ở nơi có icon pixel → 1 draw call, 0 offscreen buffer
         composedPaint.shader = ComposeShader(alphaShader, gradientShader, PorterDuff.Mode.SRC_IN)
         composedPaint.alpha = borderPaint.alpha
         canvas.drawRect(layerBounds, composedPaint)

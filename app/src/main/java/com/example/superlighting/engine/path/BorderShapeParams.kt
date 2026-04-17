@@ -21,5 +21,11 @@ data class BorderShapeParams(
     val holeRadiusPx: Float,
     val holeWidthPx: Float,
     val holeLengthPx: Float,
-    val holeCornerPx: Float
+    val holeCornerPx: Float,
+    // Infinity params
+    val infinityShape: String = "U",
+    val infinityWidthPx: Float = 0f,
+    val infinityHeightPx: Float = 0f,
+    val infinityRadiusTopPx: Float = 0f,
+    val infinityRadiusBottomPx: Float = 0f
 )

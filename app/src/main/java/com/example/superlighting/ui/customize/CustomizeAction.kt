@@ -38,6 +38,13 @@ sealed interface CustomizeAction {
     data class ChangeHoleLength(val value: Float) : CustomizeAction
     data class ChangeHoleCorner(val value: Float) : CustomizeAction
 
+    // Infinity actions
+    data class SelectInfinityShape(val shape: String) : CustomizeAction
+    data class ChangeInfinityWidth(val value: Float) : CustomizeAction
+    data class ChangeInfinityHeight(val value: Float) : CustomizeAction
+    data class ChangeInfinityRadiusTop(val value: Float) : CustomizeAction
+    data class ChangeInfinityRadiusBottom(val value: Float) : CustomizeAction
+
     data class SelectBackground(val id: Int) : CustomizeAction
     data class ToggleBackgroundEnabled(val enabled: Boolean) : CustomizeAction
     data object OpenGallery : CustomizeAction

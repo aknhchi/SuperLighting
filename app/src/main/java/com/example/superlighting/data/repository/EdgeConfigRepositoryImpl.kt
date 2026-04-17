@@ -161,6 +161,13 @@ class EdgeConfigRepositoryImpl @Inject constructor(
     override suspend fun saveHoleLength(value: Float) = preferencesManager.saveHoleLength(value)
     override suspend fun saveHoleCorner(value: Float) = preferencesManager.saveHoleCorner(value)
 
+    // Infinity
+    override suspend fun saveInfinityShape(shape: String) = preferencesManager.saveInfinityShape(shape)
+    override suspend fun saveInfinityWidth(value: Float) = preferencesManager.saveInfinityWidth(value)
+    override suspend fun saveInfinityHeight(value: Float) = preferencesManager.saveInfinityHeight(value)
+    override suspend fun saveInfinityRadiusTop(value: Float) = preferencesManager.saveInfinityRadiusTop(value)
+    override suspend fun saveInfinityRadiusBottom(value: Float) = preferencesManager.saveInfinityRadiusBottom(value)
+
     override suspend fun saveBackgroundId(id: Int) {
         preferencesManager.saveBackgroundId(id)
     }

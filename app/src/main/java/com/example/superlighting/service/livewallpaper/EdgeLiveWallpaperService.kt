@@ -468,7 +468,12 @@ class EdgeLiveWallpaperService : WallpaperService() {
                 holeRadiusPx = config.holeRadius.dp(),
                 holeWidthPx = config.holeWidth.dp(),
                 holeLengthPx = config.holeLength.dp(),
-                holeCornerPx = config.holeCorner.dp()
+                holeCornerPx = config.holeCorner.dp(),
+                infinityShape = config.infinityShape,
+                infinityWidthPx = config.infinityWidth.dp(),
+                infinityHeightPx = config.infinityHeight.dp(),
+                infinityRadiusTopPx = config.infinityRadiusTop.dp(),
+                infinityRadiusBottomPx = config.infinityRadiusBottom.dp()
             )
 
             borderPath.reset()

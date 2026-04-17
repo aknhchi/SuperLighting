@@ -60,7 +60,7 @@
             android:text="@string/notch_width_top"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekNotchWidthTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekNotchWidthTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -70,7 +70,7 @@
             android:text="@string/notch_width_bottom"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekNotchWidthBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekNotchWidthBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -80,7 +80,7 @@
             android:text="@string/notch_height"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekNotchHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekNotchHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -90,7 +90,7 @@
             android:text="@string/notch_radius_top"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekNotchRadiusTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekNotchRadiusTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -100,10 +100,10 @@
             android:text="@string/notch_radius_bottom"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekNotchRadiusBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekNotchRadiusBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
     </LinearLayout>
 
-    <!-- ====== HOLE / INFINITY sliders ====== -->
+    <!-- ====== HOLE sliders (visible when type=HOLE only) ====== -->
     <LinearLayout
         android:id="@+id/groupHoleSliders"
         android:layout_width="match_parent"
@@ -183,7 +183,7 @@
             android:text="Position Horizontal"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHolePosH" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHolePosH" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <!-- Position Vertical -->
         <TextView
@@ -194,7 +194,7 @@
             android:text="Position Vertical"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHolePosV" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHolePosV" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <!-- Circle-only: Hole Radius -->
         <TextView
@@ -206,7 +206,7 @@
             android:text="Hole Radius"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHoleRadius" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHoleRadius" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <!-- Round-only: Hole Width -->
         <TextView
@@ -218,7 +218,7 @@
             android:text="Hole Width"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHoleWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHoleWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <!-- Round-only: Hole Length -->
         <TextView
@@ -230,7 +230,7 @@
             android:text="Hole Length"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHoleLength" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHoleLength" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
 
         <!-- Round-only: Hole Corner -->
         <TextView
@@ -242,13 +242,128 @@
             android:text="Hole Corner"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
-        <SeekBar android:id="@+id/seekHoleCorner" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="2dp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+        <SeekBar android:id="@+id/seekHoleCorner" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+    </LinearLayout>
+
+    <!-- ====== INFINITY sliders (visible when type=INFINITY) ====== -->
+    <LinearLayout
+        android:id="@+id/groupInfinitySliders"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Infinity U / V options -->
+        <LinearLayout
+            android:id="@+id/rgInfinityShape"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/optionInfinityU"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/rbInfinityU"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="Infinity U"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="Infinity U"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/optionInfinityV"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/_24sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/rbInfinityV"
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_12sdp"
+                    android:contentDescription="Infinity V"
+                    android:src="@drawable/radio_false" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_4sdp"
+                    android:text="Infinity V"
+                    android:textColor="@color/neutral_200"
+                    android:textSize="@dimen/_10ssp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Infinity Width -->
+        <TextView
+            android:id="@+id/tvInfinityWidthLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:fontFamily="sans-serif"
+            android:text="Infinity width"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_10ssp" />
+        <SeekBar android:id="@+id/seekInfinityWidth" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Infinity Height -->
+        <TextView
+            android:id="@+id/tvInfinityHeightLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="sans-serif"
+            android:text="Infinity height"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_10ssp" />
+        <SeekBar android:id="@+id/seekInfinityHeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Infinity Radius Top -->
+        <TextView
+            android:id="@+id/tvInfinityRadiusTopLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="sans-serif"
+            android:text="Infinity radius top"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_10ssp" />
+        <SeekBar android:id="@+id/seekInfinityRadiusTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+
+        <!-- Infinity Radius Bottom (V only) -->
+        <TextView
+            android:id="@+id/tvInfinityRadiusBottomLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="sans-serif"
+            android:text="Infinity radius bottom"
+            android:textColor="@color/neutral_400"
+            android:textSize="@dimen/_10ssp" />
+        <SeekBar android:id="@+id/seekInfinityRadiusBottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_2sdp" android:max="100" android:maxHeight="@dimen/_3sdp" android:minHeight="2dp" android:progressDrawable="@drawable/seekbar_progress" android:thumb="@drawable/seekbar_thumb" />
+
     </LinearLayout>
 
 </LinearLayout>
-
-
-
-
-
-

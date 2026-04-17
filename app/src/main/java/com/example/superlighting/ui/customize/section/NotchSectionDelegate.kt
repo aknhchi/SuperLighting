@@ -37,7 +37,7 @@ class NotchSectionDelegate(
     private val seekRadTop: SeekBar = itemView.findViewById(R.id.seekNotchRadiusTop)
     private val seekRadBottom: SeekBar = itemView.findViewById(R.id.seekNotchRadiusBottom)
 
-    // Hole / Infinity sliders
+    // Hole sliders (only for HOLE mode now)
     private val groupHole: View = itemView.findViewById(R.id.groupHoleSliders)
     private val optionCircle: View = itemView.findViewById(R.id.optionCircle)
     private val optionRound: View = itemView.findViewById(R.id.optionRound)
@@ -55,6 +55,18 @@ class NotchSectionDelegate(
     private val seekHoleLength: SeekBar = itemView.findViewById(R.id.seekHoleLength)
     private val tvHoleCornerLabel: View = itemView.findViewById(R.id.tvHoleCornerLabel)
     private val seekHoleCorner: SeekBar = itemView.findViewById(R.id.seekHoleCorner)
+
+    // Infinity sliders
+    private val groupInfinity: View = itemView.findViewById(R.id.groupInfinitySliders)
+    private val optionInfinityU: View = itemView.findViewById(R.id.optionInfinityU)
+    private val optionInfinityV: View = itemView.findViewById(R.id.optionInfinityV)
+    private val rbInfinityU: ImageView = itemView.findViewById(R.id.rbInfinityU)
+    private val rbInfinityV: ImageView = itemView.findViewById(R.id.rbInfinityV)
+    private val seekInfinityWidth: SeekBar = itemView.findViewById(R.id.seekInfinityWidth)
+    private val seekInfinityHeight: SeekBar = itemView.findViewById(R.id.seekInfinityHeight)
+    private val seekInfinityRadiusTop: SeekBar = itemView.findViewById(R.id.seekInfinityRadiusTop)
+    private val tvInfinityRadiusBottomLabel: View = itemView.findViewById(R.id.tvInfinityRadiusBottomLabel)
+    private val seekInfinityRadiusBottom: SeekBar = itemView.findViewById(R.id.seekInfinityRadiusBottom)
 
     private companion object {
         val NOTCH_TYPE_ICONS = mapOf(
@@ -77,6 +89,7 @@ class NotchSectionDelegate(
         updateSliderVisibility(config)
         bindNotchSliders(config)
         bindHoleSliders(config)
+        bindInfinitySliders(config)
     }
 
     // ======================== Interactions ========================
@@ -172,9 +185,8 @@ class NotchSectionDelegate(
         // NOTCH mode → show notch sliders
         groupNotch.visibility = if (notchType == EdgeLightingConfig.NOTCH_TYPE_NOTCH) View.VISIBLE else View.GONE
 
-        // HOLE / INFINITY mode → show hole sliders
-        val showHole = notchType == EdgeLightingConfig.NOTCH_TYPE_HOLE ||
-            notchType == EdgeLightingConfig.NOTCH_TYPE_INFINITY
+        // HOLE mode only → show hole sliders (no longer shared with Infinity)
+        val showHole = notchType == EdgeLightingConfig.NOTCH_TYPE_HOLE
         groupHole.visibility = if (showHole) View.VISIBLE else View.GONE
 
         if (showHole) {
@@ -187,6 +199,17 @@ class NotchSectionDelegate(
             seekHoleLength.visibility = if (!isCircle) View.VISIBLE else View.GONE
             tvHoleCornerLabel.visibility = if (!isCircle) View.VISIBLE else View.GONE
             seekHoleCorner.visibility = if (!isCircle) View.VISIBLE else View.GONE
+        }
+
+        // INFINITY mode → show infinity sliders
+        val showInfinity = notchType == EdgeLightingConfig.NOTCH_TYPE_INFINITY
+        groupInfinity.visibility = if (showInfinity) View.VISIBLE else View.GONE
+
+        if (showInfinity) {
+            val isV = config.infinityShape == EdgeLightingConfig.INFINITY_SHAPE_V
+            // Infinity radius bottom chỉ show khi chọn V
+            tvInfinityRadiusBottomLabel.visibility = if (isV) View.VISIBLE else View.GONE
+            seekInfinityRadiusBottom.visibility = if (isV) View.VISIBLE else View.GONE
         }
     }
 
@@ -249,6 +272,35 @@ class NotchSectionDelegate(
         bindSeekBar(seekHoleCorner, config.holeCorner,
             EdgeLightingConfig.MIN_HOLE_CORNER, EdgeLightingConfig.MAX_HOLE_CORNER
         ) { onAction(CustomizeAction.ChangeHoleCorner(it)) }
+    }
+
+    private fun bindInfinitySliders(config: EdgeLightingConfig) {
+        val isU = config.infinityShape == EdgeLightingConfig.INFINITY_SHAPE_U
+        setRadioIcon(rbInfinityU, isU)
+        setRadioIcon(rbInfinityV, !isU)
+
+        optionInfinityU.setOnClickListener {
+            onAction(CustomizeAction.SelectInfinityShape(EdgeLightingConfig.INFINITY_SHAPE_U))
+        }
+        optionInfinityV.setOnClickListener {
+            onAction(CustomizeAction.SelectInfinityShape(EdgeLightingConfig.INFINITY_SHAPE_V))
+        }
+
+        bindSeekBar(seekInfinityWidth, config.infinityWidth,
+            EdgeLightingConfig.MIN_INFINITY_WIDTH, EdgeLightingConfig.MAX_INFINITY_WIDTH
+        ) { onAction(CustomizeAction.ChangeInfinityWidth(it)) }
+
+        bindSeekBar(seekInfinityHeight, config.infinityHeight,
+            EdgeLightingConfig.MIN_INFINITY_HEIGHT, EdgeLightingConfig.MAX_INFINITY_HEIGHT
+        ) { onAction(CustomizeAction.ChangeInfinityHeight(it)) }
+
+        bindSeekBar(seekInfinityRadiusTop, config.infinityRadiusTop,
+            EdgeLightingConfig.MIN_INFINITY_RADIUS_TOP, EdgeLightingConfig.MAX_INFINITY_RADIUS_TOP
+        ) { onAction(CustomizeAction.ChangeInfinityRadiusTop(it)) }
+
+        bindSeekBar(seekInfinityRadiusBottom, config.infinityRadiusBottom,
+            EdgeLightingConfig.MIN_INFINITY_RADIUS_BOTTOM, EdgeLightingConfig.MAX_INFINITY_RADIUS_BOTTOM
+        ) { onAction(CustomizeAction.ChangeInfinityRadiusBottom(it)) }
     }
 
     private fun bindSeekBar(

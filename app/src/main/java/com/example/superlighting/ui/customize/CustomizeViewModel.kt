@@ -220,8 +220,9 @@ class CustomizeViewModel @Inject constructor(
                 debounceSave { repository.saveNotchRadiusBottom(action.value) }
             }
             // Hole / Infinity
-            is CustomizeAction.SelectHoleShape -> saveAction {
-                repository.saveHoleShape(action.shape)
+            is CustomizeAction.SelectHoleShape -> {
+                updateLocalConfig { it.copy(holeShape = action.shape) }
+                saveAction { repository.saveHoleShape(action.shape) }
             }
             is CustomizeAction.ChangeHolePosH -> {
                 updateLocalConfig { it.copy(holePosH = action.value) }
@@ -246,6 +247,27 @@ class CustomizeViewModel @Inject constructor(
             is CustomizeAction.ChangeHoleCorner -> {
                 updateLocalConfig { it.copy(holeCorner = action.value) }
                 debounceSave { repository.saveHoleCorner(action.value) }
+            }
+            // Infinity
+            is CustomizeAction.SelectInfinityShape -> {
+                updateLocalConfig { it.copy(infinityShape = action.shape) }
+                saveAction { repository.saveInfinityShape(action.shape) }
+            }
+            is CustomizeAction.ChangeInfinityWidth -> {
+                updateLocalConfig { it.copy(infinityWidth = action.value) }
+                debounceSave { repository.saveInfinityWidth(action.value) }
+            }
+            is CustomizeAction.ChangeInfinityHeight -> {
+                updateLocalConfig { it.copy(infinityHeight = action.value) }
+                debounceSave { repository.saveInfinityHeight(action.value) }
+            }
+            is CustomizeAction.ChangeInfinityRadiusTop -> {
+                updateLocalConfig { it.copy(infinityRadiusTop = action.value) }
+                debounceSave { repository.saveInfinityRadiusTop(action.value) }
+            }
+            is CustomizeAction.ChangeInfinityRadiusBottom -> {
+                updateLocalConfig { it.copy(infinityRadiusBottom = action.value) }
+                debounceSave { repository.saveInfinityRadiusBottom(action.value) }
             }
             is CustomizeAction.SelectBackground -> saveAction {
                 repository.saveBackgroundId(action.id)

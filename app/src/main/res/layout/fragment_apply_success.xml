@@ -50,7 +50,7 @@
         android:layout_height="@dimen/_36sdp"
         android:layout_marginEnd="@dimen/_16sdp"
         android:background="@drawable/bg_select_background"
-        android:padding="@dimen/_1sdp"
+        android:padding="@dimen/_4sdp"
         android:src="@drawable/ic_home"
         app:layout_constraintBottom_toBottomOf="@id/btnBack"
         app:layout_constraintEnd_toEndOf="parent"

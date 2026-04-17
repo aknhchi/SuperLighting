@@ -48,6 +48,12 @@ interface EdgeConfigRepository {
     suspend fun saveHoleLength(value: Float)
     suspend fun saveHoleCorner(value: Float)
 
+    suspend fun saveInfinityShape(shape: String)
+    suspend fun saveInfinityWidth(value: Float)
+    suspend fun saveInfinityHeight(value: Float)
+    suspend fun saveInfinityRadiusTop(value: Float)
+    suspend fun saveInfinityRadiusBottom(value: Float)
+
     suspend fun saveBackgroundId(id: Int)
     suspend fun saveCustomBackground(uri: String)
 

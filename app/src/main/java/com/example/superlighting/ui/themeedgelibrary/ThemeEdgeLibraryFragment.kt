@@ -10,6 +10,7 @@ import com.example.superlighting.ui.themeedgelibrary.adapter.ThemeEdgeLibraryAda
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.invisible
 import com.example.superlighting.util.setOnSingleClickListener
+import com.example.superlighting.util.setTextColorGradient
 import com.example.superlighting.util.visible
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -26,7 +27,7 @@ class ThemeEdgeLibraryFragment : BaseFragment<FragmentThemeEdgeLibraryBinding>(
 
     override fun initView() {
         initAdapter()
-
+        binding.tvAppName.setTextColorGradient()
         binding.btnBack.setOnSingleClickListener {
             findNavController().popBackStack()
         }

@@ -14,6 +14,7 @@ import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentGalleryPickerBinding
 import com.example.superlighting.ui.gallerypicker.adapter.GalleryPickerAdapter
+import com.example.superlighting.util.setTextColorGradient
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,6 +41,7 @@ class GalleryPickerFragment : BaseFragment<FragmentGalleryPickerBinding>(
         binding.ivBack.setOnClickListener {
             findNavController().popBackStack()
         }
+        binding.tvCategoryName.setTextColorGradient()
 
         adapter = GalleryPickerAdapter(viewModel::onImageSelected)
         binding.rvPhotos.layoutManager = GridLayoutManager(requireContext(), 3)

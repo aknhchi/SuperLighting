@@ -58,7 +58,12 @@ internal object CustomizeSectionChangeDetector {
             oldConfig.holeRadius != newConfig.holeRadius ||
             oldConfig.holeWidth != newConfig.holeWidth ||
             oldConfig.holeLength != newConfig.holeLength ||
-            oldConfig.holeCorner != newConfig.holeCorner
+            oldConfig.holeCorner != newConfig.holeCorner ||
+            oldConfig.infinityShape != newConfig.infinityShape ||
+            oldConfig.infinityWidth != newConfig.infinityWidth ||
+            oldConfig.infinityHeight != newConfig.infinityHeight ||
+            oldConfig.infinityRadiusTop != newConfig.infinityRadiusTop ||
+            oldConfig.infinityRadiusBottom != newConfig.infinityRadiusBottom
         ) {
             updates += SectionUpdate(position = 4)
         }

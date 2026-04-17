@@ -23,6 +23,7 @@ import com.example.superlighting.util.setOnSingleClickListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import com.example.superlighting.ui.preview.PreviewEdgeFragmentDirections
+import com.example.superlighting.util.setTextColorGradient
 
 @AndroidEntryPoint
 class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(

@@ -65,6 +65,12 @@ class EdgePreferencesManager @Inject constructor(
         private val KEY_HOLE_WIDTH = floatPreferencesKey("hole_width")
         private val KEY_HOLE_LENGTH = floatPreferencesKey("hole_length")
         private val KEY_HOLE_CORNER = floatPreferencesKey("hole_corner")
+        // Infinity keys
+        private val KEY_INFINITY_SHAPE = stringPreferencesKey("infinity_shape")
+        private val KEY_INFINITY_WIDTH = floatPreferencesKey("infinity_width")
+        private val KEY_INFINITY_HEIGHT = floatPreferencesKey("infinity_height")
+        private val KEY_INFINITY_RADIUS_TOP = floatPreferencesKey("infinity_radius_top")
+        private val KEY_INFINITY_RADIUS_BOTTOM = floatPreferencesKey("infinity_radius_bottom")
         // Background key
         private val KEY_BACKGROUND_ID = intPreferencesKey("background_id")
         private val KEY_BACKGROUND_URI = stringPreferencesKey("background_uri")
@@ -114,6 +120,11 @@ class EdgePreferencesManager @Inject constructor(
             holeWidth = prefs[KEY_HOLE_WIDTH] ?: EdgeLightingConfig.DEFAULT_HOLE_WIDTH,
             holeLength = prefs[KEY_HOLE_LENGTH] ?: EdgeLightingConfig.DEFAULT_HOLE_LENGTH,
             holeCorner = prefs[KEY_HOLE_CORNER] ?: EdgeLightingConfig.DEFAULT_HOLE_CORNER,
+            infinityShape = prefs[KEY_INFINITY_SHAPE] ?: EdgeLightingConfig.INFINITY_SHAPE_U,
+            infinityWidth = prefs[KEY_INFINITY_WIDTH] ?: EdgeLightingConfig.DEFAULT_INFINITY_WIDTH,
+            infinityHeight = prefs[KEY_INFINITY_HEIGHT] ?: EdgeLightingConfig.DEFAULT_INFINITY_HEIGHT,
+            infinityRadiusTop = prefs[KEY_INFINITY_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_TOP,
+            infinityRadiusBottom = prefs[KEY_INFINITY_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_BOTTOM,
             backgroundId = prefs[KEY_BACKGROUND_ID] ?: EdgeLightingConfig.BACKGROUND_NONE_ID,
             backgroundUri = prefs[KEY_BACKGROUND_URI].orEmpty(),
             isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
@@ -301,6 +312,36 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun saveHoleCorner(value: Float) {
         dataStore.edit { prefs ->
             prefs[KEY_HOLE_CORNER] = value.coerceIn(EdgeLightingConfig.MIN_HOLE_CORNER, EdgeLightingConfig.MAX_HOLE_CORNER)
+        }
+    }
+
+    // === Infinity ===
+
+    suspend fun saveInfinityShape(shape: String) {
+        dataStore.edit { prefs -> prefs[KEY_INFINITY_SHAPE] = shape }
+    }
+
+    suspend fun saveInfinityWidth(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_INFINITY_WIDTH] = value.coerceIn(EdgeLightingConfig.MIN_INFINITY_WIDTH, EdgeLightingConfig.MAX_INFINITY_WIDTH)
+        }
+    }
+
+    suspend fun saveInfinityHeight(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_INFINITY_HEIGHT] = value.coerceIn(EdgeLightingConfig.MIN_INFINITY_HEIGHT, EdgeLightingConfig.MAX_INFINITY_HEIGHT)
+        }
+    }
+
+    suspend fun saveInfinityRadiusTop(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_INFINITY_RADIUS_TOP] = value.coerceIn(EdgeLightingConfig.MIN_INFINITY_RADIUS_TOP, EdgeLightingConfig.MAX_INFINITY_RADIUS_TOP)
+        }
+    }
+
+    suspend fun saveInfinityRadiusBottom(value: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_INFINITY_RADIUS_BOTTOM] = value.coerceIn(EdgeLightingConfig.MIN_INFINITY_RADIUS_BOTTOM, EdgeLightingConfig.MAX_INFINITY_RADIUS_BOTTOM)
         }
     }
 

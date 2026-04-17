@@ -24,13 +24,20 @@ data class EdgeLightingConfig(
     val notchRadiusTop: Float = DEFAULT_NOTCH_RADIUS,
     val notchRadiusBottom: Float = DEFAULT_NOTCH_RADIUS,
     // Hole / Infinity config
+    // Hole config
     val holeShape: String = HOLE_SHAPE_CIRCLE,
     val holePosH: Float = DEFAULT_HOLE_POS,     // 0..1 tỉ lệ ngang
-    val holePosV: Float = 0f,                    // 0..1 tỉ lệ dọc (cho Infinity)
+    val holePosV: Float = 0f,                    // 0..1 tỉ lệ dọc (cho Infinity cũ, giờ có thể bỏ hoặc giữ cho tương thích)
     val holeRadius: Float = DEFAULT_HOLE_RADIUS,
     val holeWidth: Float = DEFAULT_HOLE_WIDTH,
     val holeLength: Float = DEFAULT_HOLE_LENGTH,
     val holeCorner: Float = DEFAULT_HOLE_CORNER,
+    // Infinity config
+    val infinityShape: String = INFINITY_SHAPE_U,
+    val infinityWidth: Float = DEFAULT_INFINITY_WIDTH,
+    val infinityHeight: Float = DEFAULT_INFINITY_HEIGHT,
+    val infinityRadiusTop: Float = DEFAULT_INFINITY_RADIUS_TOP,
+    val infinityRadiusBottom: Float = DEFAULT_INFINITY_RADIUS_BOTTOM,
     // Border style
     val borderStyleCategory: String = "animal",
     val borderStyleId: Int = 0,
@@ -100,6 +107,25 @@ data class EdgeLightingConfig(
         const val MAX_HOLE_LENGTH = 40f
         const val MIN_HOLE_CORNER = 0f
         const val MAX_HOLE_CORNER = 20f
+
+        // Infinity shape constants
+        const val INFINITY_SHAPE_U = "U"
+        const val INFINITY_SHAPE_V = "V"
+
+        // Infinity defaults & ranges
+        const val DEFAULT_INFINITY_WIDTH = 100f
+        const val DEFAULT_INFINITY_HEIGHT = 40f
+        const val DEFAULT_INFINITY_RADIUS_TOP = 10f
+        const val DEFAULT_INFINITY_RADIUS_BOTTOM = 5f
+        
+        const val MIN_INFINITY_WIDTH = 30f // ~2 holes
+        const val MAX_INFINITY_WIDTH = 300f // ~full screen width
+        const val MIN_INFINITY_HEIGHT = 20f 
+        const val MAX_INFINITY_HEIGHT = 100f
+        const val MIN_INFINITY_RADIUS_TOP = 0f // square
+        const val MAX_INFINITY_RADIUS_TOP = 20f // curve
+        const val MIN_INFINITY_RADIUS_BOTTOM = 0f // point (V)
+        const val MAX_INFINITY_RADIUS_BOTTOM = 15f // circle
 
         // Background constants
         const val BACKGROUND_NONE_ID = -1
