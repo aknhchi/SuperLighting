@@ -65,6 +65,14 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         binding.btnApply.setOnSingleClickListener {
             if (isApplyOptionsPanelVisible()) {
                 val selection = popupSelection ?: viewModel.uiState.value.modeSelection.normalized()
+                if (!selection.hasAnyMode) {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.preview_select_at_least_one_mode,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnSingleClickListener
+                }
                 hideApplyOptionsPanel()
                 startApplyWithSelection(selection)
             } else {
@@ -104,7 +112,13 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     }
 
     private fun showApplyOptionsPanel() {
-        var selection = viewModel.uiState.value.modeSelection.normalized()
+        var selection = PreviewModeSelection(
+            enabled = false,
+            overApps = false,
+            callerId = false,
+            notify = false,
+            homeScreen = false
+        )
         popupSelection = selection
 
         fun normalizeForUi(next: PreviewModeSelection): PreviewModeSelection {
@@ -148,9 +162,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
-                            overApps = checked,
-                            callerId = if (checked) false else selection.callerId,
-                            homeScreen = if (checked) false else selection.homeScreen
+                            overApps = checked
                         )
                     )
                     bindSelectionUi()
@@ -161,7 +173,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
-                            overApps = if (checked) false else selection.overApps,
                             callerId = checked
                         )
                     )
@@ -184,7 +195,6 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                     selection = normalizeForUi(
                         selection.copy(
                             enabled = true,
-                            overApps = if (checked) false else selection.overApps,
                             homeScreen = checked
                         )
                     )

@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.superlighting.data.local.BorderStyleData
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.domain.model.BorderStyleItem
+import com.example.superlighting.domain.model.EdgeLightingMode
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.model.LiveWallpaperSource
+import com.example.superlighting.domain.model.asProfileConfig
 import com.example.superlighting.domain.repository.DeviceWallpaperManager
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.domain.repository.LiveWallpaperSourceRepository
@@ -238,6 +240,7 @@ class PreviewEdgeWallpaperViewModel @Inject constructor(
     }
 
     private suspend fun enableEdgeLightingAllApps() {
+        repository.saveModeProfile(EdgeLightingMode.ALL_APPS, latestConfig.asProfileConfig())
         repository.setAllAppsEnabled(true)
     }
 

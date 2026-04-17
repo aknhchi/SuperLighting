@@ -2,6 +2,8 @@ package com.example.superlighting.ui.preview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.superlighting.domain.model.EdgeLightingMode
+import com.example.superlighting.domain.model.asProfileConfig
 import com.example.superlighting.ui.preview.model.PreviewModeSelection
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
@@ -68,7 +70,16 @@ class PreviewEdgeViewModel @Inject constructor(
                 _uiState.update { state -> state.copy(modeSelection = normalizedSelection) }
                 applyModeSelection(normalizedSelection)
 
-                val shouldRunService = normalizedSelection.enabled && normalizedSelection.hasAnyMode
+                val currentConfig = _uiState.value.config
+                val shouldRunService =
+                    currentConfig.isAllAppsEnabled ||
+                        currentConfig.isCallerIdEnabled ||
+                        currentConfig.isNotificationEnabled ||
+                        currentConfig.isHomeScreenEnabled ||
+                        normalizedSelection.overApps ||
+                        normalizedSelection.callerId ||
+                        normalizedSelection.notify ||
+                        normalizedSelection.homeScreen
                 _events.emit(PreviewEdgeUiEvent.SyncServiceState(shouldRunService))
                 _events.emit(PreviewEdgeUiEvent.ApplyCompleted)
             } finally {
@@ -99,24 +110,26 @@ class PreviewEdgeViewModel @Inject constructor(
 
     private suspend fun applyModeSelection(selection: PreviewModeSelection) {
         val normalized = selection.normalized()
-        if (!normalized.enabled) {
-            repository.setAllAppsEnabled(false)
-            repository.setCallerIdEnabled(false)
-            repository.setNotificationEnabled(false)
-            repository.setHomeScreenEnabled(false)
+        if (!normalized.hasAnyMode) {
             return
         }
 
+        val profileConfig = _uiState.value.config.asProfileConfig()
         if (normalized.overApps) {
+            repository.saveModeProfile(EdgeLightingMode.ALL_APPS, profileConfig)
             repository.setAllAppsEnabled(true)
-            repository.setCallerIdEnabled(false)
-            repository.setHomeScreenEnabled(false)
-        } else {
-            repository.setAllAppsEnabled(false)
-            repository.setCallerIdEnabled(normalized.callerId)
-            repository.setHomeScreenEnabled(normalized.homeScreen)
         }
-
-        repository.setNotificationEnabled(normalized.notify)
+        if (normalized.callerId) {
+            repository.saveModeProfile(EdgeLightingMode.CALLER_ID, profileConfig)
+            repository.setCallerIdEnabled(true)
+        }
+        if (normalized.homeScreen) {
+            repository.saveModeProfile(EdgeLightingMode.HOME_SCREEN, profileConfig)
+            repository.setHomeScreenEnabled(true)
+        }
+        if (normalized.notify) {
+            repository.saveModeProfile(EdgeLightingMode.NOTIFICATION, profileConfig)
+            repository.setNotificationEnabled(true)
+        }
     }
 }

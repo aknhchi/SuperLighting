@@ -25,6 +25,8 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.example.superlighting.MainActivity
 import com.example.superlighting.R
+import com.example.superlighting.domain.model.EdgeLightingMode
+import com.example.superlighting.domain.model.EdgeLightingModeProfiles
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingLiveConfigBus
@@ -50,6 +52,9 @@ class EdgeLightingService : LifecycleService() {
     private var edgeLightingView: EdgeLightingView? = null
     private var windowManager: WindowManager? = null
     private var currentConfig: EdgeLightingConfig? = null
+    private var currentModeProfiles: EdgeLightingModeProfiles = EdgeLightingModeProfiles()
+    private var hasLoadedModeProfiles: Boolean = false
+    private var activeRenderMode: EdgeLightingMode? = null
 
     private var isTempShowByCaller = false
     private var isTempShowByNotification = false
@@ -120,6 +125,7 @@ class EdgeLightingService : LifecycleService() {
 
         refreshScreenState()
         observeConfigChanges()
+        observeModeProfiles()
         observeRealtimeConfigChanges()
     }
 
@@ -186,14 +192,26 @@ class EdgeLightingService : LifecycleService() {
         lifecycleScope.launch {
             edgeConfigRepository.getEdgeConfig().collect { config ->
                 currentConfig = config
+                if (!hasLoadedModeProfiles) {
+                    currentModeProfiles = EdgeLightingModeProfiles.fromSingleConfig(config)
+                }
                 Timber.d(
                     "Config updated. allApp=${config.isAllAppsEnabled}, " +
                         "caller=${config.isCallerIdEnabled}, notification=${config.isNotificationEnabled}, " +
                         "home=${config.isHomeScreenEnabled}"
                 )
 
-                edgeLightingView?.updateConfig(config)
                 updateHomeScreenTracking()
+                updateViewVisibility()
+            }
+        }
+    }
+
+    private fun observeModeProfiles() {
+        lifecycleScope.launch {
+            edgeConfigRepository.getModeProfiles().collect { profiles ->
+                currentModeProfiles = profiles
+                hasLoadedModeProfiles = true
                 updateViewVisibility()
             }
         }
@@ -202,7 +220,6 @@ class EdgeLightingService : LifecycleService() {
     private fun observeRealtimeConfigChanges() {
         lifecycleScope.launch {
             EdgeLightingLiveConfigBus.updates.collect { config ->
-                currentConfig = config
                 edgeLightingView?.updateConfig(config)
             }
         }
@@ -211,10 +228,8 @@ class EdgeLightingService : LifecycleService() {
     private fun updateViewVisibility() {
         val config = currentConfig ?: return
         val shouldShowOnLockScreen = shouldShowOnLockScreen(config)
-        val shouldShow = config.isAllAppsEnabled ||
-            (config.isHomeScreenEnabled && isHomeScreenForeground) ||
-            (config.isCallerIdEnabled && isTempShowByCaller) ||
-            (config.isNotificationEnabled && isTempShowByNotification)
+        val activeMode = resolveActiveMode(config)
+        val shouldShow = activeMode != null
 
         if (isAppForeground) {
             removeOverlayView()
@@ -222,12 +237,15 @@ class EdgeLightingService : LifecycleService() {
         }
 
         if (shouldShow) {
+            val renderMode = activeMode ?: return
+            val renderConfig = currentModeProfiles.get(renderMode)
             val overlayView = edgeLightingView
             if (overlayView == null || !overlayView.isAttachedToWindow) {
                 removeOverlayView()
-                addOverlayView(shouldShowOnLockScreen)
+                addOverlayView(shouldShowOnLockScreen, renderConfig, renderMode)
             } else {
                 updateOverlayWindowMode(shouldShowOnLockScreen)
+                applyOverlayConfig(renderMode, renderConfig)
             }
             return
         }
@@ -243,6 +261,22 @@ class EdgeLightingService : LifecycleService() {
         }
     }
 
+    private fun resolveActiveMode(config: EdgeLightingConfig): EdgeLightingMode? {
+        if (config.isCallerIdEnabled && isTempShowByCaller) {
+            return EdgeLightingMode.CALLER_ID
+        }
+        if (config.isNotificationEnabled && isTempShowByNotification) {
+            return EdgeLightingMode.NOTIFICATION
+        }
+        if (config.isHomeScreenEnabled && isHomeScreenForeground) {
+            return EdgeLightingMode.HOME_SCREEN
+        }
+        if (config.isAllAppsEnabled) {
+            return EdgeLightingMode.ALL_APPS
+        }
+        return null
+    }
+
     private fun shouldShowOnLockScreen(config: EdgeLightingConfig): Boolean {
         val isIncomingCallOnLockedScreen =
             config.isCallerIdEnabled && isTempShowByCaller && isScreenLocked
@@ -251,15 +285,20 @@ class EdgeLightingService : LifecycleService() {
         return isIncomingCallOnLockedScreen || isNotificationOnLockedScreen
     }
 
-    private fun addOverlayView(showOnLockScreen: Boolean) {
+    private fun addOverlayView(
+        showOnLockScreen: Boolean,
+        renderConfig: EdgeLightingConfig,
+        renderMode: EdgeLightingMode
+    ) {
         val overlayView = EdgeLightingView(this).also { createdView ->
-            currentConfig?.let(createdView::updateConfig)
+            createdView.updateConfig(renderConfig)
         }
 
         try {
             windowManager?.addView(overlayView, createOverlayLayoutParams(showOnLockScreen))
             edgeLightingView = overlayView
             isOverlayShowingOnLockScreen = showOnLockScreen
+            activeRenderMode = renderMode
 
             // Force edge-to-edge: không cho hệ thống đẩy padding vào
             overlayView.fitsSystemWindows = false
@@ -279,6 +318,7 @@ class EdgeLightingService : LifecycleService() {
             Timber.d("Overlay view added successfully, lockScreen=$showOnLockScreen")
         } catch (e: Exception) {
             edgeLightingView = null
+            activeRenderMode = null
             Timber.e(e, "Failed to add overlay view")
         }
     }
@@ -297,6 +337,14 @@ class EdgeLightingService : LifecycleService() {
         } catch (e: Exception) {
             Timber.e(e, "Failed to update overlay view params")
         }
+    }
+
+    private fun applyOverlayConfig(mode: EdgeLightingMode, renderConfig: EdgeLightingConfig) {
+        if (activeRenderMode != mode) {
+            Timber.d("Overlay render mode switched: $activeRenderMode -> $mode")
+        }
+        edgeLightingView?.updateConfig(renderConfig)
+        activeRenderMode = mode
     }
 
     private fun createOverlayLayoutParams(showOnLockScreen: Boolean): WindowManager.LayoutParams {
@@ -424,6 +472,7 @@ class EdgeLightingService : LifecycleService() {
             }
             edgeLightingView = null
             isOverlayShowingOnLockScreen = false
+            activeRenderMode = null
         }
     }
 

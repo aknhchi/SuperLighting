@@ -11,6 +11,8 @@ import com.example.superlighting.data.preferences.EdgePreferencesManager
 import com.example.superlighting.data.retrofit.ApiRetrofit
 import com.example.superlighting.data.room.dao.BackgroundDao
 import com.example.superlighting.domain.model.BackgroundItem
+import com.example.superlighting.domain.model.EdgeLightingMode
+import com.example.superlighting.domain.model.EdgeLightingModeProfiles
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.domain.repository.EdgeConfigRepository
 import com.example.superlighting.engine.AnimDirection
@@ -31,6 +33,7 @@ class EdgeConfigRepositoryImpl @Inject constructor(
 ) : EdgeConfigRepository {
 
     override fun getEdgeConfig(): Flow<EdgeLightingConfig> = preferencesManager.edgeConfig
+    override fun getModeProfiles(): Flow<EdgeLightingModeProfiles> = preferencesManager.modeProfiles
 
     override fun getColorPresets(): List<EdgePreset> = EdgePresetData.getAllPresets()
 
@@ -190,5 +193,9 @@ class EdgeConfigRepositoryImpl @Inject constructor(
 
     override suspend fun setHomeScreenEnabled(enabled: Boolean) {
         preferencesManager.setHomeScreenEnabled(enabled)
+    }
+
+    override suspend fun saveModeProfile(mode: EdgeLightingMode, config: EdgeLightingConfig) {
+        preferencesManager.saveModeProfile(mode, config)
     }
 }

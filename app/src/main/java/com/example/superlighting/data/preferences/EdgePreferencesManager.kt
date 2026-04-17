@@ -12,9 +12,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.superlighting.data.local.EdgePresetData
 import com.example.superlighting.data.local.BorderStyleData
+import com.example.superlighting.domain.model.EdgeLightingMode
+import com.example.superlighting.domain.model.EdgeLightingModeProfiles
+import com.example.superlighting.domain.model.asProfileConfig
 import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.google.gson.Gson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -31,6 +34,7 @@ val Context.edgeDataStore: DataStore<Preferences> by preferencesDataStore(name =
 class EdgePreferencesManager @Inject constructor(
     private val dataStore: DataStore<Preferences>
 ) {
+    private val gson = Gson()
 
     companion object {
         private val KEY_COLOR_PRESET = intPreferencesKey("color_preset_index")
@@ -76,61 +80,26 @@ class EdgePreferencesManager @Inject constructor(
         private val KEY_BACKGROUND_URI = stringPreferencesKey("background_uri")
         // Custom colors
         private val KEY_CUSTOM_COLORS = stringPreferencesKey("custom_colors")
+        // Mode profile keys
+        private val KEY_PROFILE_ALL_APPS = stringPreferencesKey("profile_all_apps")
+        private val KEY_PROFILE_HOME_SCREEN = stringPreferencesKey("profile_home_screen")
+        private val KEY_PROFILE_CALLER_ID = stringPreferencesKey("profile_caller_id")
+        private val KEY_PROFILE_NOTIFICATION = stringPreferencesKey("profile_notification")
     }
 
     /**
      * Flow phát ra EdgeLightingConfig mỗi khi user thay đổi bất kỳ setting nào.
      * Service và Fragment đều subscribe flow này để reactive update.
      */
-    val edgeConfig: Flow<EdgeLightingConfig> = dataStore.data.map { prefs ->
-        val presetIndex = prefs[KEY_COLOR_PRESET] ?: 0
-        val customColorsString = prefs[KEY_CUSTOM_COLORS] ?: ""
-        val customColors = customColorsString.split(",").mapNotNull { it.toIntOrNull() }
-        val colors = if (presetIndex == EdgeLightingConfig.COLOR_PRESET_CUSTOM && customColors.isNotEmpty()) {
-            customColors
-        } else {
-            EdgePresetData.getPresetColors(presetIndex)
-        }
-        val directionName = prefs[KEY_ANIM_DIRECTION] ?: AnimDirection.CLOCKWISE.name
+    val edgeConfig: Flow<EdgeLightingConfig> = dataStore.data.map(::buildConfigFromPrefs)
 
-        EdgeLightingConfig(
-            colorPresetIndex = presetIndex,
-            colors = colors,
-            borderWidth = prefs[KEY_BORDER_WIDTH] ?: EdgeLightingConfig.DEFAULT_BORDER_WIDTH,
-            edgeInset = prefs[KEY_EDGE_INSET] ?: EdgeLightingConfig.DEFAULT_EDGE_INSET,
-            animationDuration = prefs[KEY_ANIMATION_DURATION] ?: EdgeLightingConfig.DEFAULT_ANIMATION_DURATION,
-            innerCornerRadius = prefs[KEY_INNER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS,
-            outerCornerRadius = prefs[KEY_OUTER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS,
-            animDirection = runCatching { AnimDirection.valueOf(directionName) }
-                .getOrDefault(AnimDirection.CLOCKWISE),
-            notchEnabled = prefs[KEY_NOTCH_ENABLED] ?: false,
-            notchType = prefs[KEY_NOTCH_TYPE] ?: EdgeLightingConfig.NOTCH_TYPE_FULL,
-            notchWidthTop = prefs[KEY_NOTCH_WIDTH_TOP] ?: EdgeLightingConfig.DEFAULT_NOTCH_WIDTH,
-            notchWidthBottom = prefs[KEY_NOTCH_WIDTH_BOTTOM] ?: EdgeLightingConfig.DEFAULT_NOTCH_WIDTH,
-            notchHeight = prefs[KEY_NOTCH_HEIGHT] ?: EdgeLightingConfig.DEFAULT_NOTCH_HEIGHT,
-            notchRadiusTop = prefs[KEY_NOTCH_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
-            notchRadiusBottom = prefs[KEY_NOTCH_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
-            borderStyleCategory = prefs[KEY_BORDER_STYLE_CATEGORY] ?: "animal",
-            borderStyleId = prefs[KEY_BORDER_STYLE_ID] ?: 0,
-            borderStyleDrawableResId = prefs[KEY_BORDER_STYLE_DRAWABLE_RES] ?: 0,
-            holeShape = prefs[KEY_HOLE_SHAPE] ?: EdgeLightingConfig.HOLE_SHAPE_CIRCLE,
-            holePosH = prefs[KEY_HOLE_POS_H] ?: EdgeLightingConfig.DEFAULT_HOLE_POS,
-            holePosV = prefs[KEY_HOLE_POS_V] ?: 0f,
-            holeRadius = prefs[KEY_HOLE_RADIUS] ?: EdgeLightingConfig.DEFAULT_HOLE_RADIUS,
-            holeWidth = prefs[KEY_HOLE_WIDTH] ?: EdgeLightingConfig.DEFAULT_HOLE_WIDTH,
-            holeLength = prefs[KEY_HOLE_LENGTH] ?: EdgeLightingConfig.DEFAULT_HOLE_LENGTH,
-            holeCorner = prefs[KEY_HOLE_CORNER] ?: EdgeLightingConfig.DEFAULT_HOLE_CORNER,
-            infinityShape = prefs[KEY_INFINITY_SHAPE] ?: EdgeLightingConfig.INFINITY_SHAPE_U,
-            infinityWidth = prefs[KEY_INFINITY_WIDTH] ?: EdgeLightingConfig.DEFAULT_INFINITY_WIDTH,
-            infinityHeight = prefs[KEY_INFINITY_HEIGHT] ?: EdgeLightingConfig.DEFAULT_INFINITY_HEIGHT,
-            infinityRadiusTop = prefs[KEY_INFINITY_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_TOP,
-            infinityRadiusBottom = prefs[KEY_INFINITY_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_BOTTOM,
-            backgroundId = prefs[KEY_BACKGROUND_ID] ?: EdgeLightingConfig.BACKGROUND_NONE_ID,
-            backgroundUri = prefs[KEY_BACKGROUND_URI].orEmpty(),
-            isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
-            isCallerIdEnabled = prefs[KEY_IS_CALLER_ID_ENABLED] ?: false,
-            isNotificationEnabled = prefs[KEY_IS_NOTIFICATION_ENABLED] ?: false,
-            isHomeScreenEnabled = prefs[KEY_IS_HOME_SCREEN_ENABLED] ?: false
+    val modeProfiles: Flow<EdgeLightingModeProfiles> = dataStore.data.map { prefs ->
+        val baseProfile = buildConfigFromPrefs(prefs).asProfileConfig()
+        EdgeLightingModeProfiles(
+            allApps = deserializeProfile(prefs[KEY_PROFILE_ALL_APPS], baseProfile),
+            homeScreen = deserializeProfile(prefs[KEY_PROFILE_HOME_SCREEN], baseProfile),
+            callerId = deserializeProfile(prefs[KEY_PROFILE_CALLER_ID], baseProfile),
+            notification = deserializeProfile(prefs[KEY_PROFILE_NOTIFICATION], baseProfile)
         )
     }
 
@@ -368,19 +337,12 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun setAllAppsEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_ALL_APPS_ENABLED] = enabled
-            if (enabled) {
-                prefs[KEY_IS_CALLER_ID_ENABLED] = false
-                prefs[KEY_IS_HOME_SCREEN_ENABLED] = false
-            }
         }
     }
 
     suspend fun setCallerIdEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_CALLER_ID_ENABLED] = enabled
-            if (enabled) {
-                prefs[KEY_IS_ALL_APPS_ENABLED] = false
-            }
         }
     }
 
@@ -393,9 +355,83 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun setHomeScreenEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_HOME_SCREEN_ENABLED] = enabled
-            if (enabled) {
-                prefs[KEY_IS_ALL_APPS_ENABLED] = false
-            }
+        }
+    }
+
+    suspend fun saveModeProfile(mode: EdgeLightingMode, config: EdgeLightingConfig) {
+        dataStore.edit { prefs ->
+            prefs[profileKeyForMode(mode)] = gson.toJson(config.asProfileConfig())
+        }
+    }
+
+    private fun buildConfigFromPrefs(prefs: Preferences): EdgeLightingConfig {
+        val presetIndex = prefs[KEY_COLOR_PRESET] ?: 0
+        val customColorsString = prefs[KEY_CUSTOM_COLORS] ?: ""
+        val customColors = customColorsString.split(",").mapNotNull { it.toIntOrNull() }
+        val colors = if (
+            presetIndex == EdgeLightingConfig.COLOR_PRESET_CUSTOM &&
+            customColors.isNotEmpty()
+        ) {
+            customColors
+        } else {
+            EdgePresetData.getPresetColors(presetIndex)
+        }
+        val directionName = prefs[KEY_ANIM_DIRECTION] ?: AnimDirection.CLOCKWISE.name
+
+        return EdgeLightingConfig(
+            colorPresetIndex = presetIndex,
+            colors = colors,
+            borderWidth = prefs[KEY_BORDER_WIDTH] ?: EdgeLightingConfig.DEFAULT_BORDER_WIDTH,
+            edgeInset = prefs[KEY_EDGE_INSET] ?: EdgeLightingConfig.DEFAULT_EDGE_INSET,
+            animationDuration = prefs[KEY_ANIMATION_DURATION] ?: EdgeLightingConfig.DEFAULT_ANIMATION_DURATION,
+            innerCornerRadius = prefs[KEY_INNER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_INNER_CORNER_RADIUS,
+            outerCornerRadius = prefs[KEY_OUTER_CORNER_RADIUS] ?: EdgeLightingConfig.DEFAULT_OUTER_CORNER_RADIUS,
+            animDirection = runCatching { AnimDirection.valueOf(directionName) }
+                .getOrDefault(AnimDirection.CLOCKWISE),
+            notchEnabled = prefs[KEY_NOTCH_ENABLED] ?: false,
+            notchType = prefs[KEY_NOTCH_TYPE] ?: EdgeLightingConfig.NOTCH_TYPE_FULL,
+            notchWidthTop = prefs[KEY_NOTCH_WIDTH_TOP] ?: EdgeLightingConfig.DEFAULT_NOTCH_WIDTH,
+            notchWidthBottom = prefs[KEY_NOTCH_WIDTH_BOTTOM] ?: EdgeLightingConfig.DEFAULT_NOTCH_WIDTH,
+            notchHeight = prefs[KEY_NOTCH_HEIGHT] ?: EdgeLightingConfig.DEFAULT_NOTCH_HEIGHT,
+            notchRadiusTop = prefs[KEY_NOTCH_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
+            notchRadiusBottom = prefs[KEY_NOTCH_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_NOTCH_RADIUS,
+            borderStyleCategory = prefs[KEY_BORDER_STYLE_CATEGORY] ?: "animal",
+            borderStyleId = prefs[KEY_BORDER_STYLE_ID] ?: 0,
+            borderStyleDrawableResId = prefs[KEY_BORDER_STYLE_DRAWABLE_RES] ?: 0,
+            holeShape = prefs[KEY_HOLE_SHAPE] ?: EdgeLightingConfig.HOLE_SHAPE_CIRCLE,
+            holePosH = prefs[KEY_HOLE_POS_H] ?: EdgeLightingConfig.DEFAULT_HOLE_POS,
+            holePosV = prefs[KEY_HOLE_POS_V] ?: 0f,
+            holeRadius = prefs[KEY_HOLE_RADIUS] ?: EdgeLightingConfig.DEFAULT_HOLE_RADIUS,
+            holeWidth = prefs[KEY_HOLE_WIDTH] ?: EdgeLightingConfig.DEFAULT_HOLE_WIDTH,
+            holeLength = prefs[KEY_HOLE_LENGTH] ?: EdgeLightingConfig.DEFAULT_HOLE_LENGTH,
+            holeCorner = prefs[KEY_HOLE_CORNER] ?: EdgeLightingConfig.DEFAULT_HOLE_CORNER,
+            infinityShape = prefs[KEY_INFINITY_SHAPE] ?: EdgeLightingConfig.INFINITY_SHAPE_U,
+            infinityWidth = prefs[KEY_INFINITY_WIDTH] ?: EdgeLightingConfig.DEFAULT_INFINITY_WIDTH,
+            infinityHeight = prefs[KEY_INFINITY_HEIGHT] ?: EdgeLightingConfig.DEFAULT_INFINITY_HEIGHT,
+            infinityRadiusTop = prefs[KEY_INFINITY_RADIUS_TOP] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_TOP,
+            infinityRadiusBottom = prefs[KEY_INFINITY_RADIUS_BOTTOM] ?: EdgeLightingConfig.DEFAULT_INFINITY_RADIUS_BOTTOM,
+            backgroundId = prefs[KEY_BACKGROUND_ID] ?: EdgeLightingConfig.BACKGROUND_NONE_ID,
+            backgroundUri = prefs[KEY_BACKGROUND_URI].orEmpty(),
+            isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
+            isCallerIdEnabled = prefs[KEY_IS_CALLER_ID_ENABLED] ?: false,
+            isNotificationEnabled = prefs[KEY_IS_NOTIFICATION_ENABLED] ?: false,
+            isHomeScreenEnabled = prefs[KEY_IS_HOME_SCREEN_ENABLED] ?: false
+        )
+    }
+
+    private fun deserializeProfile(raw: String?, fallback: EdgeLightingConfig): EdgeLightingConfig {
+        if (raw.isNullOrBlank()) return fallback
+        return runCatching {
+            gson.fromJson(raw, EdgeLightingConfig::class.java) ?: fallback
+        }.getOrDefault(fallback).asProfileConfig()
+    }
+
+    private fun profileKeyForMode(mode: EdgeLightingMode): Preferences.Key<String> {
+        return when (mode) {
+            EdgeLightingMode.ALL_APPS -> KEY_PROFILE_ALL_APPS
+            EdgeLightingMode.HOME_SCREEN -> KEY_PROFILE_HOME_SCREEN
+            EdgeLightingMode.CALLER_ID -> KEY_PROFILE_CALLER_ID
+            EdgeLightingMode.NOTIFICATION -> KEY_PROFILE_NOTIFICATION
         }
     }
 }

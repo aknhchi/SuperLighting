@@ -22,12 +22,7 @@ data class PreviewModeSelection(
                 homeScreen = false
             )
         }
-
-        if (overApps) {
-            return copy(callerId = false, homeScreen = false)
-        }
-
-        return this
+        return if (hasAnyMode) this else copy(enabled = false)
     }
 
     fun toBundle(): Bundle = Bundle().apply {

@@ -27,8 +27,7 @@
             android:background="@drawable/bg_select_background"
             android:contentDescription="@string/back"
             android:padding="@dimen/_2sdp"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/neutral_200" />
+            android:src="@drawable/ic_arrow_back" />
 
         <TextView
             android:id="@+id/tvTitle"
@@ -45,7 +44,7 @@
             android:id="@+id/btnModeOptions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_preview_top_chip"
+            android:background="@drawable/bg_preview_button"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_10sdp"

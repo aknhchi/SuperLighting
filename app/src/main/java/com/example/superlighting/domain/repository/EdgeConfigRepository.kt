@@ -1,6 +1,8 @@
 package com.example.superlighting.domain.repository
 
 import com.example.superlighting.domain.model.BackgroundItem
+import com.example.superlighting.domain.model.EdgeLightingMode
+import com.example.superlighting.domain.model.EdgeLightingModeProfiles
 import com.example.superlighting.domain.model.EdgePreset
 import com.example.superlighting.engine.AnimDirection
 import com.example.superlighting.engine.EdgeLightingConfig
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 interface EdgeConfigRepository {
 
     fun getEdgeConfig(): Flow<EdgeLightingConfig>
+    fun getModeProfiles(): Flow<EdgeLightingModeProfiles>
 
     fun getColorPresets(): List<EdgePreset>
 
@@ -61,4 +64,5 @@ interface EdgeConfigRepository {
     suspend fun setCallerIdEnabled(enabled: Boolean)
     suspend fun setNotificationEnabled(enabled: Boolean)
     suspend fun setHomeScreenEnabled(enabled: Boolean)
+    suspend fun saveModeProfile(mode: EdgeLightingMode, config: EdgeLightingConfig)
 }
