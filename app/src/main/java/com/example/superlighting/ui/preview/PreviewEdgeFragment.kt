@@ -196,6 +196,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         bindSelectionUi()
         binding.layoutApplyOptions.root.visibility = View.VISIBLE
         binding.layoutApplyOptions.root.bringToFront()
+        binding.btnApply.text = getString(R.string.preview_apply_action)
     }
 
     private fun isApplyOptionsPanelVisible(): Boolean {
@@ -205,14 +206,15 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     private fun hideApplyOptionsPanel() {
         binding.layoutApplyOptions.root.visibility = View.GONE
         popupSelection = null
+        binding.btnApply.text = getString(R.string.preview_set_edge_lighting)
     }
 
     private fun updateToggleIcon(view: ImageView, isEnabled: Boolean) {
         view.setImageResource(
             if (isEnabled) {
-                R.drawable.ic_swich_true
+                R.drawable.radio_true
             } else {
-                R.drawable.ic_swich_false
+                R.drawable.radio_false
             }
         )
     }

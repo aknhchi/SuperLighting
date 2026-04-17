@@ -84,14 +84,15 @@
 
     <TextView
         android:id="@+id/btnApply"
-        android:layout_width="@dimen/_100sdp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/_40sdp"
         android:background="@drawable/bg_preview_apply_button"
         android:fontFamily="@font/sf_pro_display"
+        android:paddingHorizontal="@dimen/_12ssp"
         android:gravity="center"
-        android:paddingVertical="@dimen/_8sdp"
-        android:text="@string/apply"
+        android:paddingVertical="@dimen/_6sdp"
+        android:text="@string/preview_set_edge_lighting"
         android:textColor="@color/neutral_200"
         android:textSize="@dimen/_16ssp"
         app:layout_constraintBottom_toBottomOf="parent"

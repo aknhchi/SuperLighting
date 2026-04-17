@@ -66,6 +66,8 @@
     <string name="preview_mode_caller_id">Caller ID</string>
     <string name="preview_mode_notify">Notify</string>
     <string name="preview_mode_home_screen">Home screen</string>
+    <string name="preview_set_edge_lighting">Set edge lighting</string>
+    <string name="preview_apply_action">apply</string>
     <string name="preview_tab_edge">Edge</string>
     <string name="preview_tab_wallpaper">Wallpaper</string>
     <string name="set_wallpaper">Set wallpaper</string>
