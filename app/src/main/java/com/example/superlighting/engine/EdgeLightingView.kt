@@ -501,27 +501,33 @@ class EdgeLightingView @JvmOverloads constructor(
         if (iconCacheDirty) {
             iCacheBitmap.eraseColor(0)
             pathMeasure.setPath(borderPath, true)
-            val pathLength = pathMeasure.length
-            if (pathLength <= 0f) return
-
             val spacingPx = iconSpacingPx.toFloat()
             val halfIcon = bitmap.width / 2f
-            var distance = spacingPx / 2f
+            var hasAnyContour = false
+            do {
+                val pathLength = pathMeasure.length
+                if (pathLength <= 0f) continue
+                hasAnyContour = true
 
-            while (distance < pathLength) {
-                pathMeasure.getPosTan(distance, iconPos, iconTan)
-                val angleDeg = Math.toDegrees(
-                    kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                ).toFloat()
+                var distance = spacingPx / 2f
+                while (distance < pathLength) {
+                    pathMeasure.getPosTan(distance, iconPos, iconTan)
+                    val angleDeg = Math.toDegrees(
+                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
+                    ).toFloat()
 
-                iCacheCanvas.save()
-                iCacheCanvas.translate(iconPos[0], iconPos[1])
-                iCacheCanvas.rotate(angleDeg + 90f)
-                iCacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
-                iCacheCanvas.restore()
+                    iCacheCanvas.save()
+                    iCacheCanvas.translate(iconPos[0], iconPos[1])
+                    iCacheCanvas.rotate(angleDeg + 90f)
+                    iCacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
+                    iCacheCanvas.restore()
 
-                distance += spacingPx
-            }
+                    distance += spacingPx
+                }
+            } while (pathMeasure.nextContour())
+
+            if (!hasAnyContour) return
+
             iconCacheDirty = false
 
             iconBitmapShader = BitmapShader(

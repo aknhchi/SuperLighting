@@ -58,14 +58,10 @@ class BackgroundLibraryAdapter(
         fun bind(item: BackgroundItem?) {
             if (item == null) {
                 showLoading(true)
-                binding.vSelectedBorder.visibility = View.GONE
                 binding.ivLiveBadge.visibility = View.GONE
                 binding.root.setOnClickListener(null)
                 return
             }
-
-            binding.vSelectedBorder.visibility =
-                if (item.id == selectedBackgroundId) View.VISIBLE else View.GONE
             binding.ivLiveBadge.visibility =
                 if (showLiveBadge && item.remoteType == REMOTE_TYPE_LIVE) View.VISIBLE else View.GONE
 

@@ -44,17 +44,6 @@
 
     </com.facebook.shimmer.ShimmerFrameLayout>
 
-    <View
-        android:id="@+id/vSelectedBorder"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/bg_background_grid_selected"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/viewAnchor"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/viewAnchor" />
-
     <ImageView
         android:id="@+id/ivLiveBadge"
         android:layout_width="@dimen/_24sdp"

@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/enable_notch"
             android:textColor="@color/neutral_200"
             android:textSize="@dimen/_12ssp" />
@@ -56,7 +56,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_8sdp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/notch_width_top"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
@@ -66,7 +66,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/notch_width_bottom"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
@@ -76,7 +76,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/notch_height"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
@@ -86,7 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/notch_radius_top"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />
@@ -96,7 +96,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
-            android:fontFamily="sans-serif"
+            android:fontFamily="@font/sf_pro_display"
             android:text="@string/notch_radius_bottom"
             android:textColor="@color/neutral_400"
             android:textSize="@dimen/_9ssp" />

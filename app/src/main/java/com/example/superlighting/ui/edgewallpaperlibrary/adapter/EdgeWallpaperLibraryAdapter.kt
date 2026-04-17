@@ -12,7 +12,6 @@ import coil3.request.crossfade
 import com.example.superlighting.databinding.ItemEdgeWallpaperLibraryBinding
 import com.example.superlighting.domain.model.BackgroundItem
 import com.example.superlighting.engine.EdgeLightingConfig
-import timber.log.Timber
 
 class EdgeWallpaperLibraryAdapter(
     private val onClick: (BackgroundItem) -> Unit
@@ -82,14 +81,9 @@ class EdgeWallpaperLibraryAdapter(
                 showLoading(true)
                 showEdge(false)
                 binding.imgBg.setImageDrawable(null)
-                binding.vSelectedBorder.visibility = View.GONE
                 binding.root.setOnClickListener(null)
                 return
             }
-
-            binding.vSelectedBorder.visibility =
-                if (item.id == selectedBackgroundId) View.VISIBLE else View.GONE
-
             val style = resolveStyle(item.id)
             binding.vOuterGradient.setColors(style.colors)
             binding.vOuterGradient.setBorderStyle(style.borderStyleResId)
@@ -119,7 +113,6 @@ class EdgeWallpaperLibraryAdapter(
                         showEdge(true)
                     },
                     onError = { _, result ->
-                        Timber.e(result.throwable, "Failed to load edge wallpaper ${item.id}")
                         binding.imgBg.setBackgroundColor(Color.GRAY)
                         showLoading(false)
                         showEdge(false)

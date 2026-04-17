@@ -96,17 +96,17 @@ data class EdgeLightingConfig(
         const val DEFAULT_HOLE_RADIUS = 12f
         const val DEFAULT_HOLE_WIDTH = 30f
         const val DEFAULT_HOLE_LENGTH = 16f
-        const val DEFAULT_HOLE_CORNER = 8f
+        const val DEFAULT_HOLE_CORNER = 4f
         const val MIN_HOLE_POS = 0f
         const val MAX_HOLE_POS = 1f
-        const val MIN_HOLE_RADIUS = 4f
-        const val MAX_HOLE_RADIUS = 30f
-        const val MIN_HOLE_WIDTH = 10f
-        const val MAX_HOLE_WIDTH = 80f
-        const val MIN_HOLE_LENGTH = 6f
-        const val MAX_HOLE_LENGTH = 40f
+        const val MIN_HOLE_RADIUS = 1f
+        const val MAX_HOLE_RADIUS = 220f
+        const val MIN_HOLE_WIDTH = 2f
+        const val MAX_HOLE_WIDTH = 260f
+        const val MIN_HOLE_LENGTH = 2f
+        const val MAX_HOLE_LENGTH = 420f
         const val MIN_HOLE_CORNER = 0f
-        const val MAX_HOLE_CORNER = 20f
+        const val MAX_HOLE_CORNER = 160f
 
         // Infinity shape constants
         const val INFINITY_SHAPE_U = "U"

@@ -10,8 +10,8 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:text="Custom"
+        android:fontFamily="@font/sf_pro_display"
+        android:text="@string/custom"
         android:textColor="@android:color/white"
         android:textSize="@dimen/_14ssp"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,9 +21,9 @@
         android:id="@+id/tvDone"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="sans-serif-medium"
-        android:text="Apply"
-        android:textColor="#E20C75"
+        android:fontFamily="@font/sf_pro_display"
+        android:text="@string/apply"
+        android:textColor="@color/highlight_green_start"
         android:textSize="@dimen/_12ssp"
         android:padding="@dimen/_4sdp"
         app:layout_constraintBottom_toBottomOf="@+id/tvTitle"
@@ -41,7 +41,6 @@
         app:cardElevation="0dp"
         app:layout_constraintTop_toBottomOf="@+id/tvTitle">
 
-        <!-- Custom view replacing slow bitmap logic -->
         <com.example.superlighting.ui.customize.dialog.GradientBoardView
             android:id="@+id/vGradientBoard"
             android:layout_width="match_parent"
@@ -92,7 +91,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_12sdp"
-                    android:layout_marginHorizontal="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_4sdp"
                     android:layout_gravity="center_vertical"
                     android:background="@drawable/bg_hue_gradient"/>
                 <SeekBar
@@ -118,7 +117,7 @@
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_12sdp"
-                    android:layout_marginHorizontal="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_4sdp"
                     android:layout_gravity="center_vertical"
                     app:cardCornerRadius="@dimen/_6sdp"
                     app:cardElevation="0dp">

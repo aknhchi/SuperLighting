@@ -512,29 +512,34 @@ class EdgeLiveWallpaperService : WallpaperService() {
             alpha: Int
         ) {
             pathMeasure.setPath(borderPath, true)
-            val pathLength = pathMeasure.length
-            if (pathLength <= 0f) return
-
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.alpha = alpha
             }
             val halfIcon = bitmap.width / 2f
             val spacingPx = iconSpacingPx.toFloat().coerceAtLeast(1f)
-            var distance = spacingPx / 2f
+            var hasAnyContour = false
+            do {
+                val pathLength = pathMeasure.length
+                if (pathLength <= 0f) continue
+                hasAnyContour = true
 
-            while (distance < pathLength) {
-                pathMeasure.getPosTan(distance, iconPos, iconTan)
-                val angleDeg = Math.toDegrees(
-                    kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                ).toFloat()
+                var distance = spacingPx / 2f
+                while (distance < pathLength) {
+                    pathMeasure.getPosTan(distance, iconPos, iconTan)
+                    val angleDeg = Math.toDegrees(
+                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
+                    ).toFloat()
 
-                canvas.save()
-                canvas.translate(iconPos[0], iconPos[1])
-                canvas.rotate(angleDeg + 90f)
-                canvas.drawBitmap(bitmap, -halfIcon, -halfIcon, paint)
-                canvas.restore()
-                distance += spacingPx
-            }
+                    canvas.save()
+                    canvas.translate(iconPos[0], iconPos[1])
+                    canvas.rotate(angleDeg + 90f)
+                    canvas.drawBitmap(bitmap, -halfIcon, -halfIcon, paint)
+                    canvas.restore()
+                    distance += spacingPx
+                }
+            } while (pathMeasure.nextContour())
+
+            if (!hasAnyContour) return
         }
 
         private fun ensureIconCache() {
@@ -560,29 +565,35 @@ class EdgeLiveWallpaperService : WallpaperService() {
 
             cacheBitmap.eraseColor(0)
             pathMeasure.setPath(borderPath, true)
-            val pathLength = pathMeasure.length
-            if (pathLength <= 0f) {
+            val spacingPx = iconSpacingPx.toFloat().coerceAtLeast(1f)
+            val halfIcon = bitmap.width / 2f
+            var hasAnyContour = false
+
+            do {
+                val pathLength = pathMeasure.length
+                if (pathLength <= 0f) continue
+                hasAnyContour = true
+
+                var distance = spacingPx / 2f
+                while (distance < pathLength) {
+                    pathMeasure.getPosTan(distance, iconPos, iconTan)
+                    val angleDeg = Math.toDegrees(
+                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
+                    ).toFloat()
+
+                    cacheCanvas.save()
+                    cacheCanvas.translate(iconPos[0], iconPos[1])
+                    cacheCanvas.rotate(angleDeg + 90f)
+                    cacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
+                    cacheCanvas.restore()
+                    distance += spacingPx
+                }
+            } while (pathMeasure.nextContour())
+
+            if (!hasAnyContour) {
                 iconBitmapShader = null
                 iconCacheDirty = false
                 return
-            }
-
-            val halfIcon = bitmap.width / 2f
-            val spacingPx = iconSpacingPx.toFloat().coerceAtLeast(1f)
-            var distance = spacingPx / 2f
-
-            while (distance < pathLength) {
-                pathMeasure.getPosTan(distance, iconPos, iconTan)
-                val angleDeg = Math.toDegrees(
-                    kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                ).toFloat()
-
-                cacheCanvas.save()
-                cacheCanvas.translate(iconPos[0], iconPos[1])
-                cacheCanvas.rotate(angleDeg + 90f)
-                cacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
-                cacheCanvas.restore()
-                distance += spacingPx
             }
 
             iconBitmapShader = BitmapShader(
@@ -653,4 +664,3 @@ class EdgeLiveWallpaperService : WallpaperService() {
         private const val FRAME_DELAY_MS = 16L
     }
 }
-

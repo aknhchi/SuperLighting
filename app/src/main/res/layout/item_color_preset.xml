@@ -12,7 +12,6 @@
         android:background="@drawable/bg_item_default"
         android:padding="@dimen/_5sdp">
 
-        <!-- Color dots will be added programmatically -->
         <FrameLayout
             android:id="@+id/layoutColors"
             android:layout_width="match_parent"

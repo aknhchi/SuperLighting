@@ -78,8 +78,6 @@ class ThemeEdgeLibraryAdapter(
             binding.vOuterGradient.setColors(item.colors)
             binding.vOuterGradient.setBorderStyle(item.borderStyleResId)
 
-            binding.vSelectedBorder.visibility =
-                if (item.itemId == selectedItemId) View.VISIBLE else View.GONE
 
             if (revealedItemIds.contains(item.itemId)) {
                 showLoading(false)
