@@ -13,6 +13,12 @@ object HomeScreenDetector {
 
     private const val LOOKBACK_WINDOW_MS = 15_000L
 
+    enum class HomeScreenState {
+        HOME,
+        NOT_HOME,
+        UNKNOWN
+    }
+
     @Suppress("DEPRECATION")
     fun hasUsageAccess(context: Context): Boolean {
         val appOpsManager =
@@ -46,11 +52,19 @@ object HomeScreenDetector {
         ).isNotEmpty()
     }
 
-    fun isHomeScreenForeground(context: Context): Boolean {
-        if (!hasUsageAccess(context)) return false
+    fun resolveHomeScreenState(context: Context): HomeScreenState {
+        if (!hasUsageAccess(context)) return HomeScreenState.NOT_HOME
 
-        val foregroundPackage = resolveForegroundPackage(context) ?: return false
-        return foregroundPackage in resolveHomePackages(context)
+        val foregroundPackage = resolveForegroundPackage(context) ?: return HomeScreenState.UNKNOWN
+        return if (foregroundPackage in resolveHomePackages(context)) {
+            HomeScreenState.HOME
+        } else {
+            HomeScreenState.NOT_HOME
+        }
+    }
+
+    fun isHomeScreenForeground(context: Context): Boolean {
+        return resolveHomeScreenState(context) == HomeScreenState.HOME
     }
 
     @Suppress("DEPRECATION")
@@ -73,15 +87,7 @@ object HomeScreenDetector {
             }
         }
 
-        if (currentPackage != null) {
-            return currentPackage
-        }
-
-        return usageStatsManager.queryUsageStats(
-            UsageStatsManager.INTERVAL_DAILY,
-            startTime,
-            endTime
-        ).maxByOrNull { it.lastTimeUsed }?.packageName
+        return currentPackage
     }
 
     private fun resolveHomePackages(context: Context): Set<String> {
