@@ -63,8 +63,6 @@ class EdgeLightingService : LifecycleService() {
     private var isHomeScreenForeground = false
     private var isAppForeground = false
     private var isOverlayShowingOnLockScreen = false
-    private var homeNotVisibleSinceMs: Long? = null
-    private var homeUnknownSinceMs: Long? = null
 
     private val notificationHandler = Handler(Looper.getMainLooper())
     private val notificationHideRunnable = Runnable {
@@ -86,8 +84,6 @@ class EdgeLightingService : LifecycleService() {
         private const val CHANNEL_NAME = "Edge Lighting"
         private const val NOTIFICATION_DISPLAY_DURATION_MS = 10_000L
         private const val HOME_SCREEN_POLL_INTERVAL_MS = 750L
-        private const val HOME_SCREEN_FALSE_GRACE_MS = 6_000L
-        private const val HOME_SCREEN_UNKNOWN_HOLD_MS = 20_000L
 
         const val ACTION_SHOW_TEMPORARY = "ACTION_SHOW_TEMPORARY_CALL"
         const val ACTION_HIDE_TEMPORARY = "ACTION_HIDE_TEMPORARY_CALL"
@@ -201,8 +197,8 @@ class EdgeLightingService : LifecycleService() {
                 }
                 Timber.d(
                     "Config updated. allApp=${config.isAllAppsEnabled}, " +
-                        "caller=${config.isCallerIdEnabled}, notification=${config.isNotificationEnabled}, " +
-                        "home=${config.isHomeScreenEnabled}"
+                            "caller=${config.isCallerIdEnabled}, notification=${config.isNotificationEnabled}, " +
+                            "home=${config.isHomeScreenEnabled}"
                 )
 
                 updateHomeScreenTracking()
@@ -236,9 +232,6 @@ class EdgeLightingService : LifecycleService() {
         val shouldShow = activeMode != null
 
         if (isAppForeground) {
-            if (edgeLightingView != null) {
-                Timber.d("Overlay hidden: app in foreground")
-            }
             removeOverlayView()
             return
         }
@@ -257,15 +250,6 @@ class EdgeLightingService : LifecycleService() {
             return
         }
 
-        if (edgeLightingView != null) {
-            Timber.d(
-                "Overlay hidden: no active mode " +
-                    "(allApps=${config.isAllAppsEnabled}, " +
-                    "homeEnabled=${config.isHomeScreenEnabled}, homeForeground=$isHomeScreenForeground, " +
-                    "callerEnabled=${config.isCallerIdEnabled}, callerTrigger=$isTempShowByCaller, " +
-                    "notifyEnabled=${config.isNotificationEnabled}, notifyTrigger=$isTempShowByNotification)"
-            )
-        }
         removeOverlayView()
 
         if (!config.isAllAppsEnabled &&
@@ -323,11 +307,11 @@ class EdgeLightingService : LifecycleService() {
             @Suppress("DEPRECATION")
             overlayView.systemUiVisibility =
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                    View.SYSTEM_UI_FLAG_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
 
             ViewCompat.requestApplyInsets(overlayView)
             overlayView.startAnimation()
@@ -372,10 +356,10 @@ class EdgeLightingService : LifecycleService() {
         }
 
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         @Suppress("DEPRECATION")
         run {
             flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_OVERSCAN
@@ -458,62 +442,19 @@ class EdgeLightingService : LifecycleService() {
 
         if (!shouldTrack) {
             isHomeScreenForeground = false
-            homeNotVisibleSinceMs = null
-            homeUnknownSinceMs = null
             return
         }
 
         // Poll trên background thread để không block Main Thread
         homeScreenPollingJob = lifecycleScope.launch(Dispatchers.Default) {
             while (isActive) {
-                val now = System.currentTimeMillis()
-                when (HomeScreenDetector.resolveHomeScreenState(this@EdgeLightingService)) {
-                    HomeScreenDetector.HomeScreenState.HOME -> {
-                        homeNotVisibleSinceMs = null
-                        homeUnknownSinceMs = null
-                        if (!isHomeScreenForeground) {
-                            withContext(Dispatchers.Main) {
-                                if (!isHomeScreenForeground) {
-                                    isHomeScreenForeground = true
-                                    Timber.d("Home foreground confirmed")
-                                    updateViewVisibility()
-                                }
-                            }
-                        }
-                    }
-
-                    HomeScreenDetector.HomeScreenState.NOT_HOME -> {
-                        homeUnknownSinceMs = null
-                        if (homeNotVisibleSinceMs == null) {
-                            homeNotVisibleSinceMs = now
-                        }
-                        val elapsed = now - (homeNotVisibleSinceMs ?: now)
-                        if (isHomeScreenForeground && elapsed >= HOME_SCREEN_FALSE_GRACE_MS) {
-                            withContext(Dispatchers.Main) {
-                                if (isHomeScreenForeground) {
-                                    isHomeScreenForeground = false
-                                    Timber.d("Home foreground lost after ${elapsed}ms")
-                                    updateViewVisibility()
-                                }
-                            }
-                        }
-                    }
-
-                    HomeScreenDetector.HomeScreenState.UNKNOWN -> {
-                        homeNotVisibleSinceMs = null
-                        if (homeUnknownSinceMs == null) {
-                            homeUnknownSinceMs = now
-                        }
-                        val elapsed = now - (homeUnknownSinceMs ?: now)
-                        if (isHomeScreenForeground && elapsed >= HOME_SCREEN_UNKNOWN_HOLD_MS) {
-                            withContext(Dispatchers.Main) {
-                                if (isHomeScreenForeground) {
-                                    isHomeScreenForeground = false
-                                    Timber.d("Home foreground unknown for ${elapsed}ms, hiding overlay")
-                                    updateViewVisibility()
-                                }
-                            }
-                        }
+                val homeVisible = HomeScreenDetector.isHomeScreenForeground(
+                    this@EdgeLightingService
+                )
+                if (isHomeScreenForeground != homeVisible) {
+                    withContext(Dispatchers.Main) {
+                        isHomeScreenForeground = homeVisible
+                        updateViewVisibility()
                     }
                 }
                 delay(HOME_SCREEN_POLL_INTERVAL_MS)

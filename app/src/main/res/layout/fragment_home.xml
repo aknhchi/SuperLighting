@@ -40,8 +40,7 @@
             android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_setting"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/highlight_green_start" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/cardEnable"

@@ -32,9 +32,6 @@ class ApplySuccessFragment : BaseFragment<FragmentApplySuccessBinding>(
             setHasFixedSize(true)
         }
 
-        binding.btnBack.setOnSingleClickListener {
-            goHome()
-        }
         
         binding.btnHomeTop.setOnSingleClickListener {
             goHome()

@@ -1,12 +1,8 @@
 package com.example.superlighting.ui.home
 
 import android.Manifest
-import android.content.ComponentName
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.provider.Settings
-import android.text.TextUtils
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,8 +18,10 @@ import com.example.superlighting.ui.home.adapter.EdgeWallpaperPreviewAdapter
 import com.example.superlighting.ui.home.adapter.LiveWallpaperPreviewAdapter
 import com.example.superlighting.ui.home.adapter.ThemeEdgePreviewAdapter
 import com.example.superlighting.ui.home.model.HomePreviewItemUi
+import com.example.superlighting.ui.permission.EdgePermissionCoordinator
+import com.example.superlighting.ui.permission.EdgePermissionTarget
+import com.example.superlighting.ui.permission.EdgePermissionType
 import com.example.superlighting.ui.previewwallpaper.PreviewWallpaperNav
-import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.gone
 import com.example.superlighting.util.invisible
 import com.example.superlighting.util.setOnSingleClickListener
@@ -36,6 +34,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::inflate) {
 
     private val viewModel: HomeViewModel by viewModels()
+    private val permissionCoordinator = EdgePermissionCoordinator(this)
     private var currentConfig: EdgeLightingConfig = EdgeLightingConfig()
     private var hasResumedOnce = false
 
@@ -58,22 +57,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
                 getString(com.example.superlighting.R.string.post_notification_permission_required),
                 Toast.LENGTH_SHORT
             ).show()
-        }
-    }
-
-    private val phoneStatePermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            updateToggleIcon(binding.switchCallerId, true)
-            viewModel.setCallerIdEnabled(true)
-        } else {
-            Toast.makeText(
-                requireContext(),
-                getString(com.example.superlighting.R.string.permission_read_phone_required),
-                Toast.LENGTH_SHORT
-            ).show()
-            updateToggleIcon(binding.switchCallerId, currentConfig.isCallerIdEnabled)
         }
     }
 
@@ -175,11 +158,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
     override fun onResume() {
         super.onResume()
+        permissionCoordinator.onHostResume()
         if (hasResumedOnce) {
             viewModel.refreshPreviewSections()
             return
         }
         hasResumedOnce = true
+    }
+
+    override fun onDestroyView() {
+        permissionCoordinator.cancelPendingRequest()
+        super.onDestroyView()
     }
 
     private fun setupPreviewLists() {
@@ -222,63 +211,58 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     private fun setupSwitches() {
         binding.switchAllApps.setOnSingleClickListener {
             val nextState = !currentConfig.isAllAppsEnabled
-            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
-                ServiceController.requestOverlayPermission(requireActivity())
+            if (!nextState) {
+                viewModel.setAllAppsEnabled(false)
                 return@setOnSingleClickListener
             }
-            viewModel.setAllAppsEnabled(nextState)
+
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.ALL_APPS,
+                onGranted = { viewModel.setAllAppsEnabled(true) },
+                onDenied = ::onPermissionDenied
+            )
         }
 
         binding.switchCallerId.setOnSingleClickListener {
             val nextState = !currentConfig.isCallerIdEnabled
-            if (nextState &&
-                ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.READ_PHONE_STATE
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                phoneStatePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
+            if (!nextState) {
+                viewModel.setCallerIdEnabled(false)
                 return@setOnSingleClickListener
             }
-            viewModel.setCallerIdEnabled(nextState)
+
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.CALLER_ID,
+                onGranted = { viewModel.setCallerIdEnabled(true) },
+                onDenied = ::onPermissionDenied
+            )
         }
 
         binding.switchNotification.setOnSingleClickListener {
             val nextState = !currentConfig.isNotificationEnabled
-            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
-                ServiceController.requestOverlayPermission(requireActivity())
+            if (!nextState) {
+                viewModel.setNotificationEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            if (nextState && !isNotificationServiceEnabled()) {
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                Toast.makeText(
-                    requireContext(),
-                    getString(com.example.superlighting.R.string.notification_permission_required),
-                    Toast.LENGTH_LONG
-                ).show()
-                return@setOnSingleClickListener
-            }
-            viewModel.setNotificationEnabled(nextState)
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.NOTIFICATION,
+                onGranted = { viewModel.setNotificationEnabled(true) },
+                onDenied = ::onPermissionDenied
+            )
         }
 
         binding.switchHomeScreen.setOnSingleClickListener {
             val nextState = !currentConfig.isHomeScreenEnabled
-            if (nextState && !ServiceController.canDrawOverlay(requireContext())) {
-                ServiceController.requestOverlayPermission(requireActivity())
+            if (!nextState) {
+                viewModel.setHomeScreenEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            if (nextState && !HomeScreenDetector.hasUsageAccess(requireContext())) {
-                ServiceController.requestUsageAccess(requireActivity())
-                Toast.makeText(
-                    requireContext(),
-                    getString(com.example.superlighting.R.string.usage_access_required),
-                    Toast.LENGTH_LONG
-                ).show()
-                return@setOnSingleClickListener
-            }
-            viewModel.setHomeScreenEnabled(nextState)
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.HOME_SCREEN,
+                onGranted = { viewModel.setHomeScreenEnabled(true) },
+                onDenied = ::onPermissionDenied
+            )
         }
     }
 
@@ -290,22 +274,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         }
     }
 
-    private fun isNotificationServiceEnabled(): Boolean {
-        val packageName = requireContext().packageName
-        val flat = Settings.Secure.getString(
-            requireContext().contentResolver,
-            "enabled_notification_listeners"
-        )
-        if (!TextUtils.isEmpty(flat)) {
-            val names = flat.split(":")
-            for (name in names) {
-                val component = ComponentName.unflattenFromString(name)
-                if (component != null && TextUtils.equals(packageName, component.packageName)) {
-                    return true
-                }
-            }
-        }
-        return false
+    private fun onPermissionDenied(type: EdgePermissionType) {
+        Toast.makeText(
+            requireContext(),
+            getString(type.deniedMessageRes),
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun updateSettings(config: EdgeLightingConfig) {

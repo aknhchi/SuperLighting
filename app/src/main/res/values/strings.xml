@@ -66,8 +66,8 @@
     <string name="preview_mode_caller_id">Caller ID</string>
     <string name="preview_mode_notify">Notify</string>
     <string name="preview_mode_home_screen">Home screen</string>
-    <string name="preview_set_edge_lighting">Set edge lighting</string>
-    <string name="preview_apply_action">apply</string>
+    <string name="preview_set_edge_lighting">Set Edge Lighting</string>
+    <string name="preview_apply_action">Apply</string>
     <string name="preview_select_at_least_one_mode">Select at least one mode</string>
     <string name="preview_tab_edge">Edge</string>
     <string name="preview_tab_wallpaper">Wallpaper</string>
@@ -86,6 +86,13 @@
     <string name="post_notification_permission_required">Notification permission is required to run this feature.</string>
     <string name="notification_permission_required">Please allow Notification Listener permission first.</string>
     <string name="usage_access_required">Please allow Usage Access permission first.</string>
+    <string name="permission_dialog_title">Permission</string>
+    <string name="permission_dialog_skip">Skip</string>
+    <string name="permission_dialog_allow">Allow</string>
+    <string name="permission_prompt_overlay">To display edge lighting over other apps, grant overlay access.</string>
+    <string name="permission_prompt_phone_state">To use Caller ID edge lighting, grant phone state permission.</string>
+    <string name="permission_prompt_notification_listener">To use the notification display feature, grant notification access.</string>
+    <string name="permission_prompt_usage_access">To detect home screen state, grant usage access.</string>
     <string name="background_library_title">Background</string>
     <string name="theme_edge_library_title">Theme Edge</string>
     <string name="edge_wallpaper_library_title">Edge light wallpaper</string>

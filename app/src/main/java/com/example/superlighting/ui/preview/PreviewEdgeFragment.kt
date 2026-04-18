@@ -1,29 +1,21 @@
 package com.example.superlighting.ui.preview
 
-import android.Manifest
-import android.content.ComponentName
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.provider.Settings
-import android.text.TextUtils
 import android.view.View
 import android.widget.ImageView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentPreviewEdgeBinding
 import com.example.superlighting.service.ServiceController
+import com.example.superlighting.ui.permission.EdgePermissionCoordinator
+import com.example.superlighting.ui.permission.EdgePermissionTarget
+import com.example.superlighting.ui.permission.EdgePermissionType
 import com.example.superlighting.ui.preview.model.PreviewModeSelection
-import com.example.superlighting.util.HomeScreenDetector
 import com.example.superlighting.util.setOnSingleClickListener
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import com.example.superlighting.ui.preview.PreviewEdgeFragmentDirections
-import com.example.superlighting.util.setTextColorGradient
 
 @AndroidEntryPoint
 class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
@@ -31,25 +23,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 ) {
 
     private val viewModel: PreviewEdgeViewModel by viewModels()
-    private var pendingSelectionAfterPhonePermission: PreviewModeSelection? = null
+    private val permissionCoordinator = EdgePermissionCoordinator(this)
     private var popupSelection: PreviewModeSelection? = null
-
-    private val phoneStatePermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        val pendingSelection = pendingSelectionAfterPhonePermission
-        pendingSelectionAfterPhonePermission = null
-
-        if (isGranted && pendingSelection != null) {
-            startApplyWithSelection(pendingSelection)
-        } else if (!isGranted) {
-            Toast.makeText(
-                requireContext(),
-                R.string.permission_read_phone_required,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
 
     override fun initView() {
         hideApplyOptionsPanel()
@@ -112,7 +87,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
     }
 
     private fun showApplyOptionsPanel() {
-        var selection = PreviewModeSelection(
+        var selection = popupSelection ?: PreviewModeSelection(
             enabled = false,
             overApps = false,
             callerId = false,
@@ -159,46 +134,150 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 
                 switchOverApps.setOnSingleClickListener {
                     val checked = !selection.overApps
-                    selection = normalizeForUi(
-                        selection.copy(
-                            enabled = true,
-                            overApps = checked
+                    if (!checked) {
+                        selection = normalizeForUi(
+                            selection.copy(
+                                enabled = true,
+                                overApps = false
+                            )
                         )
+                        bindSelectionUi()
+                        return@setOnSingleClickListener
+                    }
+
+                    permissionCoordinator.requestPermissionsForTarget(
+                        target = EdgePermissionTarget.ALL_APPS,
+                        onGranted = {
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    overApps = true
+                                )
+                            )
+                            bindSelectionUi()
+                        },
+                        onDenied = { deniedType ->
+                            onPermissionDenied(deniedType)
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    overApps = false
+                                )
+                            )
+                            bindSelectionUi()
+                        }
                     )
-                    bindSelectionUi()
                 }
 
                 switchCallerId.setOnSingleClickListener {
                     val checked = !selection.callerId
-                    selection = normalizeForUi(
-                        selection.copy(
-                            enabled = true,
-                            callerId = checked
+                    if (!checked) {
+                        selection = normalizeForUi(
+                            selection.copy(
+                                enabled = true,
+                                callerId = false
+                            )
                         )
+                        bindSelectionUi()
+                        return@setOnSingleClickListener
+                    }
+
+                    permissionCoordinator.requestPermissionsForTarget(
+                        target = EdgePermissionTarget.CALLER_ID,
+                        onGranted = {
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    callerId = true
+                                )
+                            )
+                            bindSelectionUi()
+                        },
+                        onDenied = { deniedType ->
+                            onPermissionDenied(deniedType)
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    callerId = false
+                                )
+                            )
+                            bindSelectionUi()
+                        }
                     )
-                    bindSelectionUi()
                 }
 
                 switchNotify.setOnSingleClickListener {
                     val checked = !selection.notify
-                    selection = normalizeForUi(
-                        selection.copy(
-                            enabled = true,
-                            notify = checked
+                    if (!checked) {
+                        selection = normalizeForUi(
+                            selection.copy(
+                                enabled = true,
+                                notify = false
+                            )
                         )
+                        bindSelectionUi()
+                        return@setOnSingleClickListener
+                    }
+
+                    permissionCoordinator.requestPermissionsForTarget(
+                        target = EdgePermissionTarget.NOTIFICATION,
+                        onGranted = {
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    notify = true
+                                )
+                            )
+                            bindSelectionUi()
+                        },
+                        onDenied = { deniedType ->
+                            onPermissionDenied(deniedType)
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    notify = false
+                                )
+                            )
+                            bindSelectionUi()
+                        }
                     )
-                    bindSelectionUi()
                 }
 
                 switchHomeScreen.setOnSingleClickListener {
                     val checked = !selection.homeScreen
-                    selection = normalizeForUi(
-                        selection.copy(
-                            enabled = true,
-                            homeScreen = checked
+                    if (!checked) {
+                        selection = normalizeForUi(
+                            selection.copy(
+                                enabled = true,
+                                homeScreen = false
+                            )
                         )
+                        bindSelectionUi()
+                        return@setOnSingleClickListener
+                    }
+
+                    permissionCoordinator.requestPermissionsForTarget(
+                        target = EdgePermissionTarget.HOME_SCREEN,
+                        onGranted = {
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    homeScreen = true
+                                )
+                            )
+                            bindSelectionUi()
+                        },
+                        onDenied = { deniedType ->
+                            onPermissionDenied(deniedType)
+                            selection = normalizeForUi(
+                                selection.copy(
+                                    enabled = true,
+                                    homeScreen = false
+                                )
+                            )
+                            bindSelectionUi()
+                        }
                     )
-                    bindSelectionUi()
                 }
             }
         }
@@ -231,61 +310,8 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
 
     private fun startApplyWithSelection(selection: PreviewModeSelection) {
         val normalizedSelection = selection.normalized()
-        if (!checkAndRequestPermissions(normalizedSelection)) {
-            return
-        }
-
         viewModel.onModeSelectionChanged(normalizedSelection)
         viewModel.apply(selectionOverride = normalizedSelection)
-    }
-
-    private fun checkAndRequestPermissions(selection: PreviewModeSelection): Boolean {
-        if (!selection.enabled || !selection.hasAnyMode) {
-            return true
-        }
-
-        if (!ServiceController.canDrawOverlay(requireContext())) {
-            ServiceController.requestOverlayPermission(requireActivity())
-            Toast.makeText(
-                requireContext(),
-                R.string.overlay_permission_required,
-                Toast.LENGTH_SHORT
-            ).show()
-            return false
-        }
-
-        if (selection.callerId &&
-            ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.READ_PHONE_STATE
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            pendingSelectionAfterPhonePermission = selection
-            phoneStatePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
-            return false
-        }
-
-        if (selection.notify && !isNotificationServiceEnabled()) {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            Toast.makeText(
-                requireContext(),
-                R.string.notification_permission_required,
-                Toast.LENGTH_LONG
-            ).show()
-            return false
-        }
-
-        if (selection.homeScreen && !HomeScreenDetector.hasUsageAccess(requireContext())) {
-            ServiceController.requestUsageAccess(requireActivity())
-            Toast.makeText(
-                requireContext(),
-                R.string.usage_access_required,
-                Toast.LENGTH_LONG
-            ).show()
-            return false
-        }
-
-        return true
     }
 
     private fun showApplySuccessDialog() {
@@ -296,26 +322,22 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         safeNav(action)
     }
 
-    override fun onDestroyView() {
-        popupSelection = null
-        super.onDestroyView()
+    private fun onPermissionDenied(type: EdgePermissionType) {
+        Toast.makeText(
+            requireContext(),
+            getString(type.deniedMessageRes),
+            Toast.LENGTH_LONG
+        ).show()
     }
 
-    private fun isNotificationServiceEnabled(): Boolean {
-        val packageName = requireContext().packageName
-        val flat = Settings.Secure.getString(
-            requireContext().contentResolver,
-            "enabled_notification_listeners"
-        )
-        if (!TextUtils.isEmpty(flat)) {
-            val names = flat.split(":")
-            for (name in names) {
-                val component = ComponentName.unflattenFromString(name)
-                if (component != null && TextUtils.equals(packageName, component.packageName)) {
-                    return true
-                }
-            }
-        }
-        return false
+    override fun onResume() {
+        super.onResume()
+        permissionCoordinator.onHostResume()
+    }
+
+    override fun onDestroyView() {
+        permissionCoordinator.cancelPendingRequest()
+        popupSelection = null
+        super.onDestroyView()
     }
 }
