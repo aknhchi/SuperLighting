@@ -33,6 +33,9 @@
     <string name="home_section_live_wallpaper">Live wallpaper</string>
     <string name="home_live_label">Live</string>
     <string name="home_more">More</string>
+    <string name="home_success_dialog_title">Set edge notification success</string>
+    <string name="home_success_dialog_description">Additionally, you can customize the notification border to your liking.</string>
+    <string name="home_success_dialog_ok">Ok</string>
     <string name="back">Back</string>
     <string name="border_color">Border Color</string>
     <string name="one_color">1 Color</string>

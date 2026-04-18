@@ -36,6 +36,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     private val viewModel: HomeViewModel by viewModels()
     private val permissionCoordinator = EdgePermissionCoordinator(this)
     private var currentConfig: EdgeLightingConfig = EdgeLightingConfig()
+    private var pendingSuccessDialogTarget: EdgePermissionTarget? = null
     private var hasResumedOnce = false
 
     private val themeEdgeAdapter by lazy {
@@ -167,7 +168,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
     }
 
     override fun onDestroyView() {
+        pendingSuccessDialogTarget = null
         permissionCoordinator.cancelPendingRequest()
+        (parentFragmentManager.findFragmentByTag(HomeSuccessDialog.TAG) as? HomeSuccessDialog)
+            ?.dismissAllowingStateLoss()
         super.onDestroyView()
     }
 
@@ -212,57 +216,75 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         binding.switchAllApps.setOnSingleClickListener {
             val nextState = !currentConfig.isAllAppsEnabled
             if (!nextState) {
+                pendingSuccessDialogTarget = null
                 viewModel.setAllAppsEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            permissionCoordinator.requestPermissionsForTarget(
+            requestEnableFromHome(
                 target = EdgePermissionTarget.ALL_APPS,
-                onGranted = { viewModel.setAllAppsEnabled(true) },
-                onDenied = ::onPermissionDenied
+                onEnable = { viewModel.setAllAppsEnabled(true) }
             )
         }
 
         binding.switchCallerId.setOnSingleClickListener {
             val nextState = !currentConfig.isCallerIdEnabled
             if (!nextState) {
+                pendingSuccessDialogTarget = null
                 viewModel.setCallerIdEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            permissionCoordinator.requestPermissionsForTarget(
+            requestEnableFromHome(
                 target = EdgePermissionTarget.CALLER_ID,
-                onGranted = { viewModel.setCallerIdEnabled(true) },
-                onDenied = ::onPermissionDenied
+                onEnable = { viewModel.setCallerIdEnabled(true) }
             )
         }
 
         binding.switchNotification.setOnSingleClickListener {
             val nextState = !currentConfig.isNotificationEnabled
             if (!nextState) {
+                pendingSuccessDialogTarget = null
                 viewModel.setNotificationEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            permissionCoordinator.requestPermissionsForTarget(
+            requestEnableFromHome(
                 target = EdgePermissionTarget.NOTIFICATION,
-                onGranted = { viewModel.setNotificationEnabled(true) },
-                onDenied = ::onPermissionDenied
+                onEnable = { viewModel.setNotificationEnabled(true) }
             )
         }
 
         binding.switchHomeScreen.setOnSingleClickListener {
             val nextState = !currentConfig.isHomeScreenEnabled
             if (!nextState) {
+                pendingSuccessDialogTarget = null
                 viewModel.setHomeScreenEnabled(false)
                 return@setOnSingleClickListener
             }
 
-            permissionCoordinator.requestPermissionsForTarget(
+            requestEnableFromHome(
                 target = EdgePermissionTarget.HOME_SCREEN,
-                onGranted = { viewModel.setHomeScreenEnabled(true) },
-                onDenied = ::onPermissionDenied
+                onEnable = { viewModel.setHomeScreenEnabled(true) }
             )
+        }
+    }
+
+    private fun requestEnableFromHome(
+        target: EdgePermissionTarget,
+        onEnable: () -> Unit
+    ) {
+        pendingSuccessDialogTarget = target
+        val accepted = permissionCoordinator.requestPermissionsForTarget(
+            target = target,
+            onGranted = onEnable,
+            onDenied = { deniedType ->
+                pendingSuccessDialogTarget = null
+                onPermissionDenied(deniedType)
+            }
+        )
+        if (!accepted) {
+            pendingSuccessDialogTarget = null
         }
     }
 
@@ -288,6 +310,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         updateToggleIcon(binding.switchCallerId, config.isCallerIdEnabled)
         updateToggleIcon(binding.switchNotification, config.isNotificationEnabled)
         updateToggleIcon(binding.switchHomeScreen, config.isHomeScreenEnabled)
+        maybeShowHomeSuccessDialog(config)
+    }
+
+    private fun maybeShowHomeSuccessDialog(config: EdgeLightingConfig) {
+        val target = pendingSuccessDialogTarget ?: return
+        val enabled = when (target) {
+            EdgePermissionTarget.ALL_APPS -> config.isAllAppsEnabled
+            EdgePermissionTarget.CALLER_ID -> config.isCallerIdEnabled
+            EdgePermissionTarget.NOTIFICATION -> config.isNotificationEnabled
+            EdgePermissionTarget.HOME_SCREEN -> config.isHomeScreenEnabled
+        }
+        if (!enabled) return
+
+        pendingSuccessDialogTarget = null
+        if (parentFragmentManager.findFragmentByTag(HomeSuccessDialog.TAG) != null) return
+        HomeSuccessDialog.newInstance(config).show(
+            parentFragmentManager,
+            HomeSuccessDialog.TAG
+        )
     }
 
     private fun updateToggleIcon(view: ImageView, isEnabled: Boolean) {
