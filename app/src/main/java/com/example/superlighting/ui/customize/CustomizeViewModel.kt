@@ -119,6 +119,19 @@ class CustomizeViewModel @Inject constructor(
         }
     }
 
+    fun resetBackgroundOnScreenEnter() {
+        updateLocalConfig {
+            it.copy(
+                backgroundId = EdgeLightingConfig.BACKGROUND_NONE_ID,
+                backgroundUri = ""
+            )
+        }
+        updateBackgroundPreviewItems(_uiState.value.config)
+        saveAction {
+            repository.saveBackgroundId(EdgeLightingConfig.BACKGROUND_NONE_ID)
+        }
+    }
+
     private fun observeBackgrounds() {
         viewModelScope.launch {
             repository.getBackgrounds().collect { backgrounds ->

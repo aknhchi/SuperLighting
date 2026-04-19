@@ -30,10 +30,11 @@ class NotificationActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityNotificationBinding
     private var dismissJob: Job? = null
+    private var dismissDurationMs: Long = 10_000L
+    private var hideNotificationContent: Boolean = false
+    private var currentItem: NotificationDisplayItem? = null
 
     companion object {
-        private const val DISPLAY_DURATION_MS = 10_000L
-
         fun start(context: Context) {
             val intent = Intent(context, NotificationActivity::class.java).apply {
                 addFlags(
@@ -122,6 +123,11 @@ class NotificationActivity : AppCompatActivity() {
                     finish()
                     return@collect
                 }
+                hideNotificationContent = config.notificationHideContent
+                dismissDurationMs = (config.notificationDisplayDurationSec * 1000L)
+                    .coerceAtLeast(1_000L)
+                renderNotificationCard()
+                restartDismissTimer()
             }
         }
     }
@@ -133,18 +139,8 @@ class NotificationActivity : AppCompatActivity() {
                     finish()
                     return@collect
                 }
-
-                binding.currentNotificationCard.tvAppName.text = item.title
-                binding.currentNotificationCard.tvNotificationCount.text = item.text
-                binding.currentNotificationCard.ivAppIcon.setImageBitmap(item.iconBitmap)
-                if (item.iconBitmap == null) {
-                    binding.currentNotificationCard.ivAppIcon.setImageDrawable(
-                        ContextCompat.getDrawable(this@NotificationActivity, R.mipmap.ic_launcher)
-                    )
-                }
-
-                binding.tvAppLabel.text = item.appName
-                binding.tvAppLabel.visibility = View.VISIBLE
+                currentItem = item
+                renderNotificationCard()
             }
         }
     }
@@ -152,8 +148,28 @@ class NotificationActivity : AppCompatActivity() {
     private fun restartDismissTimer() {
         dismissJob?.cancel()
         dismissJob = lifecycleScope.launch {
-            delay(DISPLAY_DURATION_MS)
+            delay(dismissDurationMs)
             finish()
         }
+    }
+
+    private fun renderNotificationCard() {
+        val item = currentItem ?: return
+        if (hideNotificationContent) {
+            binding.currentNotificationCard.tvAppName.text = item.appName
+            binding.currentNotificationCard.tvNotificationCount.text =
+                getString(R.string.display_settings_hidden_content)
+        } else {
+            binding.currentNotificationCard.tvAppName.text = item.title
+            binding.currentNotificationCard.tvNotificationCount.text = item.text
+        }
+        binding.currentNotificationCard.ivAppIcon.setImageBitmap(item.iconBitmap)
+        if (item.iconBitmap == null) {
+            binding.currentNotificationCard.ivAppIcon.setImageDrawable(
+                ContextCompat.getDrawable(this@NotificationActivity, R.mipmap.ic_launcher)
+            )
+        }
+        binding.tvAppLabel.text = item.appName
+        binding.tvAppLabel.visibility = View.VISIBLE
     }
 }

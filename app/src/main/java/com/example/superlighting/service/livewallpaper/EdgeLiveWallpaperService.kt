@@ -45,6 +45,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.max
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -434,16 +435,17 @@ class EdgeLiveWallpaperService : WallpaperService() {
             val outerCornerRadiusPx = config.outerCornerRadius.dp()
             val centerCornerRadiusPx = (innerCornerRadiusPx + outerCornerRadiusPx) / 2f
 
-            val halfStroke = borderWidthPx / 2f
-            val maxInset = ((minOf(width.toFloat(), height.toFloat()) - borderWidthPx) / 2f - 1f)
+            val renderHalfThickness = resolveRenderHalfThicknessPx(borderWidthPx)
+            val renderThickness = renderHalfThickness * 2f
+            val maxInset = ((minOf(width.toFloat(), height.toFloat()) - renderThickness) / 2f - 1f)
                 .coerceAtLeast(0f)
             val appliedInset = edgeInsetPx.coerceIn(0f, maxInset)
 
             borderRect.set(
-                halfStroke + appliedInset,
-                halfStroke + appliedInset,
-                width - halfStroke - appliedInset,
-                height - halfStroke - appliedInset
+                renderHalfThickness + appliedInset,
+                renderHalfThickness + appliedInset,
+                width - renderHalfThickness - appliedInset,
+                height - renderHalfThickness - appliedInset
             )
 
             val maxCornerRadius = minOf(borderRect.width(), borderRect.height()) / 2f
@@ -526,13 +528,8 @@ class EdgeLiveWallpaperService : WallpaperService() {
                 var distance = spacingPx / 2f
                 while (distance < pathLength) {
                     pathMeasure.getPosTan(distance, iconPos, iconTan)
-                    val angleDeg = Math.toDegrees(
-                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                    ).toFloat()
-
                     canvas.save()
                     canvas.translate(iconPos[0], iconPos[1])
-                    canvas.rotate(angleDeg + 90f)
                     canvas.drawBitmap(bitmap, -halfIcon, -halfIcon, paint)
                     canvas.restore()
                     distance += spacingPx
@@ -577,13 +574,8 @@ class EdgeLiveWallpaperService : WallpaperService() {
                 var distance = spacingPx / 2f
                 while (distance < pathLength) {
                     pathMeasure.getPosTan(distance, iconPos, iconTan)
-                    val angleDeg = Math.toDegrees(
-                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                    ).toFloat()
-
                     cacheCanvas.save()
                     cacheCanvas.translate(iconPos[0], iconPos[1])
-                    cacheCanvas.rotate(angleDeg + 90f)
                     cacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
                     cacheCanvas.restore()
                     distance += spacingPx
@@ -634,18 +626,25 @@ class EdgeLiveWallpaperService : WallpaperService() {
         }
 
         private fun resolveIconSizePx(borderWidthDp: Float): Int {
-            val scaledDp = ICON_BASE_SIZE_DP * (borderWidthDp / EdgeLightingConfig.DEFAULT_BORDER_WIDTH)
-            return scaledDp
+            return borderWidthDp
                 .coerceIn(ICON_MIN_SIZE_DP, ICON_MAX_SIZE_DP)
                 .dp()
                 .toInt()
                 .coerceAtLeast(1)
         }
 
+        private fun resolveRenderHalfThicknessPx(borderWidthPx: Float): Float {
+            val halfStroke = borderWidthPx / 2f
+            if (!hasBorderStyle) return halfStroke
+            val halfIcon = iconSizePx / 2f
+            return max(halfStroke, halfIcon)
+        }
+
         private fun resolveIconSpacingPx(iconSizePx: Int): Int {
+            val minGapPx = 4f.dp().toInt().coerceAtLeast(2)
             return (iconSizePx * ICON_SPACING_FACTOR)
                 .toInt()
-                .coerceAtLeast(iconSizePx + 2)
+                .coerceAtLeast(iconSizePx + minGapPx)
         }
 
         private val hasBorderStyle: Boolean
@@ -654,8 +653,7 @@ class EdgeLiveWallpaperService : WallpaperService() {
         private fun Float.dp(): Float = this * density
 
         companion object {
-            private const val ICON_BASE_SIZE_DP = 24f
-            private const val ICON_MIN_SIZE_DP = 12f
+            private const val ICON_MIN_SIZE_DP = EdgeLightingConfig.MIN_BORDER_WIDTH
             private const val ICON_MAX_SIZE_DP = 72f
             private const val ICON_SPACING_FACTOR = 1.5f
         }

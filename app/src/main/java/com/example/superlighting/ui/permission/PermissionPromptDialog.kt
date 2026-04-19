@@ -2,11 +2,13 @@ package com.example.superlighting.ui.permission
 
 import android.app.Dialog
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.superlighting.R
+import kotlin.math.min
 
 object PermissionPromptDialog {
 
@@ -48,7 +50,12 @@ object PermissionPromptDialog {
         }
 
         dialog.show()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            val preferredWidth = context.resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._240sdp)
+            val maxAllowedWidth = (context.resources.displayMetrics.widthPixels * 0.9f).toInt()
+            setLayout(min(preferredWidth, maxAllowedWidth), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
         return dialog
     }
 }

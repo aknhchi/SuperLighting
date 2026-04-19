@@ -5,8 +5,10 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import com.example.superlighting.R
 import com.example.superlighting.databinding.DialogHomeSuccessBinding
 import com.example.superlighting.engine.EdgeLightingConfig
+import kotlin.math.min
 
 class HomeSuccessDialog : DialogFragment() {
 
@@ -47,8 +49,10 @@ class HomeSuccessDialog : DialogFragment() {
         super.onStart()
         dialog?.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
+            val preferredWidth = resources.getDimensionPixelSize(com.intuit.sdp.R.dimen._240sdp)
+            val maxAllowedWidth = (resources.displayMetrics.widthPixels * 0.9f).toInt()
             setLayout(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                min(preferredWidth, maxAllowedWidth),
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }

@@ -4,18 +4,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.view.children
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import com.example.superlighting.R
 import com.example.superlighting.domain.model.BorderStyleItem
 import com.example.superlighting.ui.customize.CustomizeAction
 import com.example.superlighting.ui.customize.CustomizeUiState
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 
 /**
  * Delegate xử lý section Border Style trong màn Customize.
@@ -147,34 +145,30 @@ class BorderStyleTabsAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TabVH {
-        val tv = TextView(parent.context).apply {
-            layoutParams = ViewGroup.MarginLayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = 12 }
-            textSize = 10f
-            setPadding(24, 6, 24, 6)
-        }
-        return TabVH(tv)
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_border_style_tab, parent, false)
+        return TabVH(view)
     }
 
     override fun onBindViewHolder(holder: TabVH, position: Int) {
         val cat = getItem(position)
         val isActive = cat == selectedCategory
-        holder.tv.text = cat
-        holder.tv.setBackgroundResource(
+        holder.tvName.text = cat
+        holder.tvName.setBackgroundResource(
             if (isActive) R.drawable.bg_tab_active else R.drawable.bg_tab_inactive
         )
-        holder.tv.setTextColor(
+        holder.tvName.setTextColor(
             ContextCompat.getColor(
-                holder.tv.context,
+                holder.tvName.context,
                 if (isActive) R.color.neutral_900 else R.color.neutral_200
             )
         )
-        holder.tv.setOnClickListener {
+        holder.itemView.setOnClickListener {
             onAction(CustomizeAction.SelectBorderStyleCategory(cat))
         }
     }
 
-    class TabVH(val tv: TextView) : RecyclerView.ViewHolder(tv)
+    class TabVH(view: View) : RecyclerView.ViewHolder(view) {
+        val tvName: TextView = view.findViewById(R.id.tvName)
+    }
 }

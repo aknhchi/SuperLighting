@@ -102,5 +102,10 @@ class CustomizeFragment : BaseFragment<FragmentCustomizeBinding>(
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.resetBackgroundOnScreenEnter()
+    }
 }
 

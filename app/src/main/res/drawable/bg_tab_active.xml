@@ -5,5 +5,5 @@
         android:angle="0"
         android:endColor="@color/highlight_green_end"
         android:startColor="@color/highlight_green_start" />
-    <corners android:radius="12dp" />
+    <corners android:radius="60dp" />
 </shape>

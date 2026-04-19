@@ -12,12 +12,12 @@ enum class EdgePermissionType(
     OVERLAY(
         promptMessageRes = R.string.permission_prompt_overlay,
         deniedMessageRes = R.string.overlay_permission_required,
-        iconRes = R.drawable.ic_edge_lighting
+        iconRes = R.drawable.ic_all_app
     ),
     PHONE_STATE(
         promptMessageRes = R.string.permission_prompt_phone_state,
         deniedMessageRes = R.string.permission_read_phone_required,
-        iconRes = R.drawable.ic_setting
+        iconRes = R.drawable.ic_call
     ),
     NOTIFICATION_LISTENER(
         promptMessageRes = R.string.permission_prompt_notification_listener,

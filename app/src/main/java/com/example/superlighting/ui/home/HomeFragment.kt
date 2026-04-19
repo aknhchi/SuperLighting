@@ -70,7 +70,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
             safeNav(com.example.superlighting.R.id.action_home_to_customize)
         }
         binding.btnModeOptions.setOnSingleClickListener {
-            safeNav(com.example.superlighting.R.id.action_home_to_customize)
+            safeNav(com.example.superlighting.R.id.action_home_to_display_settings)
         }
         binding.ivThemeEdgeMore.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_theme_edge_library)

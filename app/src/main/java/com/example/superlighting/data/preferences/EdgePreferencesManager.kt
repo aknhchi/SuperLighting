@@ -49,6 +49,16 @@ class EdgePreferencesManager @Inject constructor(
         private val KEY_IS_CALLER_ID_ENABLED = booleanPreferencesKey("is_caller_id_enabled")
         private val KEY_IS_NOTIFICATION_ENABLED = booleanPreferencesKey("is_notification_enabled")
         private val KEY_IS_HOME_SCREEN_ENABLED = booleanPreferencesKey("is_home_screen_enabled")
+        private val KEY_NOTIFICATION_SOURCE_MODE = stringPreferencesKey("notification_source_mode")
+        private val KEY_NOTIFICATION_SELECTED_PACKAGES = stringPreferencesKey("notification_selected_packages")
+        private val KEY_NOTIFICATION_DURATION_SEC = intPreferencesKey("notification_duration_sec")
+        private val KEY_NOTIFICATION_HIDE_CONTENT = booleanPreferencesKey("notification_hide_content")
+        private val KEY_SHOW_WHILE_CHARGING = booleanPreferencesKey("show_while_charging")
+        private val KEY_DISABLE_BELOW_BATTERY_ENABLED = booleanPreferencesKey("disable_below_battery_enabled")
+        private val KEY_DISABLE_BELOW_BATTERY_PERCENT = intPreferencesKey("disable_below_battery_percent")
+        private val KEY_QUIET_HOURS_ENABLED = booleanPreferencesKey("quiet_hours_enabled")
+        private val KEY_QUIET_HOURS_START_MINUTES = intPreferencesKey("quiet_hours_start_minutes")
+        private val KEY_QUIET_HOURS_END_MINUTES = intPreferencesKey("quiet_hours_end_minutes")
         // Notch keys
         private val KEY_NOTCH_ENABLED = booleanPreferencesKey("notch_enabled")
         private val KEY_NOTCH_TYPE = stringPreferencesKey("notch_type")
@@ -358,6 +368,81 @@ class EdgePreferencesManager @Inject constructor(
         }
     }
 
+    suspend fun saveNotificationSourceMode(mode: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_NOTIFICATION_SOURCE_MODE] = when (mode) {
+                EdgeLightingConfig.NOTIFICATION_SOURCE_SELECTED_APPS -> {
+                    EdgeLightingConfig.NOTIFICATION_SOURCE_SELECTED_APPS
+                }
+                else -> EdgeLightingConfig.NOTIFICATION_SOURCE_ALL
+            }
+        }
+    }
+
+    suspend fun saveNotificationSelectedPackages(packages: List<String>) {
+        dataStore.edit { prefs ->
+            prefs[KEY_NOTIFICATION_SELECTED_PACKAGES] = packages
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .joinToString(",")
+        }
+    }
+
+    suspend fun saveNotificationDisplayDurationSec(seconds: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_NOTIFICATION_DURATION_SEC] = seconds.coerceIn(
+                EdgeLightingConfig.MIN_NOTIFICATION_DURATION_SEC,
+                EdgeLightingConfig.MAX_NOTIFICATION_DURATION_SEC
+            )
+        }
+    }
+
+    suspend fun saveNotificationHideContent(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_NOTIFICATION_HIDE_CONTENT] = enabled
+        }
+    }
+
+    suspend fun saveShowWhileCharging(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SHOW_WHILE_CHARGING] = enabled
+        }
+    }
+
+    suspend fun saveDisableBelowBatteryEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_DISABLE_BELOW_BATTERY_ENABLED] = enabled
+        }
+    }
+
+    suspend fun saveDisableBelowBatteryPercent(percent: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_DISABLE_BELOW_BATTERY_PERCENT] = percent.coerceIn(
+                EdgeLightingConfig.MIN_BATTERY_THRESHOLD_PERCENT,
+                EdgeLightingConfig.MAX_BATTERY_THRESHOLD_PERCENT
+            )
+        }
+    }
+
+    suspend fun saveQuietHoursEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_QUIET_HOURS_ENABLED] = enabled
+        }
+    }
+
+    suspend fun saveQuietHoursStartMinutes(minutes: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_QUIET_HOURS_START_MINUTES] = normalizeMinutesOfDay(minutes)
+        }
+    }
+
+    suspend fun saveQuietHoursEndMinutes(minutes: Int) {
+        dataStore.edit { prefs ->
+            prefs[KEY_QUIET_HOURS_END_MINUTES] = normalizeMinutesOfDay(minutes)
+        }
+    }
+
     suspend fun saveModeProfile(mode: EdgeLightingMode, config: EdgeLightingConfig) {
         dataStore.edit { prefs ->
             prefs[profileKeyForMode(mode)] = gson.toJson(config.asProfileConfig())
@@ -368,6 +453,12 @@ class EdgePreferencesManager @Inject constructor(
         val presetIndex = prefs[KEY_COLOR_PRESET] ?: 0
         val customColorsString = prefs[KEY_CUSTOM_COLORS] ?: ""
         val customColors = customColorsString.split(",").mapNotNull { it.toIntOrNull() }
+        val selectedPackages = prefs[KEY_NOTIFICATION_SELECTED_PACKAGES]
+            .orEmpty()
+            .split(",")
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
         val colors = if (
             presetIndex == EdgeLightingConfig.COLOR_PRESET_CUSTOM &&
             customColors.isNotEmpty()
@@ -415,8 +506,42 @@ class EdgePreferencesManager @Inject constructor(
             isAllAppsEnabled = prefs[KEY_IS_ALL_APPS_ENABLED] ?: false,
             isCallerIdEnabled = prefs[KEY_IS_CALLER_ID_ENABLED] ?: false,
             isNotificationEnabled = prefs[KEY_IS_NOTIFICATION_ENABLED] ?: false,
-            isHomeScreenEnabled = prefs[KEY_IS_HOME_SCREEN_ENABLED] ?: false
+            isHomeScreenEnabled = prefs[KEY_IS_HOME_SCREEN_ENABLED] ?: false,
+            notificationSourceMode = when (prefs[KEY_NOTIFICATION_SOURCE_MODE]) {
+                EdgeLightingConfig.NOTIFICATION_SOURCE_SELECTED_APPS -> {
+                    EdgeLightingConfig.NOTIFICATION_SOURCE_SELECTED_APPS
+                }
+                else -> EdgeLightingConfig.NOTIFICATION_SOURCE_ALL
+            },
+            notificationSelectedPackages = selectedPackages,
+            notificationDisplayDurationSec = (prefs[KEY_NOTIFICATION_DURATION_SEC]
+                ?: EdgeLightingConfig.DEFAULT_NOTIFICATION_DURATION_SEC).coerceIn(
+                EdgeLightingConfig.MIN_NOTIFICATION_DURATION_SEC,
+                EdgeLightingConfig.MAX_NOTIFICATION_DURATION_SEC
+            ),
+            notificationHideContent = prefs[KEY_NOTIFICATION_HIDE_CONTENT] ?: false,
+            showWhileCharging = prefs[KEY_SHOW_WHILE_CHARGING] ?: false,
+            disableBelowBatteryEnabled = prefs[KEY_DISABLE_BELOW_BATTERY_ENABLED] ?: false,
+            disableBelowBatteryPercent = (prefs[KEY_DISABLE_BELOW_BATTERY_PERCENT]
+                ?: EdgeLightingConfig.DEFAULT_BATTERY_THRESHOLD_PERCENT).coerceIn(
+                EdgeLightingConfig.MIN_BATTERY_THRESHOLD_PERCENT,
+                EdgeLightingConfig.MAX_BATTERY_THRESHOLD_PERCENT
+            ),
+            quietHoursEnabled = prefs[KEY_QUIET_HOURS_ENABLED] ?: false,
+            quietHoursStartMinutes = normalizeMinutesOfDay(
+                prefs[KEY_QUIET_HOURS_START_MINUTES]
+                    ?: EdgeLightingConfig.DEFAULT_QUIET_HOURS_START_MINUTES
+            ),
+            quietHoursEndMinutes = normalizeMinutesOfDay(
+                prefs[KEY_QUIET_HOURS_END_MINUTES]
+                    ?: EdgeLightingConfig.DEFAULT_QUIET_HOURS_END_MINUTES
+            )
         )
+    }
+
+    private fun normalizeMinutesOfDay(minutes: Int): Int {
+        val oneDay = 24 * 60
+        return ((minutes % oneDay) + oneDay) % oneDay
     }
 
     private fun deserializeProfile(raw: String?, fallback: EdgeLightingConfig): EdgeLightingConfig {

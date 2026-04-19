@@ -12,6 +12,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.graphics.createBitmap
 import com.example.superlighting.domain.repository.EdgeConfigRepository
+import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.ui.notification.NotificationDisplayItem
 import com.example.superlighting.ui.notification.NotificationDisplayStore
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,13 +37,13 @@ class EdgeNotificationListener : NotificationListenerService() {
 
         if (shouldIgnoreNotification(sbn)) return
 
-        Timber.d("Notification posted from: ${sbn.packageName}")
-
-        buildDisplayItem(sbn)?.let(NotificationDisplayStore::update)
-
         scope.launch {
             val config = edgeConfigRepository.getEdgeConfig().first()
             if (!config.isNotificationEnabled) return@launch
+            if (shouldSkipBySourceMode(config, sbn.packageName)) return@launch
+
+            Timber.d("Notification posted from: ${sbn.packageName}")
+            buildDisplayItem(sbn)?.let(NotificationDisplayStore::update)
 
             val serviceIntent = Intent(applicationContext, EdgeLightingService::class.java).apply {
                 action = EdgeLightingService.ACTION_SHOW_NOTIFICATION
@@ -135,5 +136,14 @@ class EdgeNotificationListener : NotificationListenerService() {
         if (sbn.packageName == packageName || sbn.packageName == "android") return true
         if (sbn.isOngoing) return true
         return sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+    }
+
+    private fun shouldSkipBySourceMode(config: EdgeLightingConfig, packageName: String): Boolean {
+        return when (config.notificationSourceMode) {
+            EdgeLightingConfig.NOTIFICATION_SOURCE_SELECTED_APPS -> {
+                config.notificationSelectedPackages.none { it == packageName }
+            }
+            else -> false
+        }
     }
 }

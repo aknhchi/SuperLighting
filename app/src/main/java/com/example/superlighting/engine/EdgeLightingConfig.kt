@@ -49,17 +49,28 @@ data class EdgeLightingConfig(
     val isAllAppsEnabled: Boolean = false,
     val isCallerIdEnabled: Boolean = false,
     val isNotificationEnabled: Boolean = false,
-    val isHomeScreenEnabled: Boolean = false
+    val isHomeScreenEnabled: Boolean = false,
+    // Display settings
+    val notificationSourceMode: String = DEFAULT_NOTIFICATION_SOURCE_MODE,
+    val notificationSelectedPackages: List<String> = emptyList(),
+    val notificationDisplayDurationSec: Int = DEFAULT_NOTIFICATION_DURATION_SEC,
+    val notificationHideContent: Boolean = false,
+    val showWhileCharging: Boolean = false,
+    val disableBelowBatteryEnabled: Boolean = false,
+    val disableBelowBatteryPercent: Int = DEFAULT_BATTERY_THRESHOLD_PERCENT,
+    val quietHoursEnabled: Boolean = false,
+    val quietHoursStartMinutes: Int = DEFAULT_QUIET_HOURS_START_MINUTES,
+    val quietHoursEndMinutes: Int = DEFAULT_QUIET_HOURS_END_MINUTES
 ) {
     val hasBackground: Boolean
         get() = backgroundId > 0 || (backgroundId == BACKGROUND_CUSTOM_ID && backgroundUri.isNotBlank())
 
     companion object {
-        const val DEFAULT_BORDER_WIDTH = 8f   // dp
+        const val DEFAULT_BORDER_WIDTH = 10f   // dp
         const val DEFAULT_EDGE_INSET = 0f     // dp
-        const val DEFAULT_ANIMATION_DURATION = 3000L
-        const val DEFAULT_INNER_CORNER_RADIUS = 40f  // dp
-        const val DEFAULT_OUTER_CORNER_RADIUS = 48f  // dp
+        const val DEFAULT_ANIMATION_DURATION = 5000L
+        const val DEFAULT_INNER_CORNER_RADIUS = 12f  // dp
+        const val DEFAULT_OUTER_CORNER_RADIUS = 40f  // dp
 
         const val MIN_BORDER_WIDTH = 2f
         const val MAX_BORDER_WIDTH = 30f
@@ -130,6 +141,23 @@ data class EdgeLightingConfig(
         // Background constants
         const val BACKGROUND_NONE_ID = -1
         const val BACKGROUND_CUSTOM_ID = -2
+
+        // Notification source modes
+        const val NOTIFICATION_SOURCE_ALL = "ALL"
+        const val NOTIFICATION_SOURCE_SELECTED_APPS = "SELECTED_APPS"
+        const val DEFAULT_NOTIFICATION_SOURCE_MODE = NOTIFICATION_SOURCE_ALL
+
+        // Notification duration
+        const val MIN_NOTIFICATION_DURATION_SEC = 1
+        const val MAX_NOTIFICATION_DURATION_SEC = 10
+        const val DEFAULT_NOTIFICATION_DURATION_SEC = 3
+
+        // Battery and quiet hours defaults
+        const val MIN_BATTERY_THRESHOLD_PERCENT = 1
+        const val MAX_BATTERY_THRESHOLD_PERCENT = 100
+        const val DEFAULT_BATTERY_THRESHOLD_PERCENT = 80
+        const val DEFAULT_QUIET_HOURS_START_MINUTES = 21 * 60 + 30
+        const val DEFAULT_QUIET_HOURS_END_MINUTES = 9 * 60 + 30
 
         val DEFAULT_COLORS = listOf(
             Color.parseColor("#FF0080"),  // Hồng neon

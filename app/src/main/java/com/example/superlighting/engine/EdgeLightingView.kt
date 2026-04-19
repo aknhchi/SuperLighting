@@ -22,6 +22,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.superlighting.engine.animation.EdgeAnimationController
+import kotlin.math.max
 import kotlin.math.min
 
 class EdgeLightingView @JvmOverloads constructor(
@@ -93,8 +94,7 @@ class EdgeLightingView @JvmOverloads constructor(
     private var cachedPathLength = 0f
     private val iconPos = FloatArray(2)
     private val iconTan = FloatArray(2)
-    private val ICON_BASE_SIZE_DP = 24f
-    private val ICON_MIN_SIZE_DP = 12f
+    private val ICON_MIN_SIZE_DP = EdgeLightingConfig.MIN_BORDER_WIDTH
     private val ICON_MAX_SIZE_DP = 72f
     private val ICON_SPACING_FACTOR = 1.5f
     private var iconSizePx: Int = resolveIconSizePx(borderWidthDp)
@@ -259,9 +259,11 @@ class EdgeLightingView @JvmOverloads constructor(
         )
         if (oldHasBorderStyle != hasBorderStyle) {
             rebuildOffscreenBuffer(width, height)
+            pathDirty = true
         }
         if (styleChanged || iconScaleChanged) {
             iconCacheDirty = true
+            if (hasBorderStyle) pathDirty = true
         }
 
         animationController.updateConfig(
@@ -290,14 +292,15 @@ class EdgeLightingView @JvmOverloads constructor(
     fun isAnimating(): Boolean = animationController.isAnimating()
 
     private fun recalculateLayout(w: Int, h: Int) {
-        val halfStroke = borderWidthPx / 2f
-        val maxInset = ((min(w.toFloat(), h.toFloat()) - borderWidthPx) / 2f - 1f).coerceAtLeast(0f)
+        val renderHalfThickness = resolveRenderHalfThicknessPx()
+        val renderThickness = renderHalfThickness * 2f
+        val maxInset = ((min(w.toFloat(), h.toFloat()) - renderThickness) / 2f - 1f).coerceAtLeast(0f)
         val appliedInset = edgeInsetPx.coerceIn(0f, maxInset)
         borderRect.set(
-            halfStroke + appliedInset,
-            halfStroke + appliedInset,
-            w - halfStroke - appliedInset,
-            h - halfStroke - appliedInset
+            renderHalfThickness + appliedInset,
+            renderHalfThickness + appliedInset,
+            w - renderHalfThickness - appliedInset,
+            h - renderHalfThickness - appliedInset
         )
         rebuildBorderPath()
     }
@@ -375,7 +378,7 @@ class EdgeLightingView @JvmOverloads constructor(
         systemRadiusPx: Float,
         maxCornerRadius: Float
     ): Float {
-        return configuredRadiusPx.coerceIn(0f, maxCornerRadius)
+        return max(configuredRadiusPx, systemRadiusPx).coerceIn(0f, maxCornerRadius)
     }
 
     private fun refreshSystemCornerRadii() {
@@ -452,18 +455,25 @@ class EdgeLightingView @JvmOverloads constructor(
     }
 
     private fun resolveIconSizePx(borderWidthDp: Float): Int {
-        val scaledDp = ICON_BASE_SIZE_DP * (borderWidthDp / EdgeLightingConfig.DEFAULT_BORDER_WIDTH)
-        return scaledDp
+        return borderWidthDp
             .coerceIn(ICON_MIN_SIZE_DP, ICON_MAX_SIZE_DP)
             .dp()
             .toInt()
             .coerceAtLeast(1)
     }
 
+    private fun resolveRenderHalfThicknessPx(): Float {
+        val halfStroke = borderWidthPx / 2f
+        if (!hasBorderStyle) return halfStroke
+        val halfIcon = iconSizePx / 2f
+        return max(halfStroke, halfIcon)
+    }
+
     private fun resolveIconSpacingPx(iconSizePx: Int): Int {
+        val minGapPx = 4f.dp().toInt().coerceAtLeast(2)
         return (iconSizePx * ICON_SPACING_FACTOR)
             .toInt()
-            .coerceAtLeast(iconSizePx + 2)
+            .coerceAtLeast(iconSizePx + minGapPx)
     }
 
     private fun rebuildOffscreenBuffer(w: Int, h: Int) {
@@ -512,13 +522,8 @@ class EdgeLightingView @JvmOverloads constructor(
                 var distance = spacingPx / 2f
                 while (distance < pathLength) {
                     pathMeasure.getPosTan(distance, iconPos, iconTan)
-                    val angleDeg = Math.toDegrees(
-                        kotlin.math.atan2(iconTan[1].toDouble(), iconTan[0].toDouble())
-                    ).toFloat()
-
                     iCacheCanvas.save()
                     iCacheCanvas.translate(iconPos[0], iconPos[1])
-                    iCacheCanvas.rotate(angleDeg + 90f)
                     iCacheCanvas.drawBitmap(bitmap, -halfIcon, -halfIcon, iconAlphaPaint)
                     iCacheCanvas.restore()
 

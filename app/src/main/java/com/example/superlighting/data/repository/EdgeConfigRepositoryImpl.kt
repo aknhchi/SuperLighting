@@ -195,6 +195,46 @@ class EdgeConfigRepositoryImpl @Inject constructor(
         preferencesManager.setHomeScreenEnabled(enabled)
     }
 
+    override suspend fun saveNotificationSourceMode(mode: String) {
+        preferencesManager.saveNotificationSourceMode(mode)
+    }
+
+    override suspend fun saveNotificationSelectedPackages(packages: List<String>) {
+        preferencesManager.saveNotificationSelectedPackages(packages)
+    }
+
+    override suspend fun saveNotificationDisplayDurationSec(seconds: Int) {
+        preferencesManager.saveNotificationDisplayDurationSec(seconds)
+    }
+
+    override suspend fun saveNotificationHideContent(enabled: Boolean) {
+        preferencesManager.saveNotificationHideContent(enabled)
+    }
+
+    override suspend fun saveShowWhileCharging(enabled: Boolean) {
+        preferencesManager.saveShowWhileCharging(enabled)
+    }
+
+    override suspend fun saveDisableBelowBatteryEnabled(enabled: Boolean) {
+        preferencesManager.saveDisableBelowBatteryEnabled(enabled)
+    }
+
+    override suspend fun saveDisableBelowBatteryPercent(percent: Int) {
+        preferencesManager.saveDisableBelowBatteryPercent(percent)
+    }
+
+    override suspend fun saveQuietHoursEnabled(enabled: Boolean) {
+        preferencesManager.saveQuietHoursEnabled(enabled)
+    }
+
+    override suspend fun saveQuietHoursStartMinutes(minutes: Int) {
+        preferencesManager.saveQuietHoursStartMinutes(minutes)
+    }
+
+    override suspend fun saveQuietHoursEndMinutes(minutes: Int) {
+        preferencesManager.saveQuietHoursEndMinutes(minutes)
+    }
+
     override suspend fun saveModeProfile(mode: EdgeLightingMode, config: EdgeLightingConfig) {
         preferencesManager.saveModeProfile(mode, config)
     }

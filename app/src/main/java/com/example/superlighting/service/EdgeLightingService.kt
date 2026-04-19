@@ -12,6 +12,7 @@ import android.content.IntentFilter
 import android.graphics.Point
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -41,6 +42,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.Calendar
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -63,6 +65,8 @@ class EdgeLightingService : LifecycleService() {
     private var isHomeScreenForeground = false
     private var isAppForeground = false
     private var isOverlayShowingOnLockScreen = false
+    private var isDeviceCharging = false
+    private var batteryLevelPercent = 100
 
     private val notificationHandler = Handler(Looper.getMainLooper())
     private val notificationHideRunnable = Runnable {
@@ -78,11 +82,18 @@ class EdgeLightingService : LifecycleService() {
         }
     }
 
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_BATTERY_CHANGED) return
+            updateBatteryState(intent)
+            updateViewVisibility()
+        }
+    }
+
     companion object {
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "edge_lighting_channel"
         private const val CHANNEL_NAME = "Edge Lighting"
-        private const val NOTIFICATION_DISPLAY_DURATION_MS = 10_000L
         private const val HOME_SCREEN_POLL_INTERVAL_MS = 750L
 
         const val ACTION_SHOW_TEMPORARY = "ACTION_SHOW_TEMPORARY_CALL"
@@ -122,6 +133,8 @@ class EdgeLightingService : LifecycleService() {
             addAction(Intent.ACTION_USER_PRESENT)
         }
         registerReceiver(screenStateReceiver, filter)
+        registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.let(::updateBatteryState)
 
         refreshScreenState()
         observeConfigChanges()
@@ -167,17 +180,23 @@ class EdgeLightingService : LifecycleService() {
         homeScreenPollingJob?.cancel()
         homeScreenPollingJob = null
         unregisterReceiver(screenStateReceiver)
+        unregisterReceiverSafe(batteryReceiver)
         removeOverlayView()
         super.onDestroy()
     }
 
     private fun handleNotificationTrigger() {
-        if (currentConfig?.isNotificationEnabled == false) return
+        val config = currentConfig ?: return
+        if (!config.isNotificationEnabled) return
+        if (isBlockedByDisplayRules(config)) return
 
         isTempShowByNotification = true
         updateViewVisibility()
         notificationHandler.removeCallbacks(notificationHideRunnable)
-        notificationHandler.postDelayed(notificationHideRunnable, NOTIFICATION_DISPLAY_DURATION_MS)
+        notificationHandler.postDelayed(
+            notificationHideRunnable,
+            resolveNotificationDisplayDurationMs(config)
+        )
 
         if (shouldLaunchNotificationActivity()) {
             NotificationActivity.start(this)
@@ -227,8 +246,9 @@ class EdgeLightingService : LifecycleService() {
 
     private fun updateViewVisibility() {
         val config = currentConfig ?: return
+        val blockedByRules = isBlockedByDisplayRules(config)
         val shouldShowOnLockScreen = shouldShowOnLockScreen(config)
-        val activeMode = resolveActiveMode(config)
+        val activeMode = if (blockedByRules) null else resolveActiveMode(config)
         val shouldShow = activeMode != null
 
         if (isAppForeground) {
@@ -283,6 +303,57 @@ class EdgeLightingService : LifecycleService() {
         val isNotificationOnLockedScreen =
             config.isNotificationEnabled && isTempShowByNotification && isScreenLocked
         return isIncomingCallOnLockedScreen || isNotificationOnLockedScreen
+    }
+
+    private fun resolveNotificationDisplayDurationMs(config: EdgeLightingConfig): Long {
+        return config.notificationDisplayDurationSec
+            .coerceIn(
+                EdgeLightingConfig.MIN_NOTIFICATION_DURATION_SEC,
+                EdgeLightingConfig.MAX_NOTIFICATION_DURATION_SEC
+            ) * 1000L
+    }
+
+    private fun isBlockedByDisplayRules(config: EdgeLightingConfig): Boolean {
+        if (config.quietHoursEnabled &&
+            isWithinQuietHours(config.quietHoursStartMinutes, config.quietHoursEndMinutes)
+        ) {
+            return true
+        }
+        if (config.showWhileCharging && !isDeviceCharging) {
+            return true
+        }
+        if (config.disableBelowBatteryEnabled &&
+            batteryLevelPercent < config.disableBelowBatteryPercent
+        ) {
+            return true
+        }
+        return false
+    }
+
+    private fun isWithinQuietHours(startMinutes: Int, endMinutes: Int): Boolean {
+        val now = currentMinutesOfDay()
+        return if (startMinutes <= endMinutes) {
+            now in startMinutes until endMinutes
+        } else {
+            now >= startMinutes || now < endMinutes
+        }
+    }
+
+    private fun currentMinutesOfDay(): Int {
+        val calendar = Calendar.getInstance()
+        return calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+    }
+
+    private fun updateBatteryState(intent: Intent) {
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+        isDeviceCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        if (level >= 0 && scale > 0) {
+            batteryLevelPercent = ((level * 100f) / scale).toInt().coerceIn(0, 100)
+        }
     }
 
     private fun addOverlayView(
@@ -473,6 +544,14 @@ class EdgeLightingService : LifecycleService() {
             edgeLightingView = null
             isOverlayShowingOnLockScreen = false
             activeRenderMode = null
+        }
+    }
+
+    private fun unregisterReceiverSafe(receiver: BroadcastReceiver) {
+        runCatching {
+            unregisterReceiver(receiver)
+        }.onFailure { throwable ->
+            Timber.w(throwable, "Receiver already unregistered")
         }
     }
 

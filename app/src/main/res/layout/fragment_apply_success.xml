@@ -96,7 +96,7 @@
         android:gravity="center"
         android:paddingHorizontal="@dimen/_24sdp"
         android:paddingVertical="@dimen/_10sdp"
-        android:text="Display Settings"
+        android:text="@string/display_settings_title"
         android:textColor="@color/highlight_green_start"
         android:textSize="@dimen/_14ssp"
         app:drawableTint="@color/highlight_green_start"

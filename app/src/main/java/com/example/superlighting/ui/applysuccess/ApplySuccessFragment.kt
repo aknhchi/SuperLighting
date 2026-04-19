@@ -38,7 +38,7 @@ class ApplySuccessFragment : BaseFragment<FragmentApplySuccessBinding>(
         }
 
         binding.btnDisplaySettings.setOnSingleClickListener {
-            goHome()
+            safeNav(R.id.action_apply_success_to_display_settings)
         }
     }
 
