@@ -1,5 +1,6 @@
 package com.example.superlighting.service
 
+import android.Manifest
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,6 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Point
 import android.content.pm.ServiceInfo
+import android.content.pm.PackageManager
 import android.graphics.PixelFormat
 import android.os.BatteryManager
 import android.os.Build
@@ -20,6 +22,7 @@ import android.os.PowerManager
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.LifecycleService
@@ -33,6 +36,7 @@ import com.example.superlighting.engine.EdgeLightingConfig
 import com.example.superlighting.engine.EdgeLightingLiveConfigBus
 import com.example.superlighting.engine.EdgeLightingView
 import com.example.superlighting.ui.notification.NotificationActivity
+import com.example.superlighting.ui.notification.NotificationDisplayStore
 import com.example.superlighting.util.HomeScreenDetector
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +98,12 @@ class EdgeLightingService : LifecycleService() {
         private const val NOTIFICATION_ID = 1001
         private const val CHANNEL_ID = "edge_lighting_channel"
         private const val CHANNEL_NAME = "Edge Lighting"
+        private const val WAKE_NOTIFICATION_ID = 1002
+        private const val WAKE_CHANNEL_ID = "edge_lighting_wake_channel"
+        private const val WAKE_CHANNEL_NAME = "Edge Lighting Wake Alerts"
         private const val HOME_SCREEN_POLL_INTERVAL_MS = 750L
+        private const val WAKE_LOCK_TIMEOUT_MS = 2500L
+        private const val WAKE_ACTIVITY_RETRY_DELAY_MS = 650L
 
         const val ACTION_SHOW_TEMPORARY = "ACTION_SHOW_TEMPORARY_CALL"
         const val ACTION_HIDE_TEMPORARY = "ACTION_HIDE_TEMPORARY_CALL"
@@ -188,7 +197,10 @@ class EdgeLightingService : LifecycleService() {
     private fun handleNotificationTrigger() {
         val config = currentConfig ?: return
         if (!config.isNotificationEnabled) return
-        if (isBlockedByDisplayRules(config)) return
+        if (isBlockedByDisplayRules(config)) {
+            Timber.d("Notification trigger blocked by display rules")
+            return
+        }
 
         isTempShowByNotification = true
         updateViewVisibility()
@@ -199,12 +211,100 @@ class EdgeLightingService : LifecycleService() {
         )
 
         if (shouldLaunchNotificationActivity()) {
-            NotificationActivity.start(this)
+            if (isScreenInteractive) {
+                NotificationActivity.start(this)
+            } else {
+                wakeScreenBestEffort()
+                postWakeNotification()
+                retryOpenNotificationActivityAfterWake()
+            }
         }
     }
 
     private fun shouldLaunchNotificationActivity(): Boolean {
         return isScreenLocked && !isTempShowByCaller
+    }
+
+    @Suppress("DEPRECATION")
+    private fun wakeScreenBestEffort() {
+        val powerManager = getSystemService(PowerManager::class.java) ?: return
+        if (powerManager.isInteractive) return
+
+        runCatching {
+            val wakeLock = powerManager.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
+                    PowerManager.ACQUIRE_CAUSES_WAKEUP or
+                    PowerManager.ON_AFTER_RELEASE,
+                "SuperLighting:NotifyWake"
+            )
+            wakeLock.setReferenceCounted(false)
+            wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS)
+            Timber.d("Wake lock acquired for notification trigger")
+        }.onFailure { throwable ->
+            Timber.w(throwable, "Failed to acquire wake lock for notification")
+        }
+    }
+
+    private fun postWakeNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            Timber.d("Skip wake notification: POST_NOTIFICATIONS not granted")
+            return
+        }
+
+        val displayItem = NotificationDisplayStore.currentItem.value
+        val launchIntent = Intent(this, NotificationActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+            )
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            this,
+            WAKE_NOTIFICATION_ID,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val title = displayItem?.appName?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.notification_edge_title)
+        val text = displayItem?.text?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.notification_edge_text)
+
+        val wakeNotification = NotificationCompat.Builder(this, WAKE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_edge_lighting)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(false)
+            .setContentIntent(contentPendingIntent)
+            .build()
+
+        getSystemService(NotificationManager::class.java)
+            ?.notify(WAKE_NOTIFICATION_ID, wakeNotification)
+    }
+
+    private fun retryOpenNotificationActivityAfterWake() {
+        notificationHandler.postDelayed(
+            {
+                refreshScreenState()
+                if (shouldLaunchNotificationActivity() && isScreenInteractive) {
+                    NotificationActivity.start(this)
+                }
+            },
+            WAKE_ACTIVITY_RETRY_DELAY_MS
+        )
     }
 
     private fun observeConfigChanges() {
@@ -557,7 +657,7 @@ class EdgeLightingService : LifecycleService() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
+            val serviceChannel = NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW
@@ -565,8 +665,20 @@ class EdgeLightingService : LifecycleService() {
                 description = "Edge Lighting is running in background"
                 setShowBadge(false)
             }
+            val wakeChannel = NotificationChannel(
+                WAKE_CHANNEL_ID,
+                WAKE_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Wake alert for incoming notifications"
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                enableVibration(true)
+                enableLights(true)
+                setShowBadge(false)
+            }
             val notificationManager = getSystemService(NotificationManager::class.java)
-            notificationManager.createNotificationChannel(channel)
+            notificationManager.createNotificationChannel(serviceChannel)
+            notificationManager.createNotificationChannel(wakeChannel)
         }
     }
 

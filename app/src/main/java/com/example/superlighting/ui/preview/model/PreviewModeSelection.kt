@@ -15,7 +15,6 @@ data class PreviewModeSelection(
 
     fun normalized(): PreviewModeSelection {
         val scoped = if (overApps) {
-            // "Over apps" is exclusive with Caller ID and Home screen.
             copy(callerId = false, homeScreen = false)
         } else {
             this
