@@ -14,15 +14,22 @@ data class PreviewModeSelection(
         get() = overApps || callerId || notify || homeScreen
 
     fun normalized(): PreviewModeSelection {
-        if (!enabled) {
-            return copy(
+        val scoped = if (overApps) {
+            // "Over apps" is exclusive with Caller ID and Home screen.
+            copy(callerId = false, homeScreen = false)
+        } else {
+            this
+        }
+
+        if (!scoped.enabled) {
+            return scoped.copy(
                 overApps = false,
                 callerId = false,
                 notify = false,
                 homeScreen = false
             )
         }
-        return if (hasAnyMode) this else copy(enabled = false)
+        return if (scoped.hasAnyMode) scoped else scoped.copy(enabled = false)
     }
 
     fun toBundle(): Bundle = Bundle().apply {

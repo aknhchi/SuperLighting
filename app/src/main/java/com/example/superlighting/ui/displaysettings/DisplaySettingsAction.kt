@@ -1,6 +1,8 @@
 package com.example.superlighting.ui.displaysettings
 
 sealed interface DisplaySettingsAction {
+    data class SetAllAppsEnabled(val enabled: Boolean) : DisplaySettingsAction
+    data class SetHomeScreenEnabled(val enabled: Boolean) : DisplaySettingsAction
     data class SetNotificationEnabled(val enabled: Boolean) : DisplaySettingsAction
     data class SetNotificationSourceMode(val mode: String) : DisplaySettingsAction
     data class SetNotificationSelectedPackages(val packages: List<String>) : DisplaySettingsAction

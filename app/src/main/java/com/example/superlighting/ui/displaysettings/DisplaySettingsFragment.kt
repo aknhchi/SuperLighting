@@ -33,7 +33,6 @@ class DisplaySettingsFragment : BaseFragment<FragmentDisplaySettingsBinding>(
 
     private val viewModel: DisplaySettingsViewModel by viewModels()
     private val permissionCoordinator = EdgePermissionCoordinator(this)
-    private var alwaysDisplaySelected: Boolean = true
     private var currentConfig: EdgeLightingConfig = EdgeLightingConfig()
     private var installedApps: List<InstalledApp> = emptyList()
 
@@ -67,14 +66,35 @@ class DisplaySettingsFragment : BaseFragment<FragmentDisplaySettingsBinding>(
 
     private fun bindStaticDisplayScope() {
         binding.rowAlwaysDisplay.setOnClickListener {
-            alwaysDisplaySelected = true
-            renderStaticDisplayScope()
+            if (currentConfig.isAllAppsEnabled) return@setOnClickListener
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.ALL_APPS,
+                onGranted = {
+                    viewModel.onAction(DisplaySettingsAction.SetAllAppsEnabled(true))
+                },
+                onDenied = ::onPermissionDenied
+            )
         }
         binding.rowHomeScreenDisplay.setOnClickListener {
-            alwaysDisplaySelected = false
-            renderStaticDisplayScope()
+            if (currentConfig.isHomeScreenEnabled && !currentConfig.isAllAppsEnabled) {
+                return@setOnClickListener
+            }
+
+            val enableHomeOnly = {
+                viewModel.onAction(DisplaySettingsAction.SetHomeScreenEnabled(true))
+            }
+            if (currentConfig.isHomeScreenEnabled) {
+                enableHomeOnly()
+                return@setOnClickListener
+            }
+
+            permissionCoordinator.requestPermissionsForTarget(
+                target = EdgePermissionTarget.HOME_SCREEN,
+                onGranted = enableHomeOnly,
+                onDenied = ::onPermissionDenied
+            )
         }
-        renderStaticDisplayScope()
+        renderStaticDisplayScope(currentConfig)
     }
 
     private fun bindNotificationControls() {
@@ -190,6 +210,7 @@ class DisplaySettingsFragment : BaseFragment<FragmentDisplaySettingsBinding>(
     }
 
     private fun renderState(config: EdgeLightingConfig) {
+        renderStaticDisplayScope(config)
         setSwitchIcon(binding.ivNotificationEnabled, config.isNotificationEnabled)
         setRadioIcon(
             binding.ivSmsMessages,
@@ -351,9 +372,11 @@ class DisplaySettingsFragment : BaseFragment<FragmentDisplaySettingsBinding>(
         ).show()
     }
 
-    private fun renderStaticDisplayScope() {
+    private fun renderStaticDisplayScope(config: EdgeLightingConfig) {
+        val alwaysDisplaySelected = config.isAllAppsEnabled
+        val homeScreenSelected = !alwaysDisplaySelected && config.isHomeScreenEnabled
         setRadioIcon(binding.ivAlwaysDisplay, alwaysDisplaySelected)
-        setRadioIcon(binding.ivHomeScreenDisplay, !alwaysDisplaySelected)
+        setRadioIcon(binding.ivHomeScreenDisplay, homeScreenSelected)
     }
 
     private fun setSwitchIcon(view: ImageView, enabled: Boolean) {

@@ -116,26 +116,15 @@
         app:layout_constraintBottom_toTopOf="@id/rvRecommended"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <ImageView
-        android:id="@+id/ivArrowList"
-        android:layout_width="@dimen/_20sdp"
-        android:layout_height="@dimen/_20sdp"
-        android:layout_marginEnd="@dimen/_16sdp"
-        android:src="@drawable/ic_home_arrow_right"
-        app:layout_constraintBottom_toBottomOf="@id/tvLabelList"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvLabelList"
-        app:tint="@color/neutral_200" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRecommended"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_120sdp"
+        android:layout_height="@dimen/_132sdp"
         android:layout_marginBottom="@dimen/_24sdp"
         android:clipToPadding="false"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/_16sdp"
         app:layout_constraintBottom_toBottomOf="parent"
-        tools:listitem="@layout/item_success_recommended" />
+        tools:listitem="@layout/item_home_preview" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

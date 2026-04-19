@@ -151,7 +151,9 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                             selection = normalizeForUi(
                                 selection.copy(
                                     enabled = true,
-                                    overApps = true
+                                    overApps = true,
+                                    callerId = false,
+                                    homeScreen = false
                                 )
                             )
                             bindSelectionUi()
@@ -188,6 +190,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                             selection = normalizeForUi(
                                 selection.copy(
                                     enabled = true,
+                                    overApps = false,
                                     callerId = true
                                 )
                             )
@@ -262,6 +265,7 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
                             selection = normalizeForUi(
                                 selection.copy(
                                     enabled = true,
+                                    overApps = false,
                                     homeScreen = true
                                 )
                             )

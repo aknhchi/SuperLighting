@@ -347,12 +347,21 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun setAllAppsEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_ALL_APPS_ENABLED] = enabled
+            if (enabled) {
+                // "All apps" is exclusive with Caller ID and Home screen modes.
+                prefs[KEY_IS_CALLER_ID_ENABLED] = false
+                prefs[KEY_IS_HOME_SCREEN_ENABLED] = false
+            }
         }
     }
 
     suspend fun setCallerIdEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_CALLER_ID_ENABLED] = enabled
+            if (enabled) {
+                // Caller ID can coexist with Home screen, but not with "All apps".
+                prefs[KEY_IS_ALL_APPS_ENABLED] = false
+            }
         }
     }
 
@@ -365,6 +374,10 @@ class EdgePreferencesManager @Inject constructor(
     suspend fun setHomeScreenEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_IS_HOME_SCREEN_ENABLED] = enabled
+            if (enabled) {
+                // Home screen can coexist with Caller ID, but not with "All apps".
+                prefs[KEY_IS_ALL_APPS_ENABLED] = false
+            }
         }
     }
 

@@ -26,6 +26,12 @@ class DisplaySettingsViewModel @Inject constructor(
 
     fun onAction(action: DisplaySettingsAction) {
         when (action) {
+            is DisplaySettingsAction.SetAllAppsEnabled -> save {
+                repository.setAllAppsEnabled(action.enabled)
+            }
+            is DisplaySettingsAction.SetHomeScreenEnabled -> save {
+                repository.setHomeScreenEnabled(action.enabled)
+            }
             is DisplaySettingsAction.SetNotificationEnabled -> save {
                 repository.setNotificationEnabled(action.enabled)
             }
