@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import com.example.superlighting.R
 import com.example.superlighting.base.BaseFragment
 import com.example.superlighting.databinding.FragmentDisplaySettingsBinding
@@ -38,7 +37,10 @@ class DisplaySettingsFragment : BaseFragment<FragmentDisplaySettingsBinding>(
 
     override fun initView() {
         binding.btnBack.setOnClickListener {
-            findNavController().popBackStack()
+            safeReturnTo(
+                destinationId = R.id.homeFragment,
+                fallbackPopUpToId = R.id.displaySettingsFragment
+            )
         }
         bindStaticDisplayScope()
         bindNotificationControls()

@@ -34,7 +34,10 @@ class PreviewEdgeFragment : BaseFragment<FragmentPreviewEdgeBinding>(
         }
 
         binding.btnModeOptions.setOnSingleClickListener {
-            findNavController().popBackStack()
+            safeReturnTo(
+                destinationId = R.id.customizeFragment,
+                fallbackPopUpToId = R.id.previewEdgeFragment
+            )
         }
 
         binding.btnApply.setOnSingleClickListener {

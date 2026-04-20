@@ -7,6 +7,13 @@
     android:background="@color/customize_bg"
     tools:context=".ui.splash.SplashFragment">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/imgBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:src="@drawable/ic_spash"
+        android:scaleType="centerCrop" />
+
     <TextView
         android:id="@+id/tvSplashTitle"
         android:layout_width="wrap_content"

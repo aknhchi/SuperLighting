@@ -21,7 +21,6 @@ class AnimationTypeSectionDelegate(
             animAdapter = AnimDirectionAdapter(onAction)
             rvAnimTypes.layoutManager = GridLayoutManager(rvAnimTypes.context, 4)
             rvAnimTypes.adapter = animAdapter
-            rvAnimTypes.setHasFixedSize(true)
             rvAnimTypes.itemAnimator = null
         }
         animAdapter?.update(config.animDirection)

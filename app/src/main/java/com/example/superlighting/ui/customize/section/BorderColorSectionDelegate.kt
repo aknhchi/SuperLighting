@@ -58,7 +58,6 @@ class BorderColorSectionDelegate(
             presetAdapter = ColorPresetAdapter(onAction)
             rvPresets.layoutManager = GridLayoutManager(rvPresets.context, 6)
             rvPresets.adapter = presetAdapter
-            rvPresets.setHasFixedSize(true)
             rvPresets.itemAnimator = null
         }
         if (customColorAdapter == null) {

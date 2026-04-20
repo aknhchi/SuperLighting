@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
 import androidx.viewbinding.ViewBinding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -48,15 +49,13 @@ abstract class BaseFragment<VB : ViewBinding>(
         _binding = null
     }
 
-    /** Khởi tạo view, setup adapter, click listeners */
+    /** Initialize view, adapters, click listeners. */
     abstract fun initView()
 
-    /** Subscribe data từ ViewModel thông qua Flow */
+    /** Subscribe data from ViewModel through Flow. */
     abstract fun observeData()
 
-    /**
-     * Điều hướng an toàn bằng NavDirections — có try-catch chống crash khi spam click
-     */
+    /** Safe navigate with NavDirections to avoid crash on rapid taps. */
     protected fun safeNav(directions: NavDirections) {
         try {
             val navController = findNavController()
@@ -68,9 +67,7 @@ abstract class BaseFragment<VB : ViewBinding>(
         }
     }
 
-    /**
-     * Điều hướng an toàn bằng action ID + bundle
-     */
+    /** Safe navigate with action ID + optional bundle. */
     protected fun safeNav(@IdRes actionId: Int, bundle: Bundle? = null) {
         try {
             val navController = findNavController()
@@ -83,8 +80,39 @@ abstract class BaseFragment<VB : ViewBinding>(
     }
 
     /**
-     * Thu thập Flow an toàn với lifecycle — tránh leak khi fragment ở background.
-     * Sử dụng: collectFlowSafely(viewModel.stateFlow) { state -> updateUI(state) }
+     * Return to destination if it still exists in back stack.
+     * If it does not exist, navigate directly to that destination as fallback.
+     */
+    protected fun safeReturnTo(
+        @IdRes destinationId: Int,
+        @IdRes fallbackPopUpToId: Int? = null,
+        inclusiveFallbackPopUpTo: Boolean = true,
+        bundle: Bundle? = null
+    ) {
+        try {
+            val navController = findNavController()
+            if (navController.popBackStack(destinationId, false)) return
+
+            navController.navigate(
+                destinationId,
+                bundle,
+                navOptions {
+                    launchSingleTop = true
+                    fallbackPopUpToId?.let { popUpToId ->
+                        popUpTo(popUpToId) {
+                            inclusive = inclusiveFallbackPopUpTo
+                        }
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            Timber.e(e, "safeReturnTo failed for destinationId: $destinationId")
+        }
+    }
+
+    /**
+     * Collect Flow safely with lifecycle to avoid background leaks.
+     * Usage: collectFlowSafely(viewModel.stateFlow) { state -> updateUI(state) }
      */
     protected fun <T> collectFlowSafely(flow: Flow<T>, collector: suspend (T) -> Unit) {
         viewLifecycleOwner.lifecycleScope.launch {

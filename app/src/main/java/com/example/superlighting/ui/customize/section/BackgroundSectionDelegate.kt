@@ -30,7 +30,6 @@ class BackgroundSectionDelegate(
                 false
             )
             rvBackgrounds.adapter = backgroundAdapter
-            rvBackgrounds.setHasFixedSize(true)
             rvBackgrounds.itemAnimator = null
         }
 

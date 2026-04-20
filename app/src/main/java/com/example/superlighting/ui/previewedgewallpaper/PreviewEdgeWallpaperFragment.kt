@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil3.load
 import com.example.superlighting.R
@@ -53,7 +52,10 @@ class PreviewEdgeWallpaperFragment : BaseFragment<FragmentPreviewEdgeWallpaperBi
 
     override fun initView() {
         binding.btnBack.setOnSingleClickListener {
-            findNavController().popBackStack()
+            safeReturnTo(
+                destinationId = R.id.homeFragment,
+                fallbackPopUpToId = R.id.previewEdgeWallpaperFragment
+            )
         }
 
         binding.btnApply.setOnSingleClickListener {
