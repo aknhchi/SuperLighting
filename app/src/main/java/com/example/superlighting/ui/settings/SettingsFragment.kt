@@ -24,7 +24,7 @@ class SettingsFragment : BaseFragment<FragmentSettingsBinding>(
 
         binding.rowPrivacy.setOnClickListener {
             runCatching {
-                val policyUri = Uri.parse("https://sites.google.com/view/tool-mobile-app/Policy/lock_screen")
+                val policyUri = Uri.parse("https://sites.google.com/view/tool-mobile-app/Policy/edge-lighting-edge-border")
                 val browserIntent = Intent(Intent.ACTION_VIEW, policyUri)
                 startActivity(browserIntent)
             }

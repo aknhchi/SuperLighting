@@ -33,6 +33,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SuperLighting">
 
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-9084327244941949~5002749548" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -58,6 +62,14 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="edge_lighting_overlay" />
+        </service>
+
+        <service
+            android:name=".service.MyFirebaseService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
         </service>
 
         <service

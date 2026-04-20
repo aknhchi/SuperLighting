@@ -36,6 +36,14 @@
     <string name="home_success_dialog_title">Set edge notification success</string>
     <string name="home_success_dialog_description">Additionally, you can customize the notification border to your liking.</string>
     <string name="home_success_dialog_ok">Ok</string>
+    <string name="home_success_title_over_apps">Over apps enabled</string>
+    <string name="home_success_description_over_apps">Edge lighting can now appear above other apps.</string>
+    <string name="home_success_title_caller_id">Caller ID enabled</string>
+    <string name="home_success_description_caller_id">Incoming calls can now trigger edge lighting.</string>
+    <string name="home_success_title_notification">Notification enabled</string>
+    <string name="home_success_description_notification">Edge lighting will now run for incoming notifications.</string>
+    <string name="home_success_title_home_screen">Home screen enabled</string>
+    <string name="home_success_description_home_screen">Edge lighting can now run while you are on the home screen.</string>
     <string name="display_settings_title">Display Settings</string>
     <string name="display_settings_always_display">Always display</string>
     <string name="display_settings_show_home">Show on Home screen</string>

@@ -11,6 +11,7 @@
     android:paddingBottom="@dimen/_16sdp">
 
         <ImageView
+            android:id="@+id/ivSuccessIcon"
             android:layout_width="@dimen/_24sdp"
             android:layout_height="@dimen/_24sdp"
             android:layout_gravity="center"

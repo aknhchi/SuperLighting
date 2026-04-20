@@ -338,7 +338,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
 
         pendingSuccessDialogTarget = null
         if (parentFragmentManager.findFragmentByTag(HomeSuccessDialog.TAG) != null) return
-        HomeSuccessDialog.newInstance(config).show(
+        HomeSuccessDialog.newInstance(config, target).show(
             parentFragmentManager,
             HomeSuccessDialog.TAG
         )

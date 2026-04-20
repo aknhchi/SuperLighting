@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "65988485000",
+    "project_id": "el1-edgelighting",
+    "storage_bucket": "el1-edgelighting.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:65988485000:android:3ae614b7accb2fafc7243d",
+        "android_client_info": {
+          "package_name": "edgelighting.livewallpaper.rgb.ledborder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOVAhl1Cpax3M71iEhjkYMAHzKkBhvElQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      },
+      "admob_app_id": "ca-app-pub-9084327244941949~5002749548"
+    }
+  ],
+  "configuration_version": "1"
+}
