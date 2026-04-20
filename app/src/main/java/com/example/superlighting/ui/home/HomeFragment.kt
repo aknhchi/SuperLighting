@@ -69,6 +69,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(FragmentHomeBinding::infl
         binding.btnCustomize.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_customize)
         }
+        binding.layoutHomeTopIcon.setOnSingleClickListener {
+            safeNav(com.example.superlighting.R.id.action_home_to_settings)
+        }
         binding.btnModeOptions.setOnSingleClickListener {
             safeNav(com.example.superlighting.R.id.action_home_to_display_settings)
         }

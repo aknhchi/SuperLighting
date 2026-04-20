@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SuperLighting</string>
+    <string name="app_name">Edge Lighting</string>
     <string name="preview">Preview</string>
     <string name="apply">Apply</string>
     <string name="color_presets">Màu viền</string>
@@ -127,8 +127,13 @@
     <string name="empty_gallery">Empty Gallery</string>
     <string name="no_photos_found">No photos found on this device.</string>
     <string name="permission_denied">Permission denied</string>
-
-    <!-- Anim Directions -->
+    <string name="settings_title">Setting</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_privacy_policy">Privacy Police</string>
+    <string name="settings_version_app">Version app</string>
+    <string name="language_title">Language</string>
+    <string name="done">Done</string>
+    <string name="this_action_may_show_ads">This action may show ads</string>
     <string name="clockwise">Clockwise</string>
     <string name="anti_clockwise">Anti-clockwise</string>
     <string name="tr_to_bl">Top right to bottom left</string>
